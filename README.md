@@ -4,6 +4,12 @@ Solve 128 five-letter word puzzles at once, with 133 shared guesses. There's a d
 
 Each board has its own typing row. Letters you've already locked in green show as hints in the right spot. As you type, every board flags letters that can't fit it, so you can see what a guess does to every board before you submit.
 
+## Settings
+
+- **Hide solved boards:** finished boards drop off the screen, which helps a lot on phones. They all come back when the game ends.
+- **Closest boards first:** sorts boards so the nearest to solved come first.
+- Also: how many past guesses each board shows, green hints, flagging impossible letters, a words-left count, and high-contrast colours.
+
 ## Play
 
 Open `index.html` in a browser, or serve it from any static host such as GitHub Pages. It's a single self-contained file: no build step, server or database.

@@ -68,7 +68,7 @@ main{padding:14px max(16px,env(safe-area-inset-left)) calc(var(--kbh,200px) + 24
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 .shake .hr{animation:shk .3s}
 @keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@media(max-width:600px){header{position:static}.top{gap:8px}.tabs{margin-left:0}.hb,.tabs button{padding:6px 10px;min-height:40px}.prog{display:none}.stats{gap:6px 16px}.tools{margin-left:0}}
+@media(max-width:600px){header{position:static}.top{gap:8px}.tabs{margin-left:0}.hb,.tabs button{padding:6px 10px;min-height:40px}.prog{display:none}.stats{gap:6px 16px}.tools{margin-left:0}.tools .chip:not(#tNew){display:none}}
 @media(prefers-reduced-motion:reduce){.nw,.shake .hr{animation:none}.prog i{transition:none}}
 
 .kb{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
@@ -103,6 +103,7 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
 .leg .t{width:40px;font-size:18px}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .opt small{display:block;color:var(--mut);font-size:14px}
+.opt{flex-wrap:wrap}.opt>div:first-child{flex:1 1 200px}
 .seg{display:flex;background:var(--card);border-radius:10px;padding:3px;flex:none}
 .seg button{border:0;background:none;padding:8px 12px;border-radius:8px;font-weight:700;min-width:44px;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -177,6 +178,7 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
       <div class="t h x">a</div><div>Can't be here: not in the word, already ruled out in this spot, or a different green letter belongs here.</div>
     </div>
     <p>Yellow letters below the typing row are ones this board still needs placed.</p>
+    <p>On a small screen, turn on "Hide solved boards" in Settings so finished boards drop out of the way.</p>
     <h3>Keyboard</h3>
     <p>Tap any board to focus it: the keyboard then shows exactly that board's colours. With no board focused, each key's bar shows what share of unsolved boards have that letter green or yellow, and keys ruled out on every unsolved board turn grey.</p>
     <p>Answers are common five-letter words: no plurals, no "-ed" past tenses, no proper nouns, like the classic daily word game. Any real word is accepted as a guess.</p>
@@ -187,6 +189,8 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
 <dialog id="dSet">
   <div class="dh"><h2>Settings</h2><button class="cls" data-close aria-label="Close">×</button></div>
   <div class="db">
+    <div class="opt"><div>Hide solved boards<small>Boards disappear once you guess their word, so only the ones left stay on screen</small></div><input type="checkbox" class="sw" id="oHide"></div>
+    <div class="opt"><div>Closest boards first<small>Sort boards so the nearest to solved come first</small></div><input type="checkbox" class="sw" id="oSort"></div>
     <div class="opt"><div>Past guesses on each board<small>How many of the latest rows each card shows</small></div><div class="seg" id="oRows"></div></div>
     <div class="opt"><div>Green hints<small>Show known greens as dashed letters in the typing row</small></div><input type="checkbox" class="sw" id="oGhost"></div>
     <div class="opt"><div>Flag impossible letters<small>Mark typed letters that can't fit a board in red</small></div><input type="checkbox" class="sw" id="oFlag"></div>
@@ -297,7 +301,7 @@ function order(){
   const g=$('grid');let list=B.slice();
   if(set.sort)list.sort((a,b)=>(a.solved>=0)-(b.solved>=0)||(set.assist?a.cand.length-b.cand.length:0)||b.k.gr.filter(Boolean).length-a.k.gr.filter(Boolean).length||b.k.need.length-a.k.need.length||a.i-b.i);
   list.forEach(b=>g.appendChild(b.el));
-  g.classList.toggle('hide-solved',set.hide);
+  g.classList.toggle('hide-solved',set.hide&&!over());
 }
 
 const ROWS=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
@@ -314,7 +318,7 @@ function paintKeys(){
 function paintFocus(){
   B.forEach(b=>b.el.classList.toggle('foc',b.i===focus));
   const f=$('fbar');
-  if(focus==null){const sv=B.filter(b=>b.solved>=0).length,left=MAXG-S.guesses.length;f.innerHTML=over()?`<button id="fRes">See results</button>`:`<span><b>${sv}</b>/128 solved · <b>${left}</b> guesses left</span><span>Tap a board to focus the keyboard on it</span>`}
+  if(focus==null){const sv=B.filter(b=>b.solved>=0).length,left=MAXG-S.guesses.length;f.innerHTML=over()?`<button id="fRes">See results</button>`:`<span><b>${sv}</b>/128 solved · <b>${left}</b> guesses left</span><span>${set.hide&&sv?`${sv} solved hidden · `:''}Tap a board to focus the keyboard on it</span>`}
   else{const b=B[focus];f.innerHTML=`Keyboard shows <b>board #${focus+1}</b>${b.solved>=0?' (solved)':''} <button id="fHist">History</button><button id="fClear" aria-label="Show all boards">Show all</button>`}
   $('fHist')&&($('fHist').onclick=()=>openBoard(focus));
   $('fClear')&&($('fClear').onclick=()=>setFocus(null));
@@ -415,17 +419,18 @@ $('mDaily').onclick=()=>{if(S.mode!=='daily')startMode('daily')};
 $('mPrac').onclick=()=>{if(S.mode!=='practice')startMode('practice')};
 $('tNew').onclick=()=>{if(over()||!S.guesses.length||$('tNew').dataset.arm){delete $('tNew').dataset.arm;$('tNew').textContent='New game';startMode('practice',true)}else{$('tNew').dataset.arm=1;$('tNew').textContent='Tap again to abandon';setTimeout(()=>{delete $('tNew').dataset.arm;$('tNew').textContent='New game'},3000)}};
 $('tSort').onclick=()=>{set.sort=!set.sort;saveSet();order();paintStats()};
-$('tHide').onclick=()=>{set.hide=!set.hide;saveSet();order();paintStats()};
+$('tHide').onclick=()=>{set.hide=!set.hide;saveSet();order();paintStats();paintFocus()};
 $('bHelp').onclick=()=>openD('dHelp');
 $('bSet').onclick=()=>{paintSet();openD('dSet')};
 
 function paintSet(){
   $('oRows').innerHTML=[0,1,2,3,'all'].map(v=>`<button data-v="${v}" aria-pressed="${set.rows===v}">${v==='all'?'All':v}</button>`).join('');
-  $('oGhost').checked=set.ghost;$('oFlag').checked=set.flag;$('oAssist').checked=set.assist;$('oCb').checked=set.cb;
+  $('oHide').checked=set.hide;$('oSort').checked=set.sort;$('oGhost').checked=set.ghost;$('oFlag').checked=set.flag;$('oAssist').checked=set.assist;$('oCb').checked=set.cb;
 }
 $('oRows').onclick=e=>{const b=e.target.closest('button');if(!b)return;set.rows=b.dataset.v==='all'?'all':+b.dataset.v;saveSet();paintSet();B.forEach(renderBoard)};
 const tog=(id,key,fn)=>$(id).onchange=()=>{set[key]=$(id).checked;saveSet();fn()};
 tog('oGhost','ghost',paintHints);tog('oFlag','flag',paintHints);
+tog('oHide','hide',()=>{order();paintStats();paintFocus()});tog('oSort','sort',()=>{order();paintStats()});
 tog('oAssist','assist',()=>{B.forEach(renderBoard);order()});
 tog('oCb','cb',()=>document.documentElement.classList.toggle('cb',set.cb));
 document.documentElement.classList.toggle('cb',set.cb);
