@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Cut</title>
+<meta name="claude:search" content="Deep Cut is an endless answer-the-category game: each prompt asks you to name something (a bird, a cheese, a 1984 hit song, a word that starts with 'un') and rarer answers dive deeper and score more, up to a single hidden Leviathan answer per prompt. Played over an illustrated deep-sea scene that darkens as your score sinks you toward the Challenger Deep, with a sonar board of every answer after each round. A rarity trivia game in the spirit of answer-ranking quiz games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--d:0;--ink:#e8f6f4;--mute:#8fb3b3;--glass:rgba(4,22,28,.72);--line:rgba(160,230,225,.16);
+--t0:#f2dfa7;--t1:#ff8a65;--t2:#5fb3ff;--t3:#a48cff;--t4:#3fe0b5;--t5:#ff4f8b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow:hidden;background:#021014}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+h1,h2,h3,.disp{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+/* ocean */
+#sea{position:fixed;inset:0;overflow:hidden;z-index:0;
+background:linear-gradient(180deg,hsl(188 70% calc(26% - var(--d)*22%)) 0%,hsl(195 80% calc(12% - var(--d)*10%)) 55%,hsl(200 90% calc(5% - var(--d)*4%)) 100%)}
+#rays{position:absolute;inset:-10% -20% auto;height:80%;opacity:calc(.5 - var(--d)*.6);
+background:repeating-linear-gradient(100deg,transparent 0 40px,rgba(190,255,245,.07) 40px 70px,transparent 70px 140px);
+mask:linear-gradient(#000,transparent);-webkit-mask:linear-gradient(#000,transparent);animation:sway 14s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(6%) skewX(-4deg)}}
+#col{position:absolute;left:0;right:0;top:0;height:600vh;transition:transform 2.4s cubic-bezier(.3,.7,.2,1)}
+#col svg{position:absolute;opacity:.55}
+.snow{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#cfe 50%,transparent 51%),radial-gradient(1px 1px at 70% 60%,#cfe 50%,transparent 51%),radial-gradient(1.2px 1.2px at 45% 80%,#cfe 50%,transparent 51%),radial-gradient(1px 1px at 85% 15%,#cfe 50%,transparent 51%);background-size:260px 260px;opacity:calc(var(--d)*.6);animation:snow 30s linear infinite}
+@keyframes snow{to{background-position:0 260px,0 260px,0 260px,0 260px}}
+.bub{position:fixed;border-radius:50%;border:1.5px solid rgba(220,255,250,.7);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.5),transparent 60%);pointer-events:none;z-index:50;animation:rise var(--t,1.6s) ease-in forwards}
+@keyframes rise{to{transform:translate(var(--x,0),-60vh) scale(.6);opacity:0}}
+/* layout */
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.scr{flex:1;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:16px 16px 28px}
+.scr.on{display:flex}
+.wrap{width:100%;max-width:760px;margin:0 auto}
+.btn{min-height:48px;padding:12px 22px;border-radius:999px;font-family:Fredoka,system-ui;font-weight:600;font-size:18px;background:var(--t4);color:#032a22;box-shadow:0 6px 0 #1a8f72,0 10px 30px rgba(63,224,181,.25);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1a8f72}
+.btn.alt{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.hot{background:var(--t5);color:#fff;box-shadow:0 6px 0 #a22457,0 10px 30px rgba(255,79,139,.3)}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07)}
+.ico svg{width:22px;height:22px}
+/* home */
+#home .hero{text-align:center;padding:5vh 0 2vh}
+#home h1{font-size:clamp(52px,13vw,104px);letter-spacing:-.02em;color:#effffb;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+#home h1 span{color:var(--t4)}
+#home .tag{font-size:18px;color:var(--mute);margin:12px auto 0;max-width:30em}
+.tiers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:26px 0 8px}
+.tiers div{border-radius:14px;padding:10px 4px;text-align:center;background:rgba(0,0,0,.25);box-shadow:inset 0 -4px 0 var(--c)}
+.tiers b{display:block;font-family:Fredoka;font-size:15px;color:var(--c)}
+.tiers small{color:var(--mute);font-size:13px}
+.modes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;color:var(--mute)}
+.chip[aria-pressed=true]{background:rgba(63,224,181,.16);box-shadow:inset 0 0 0 2px var(--t4);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0}
+.stat{background:var(--glass);border-radius:16px;padding:12px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-family:Fredoka;font-size:24px}
+.stat small{color:var(--mute);font-size:13px}
+.how{color:var(--mute);font-size:15px;text-align:center;max-width:34em;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:760px;margin:0 auto;gap:8px}
+/* play */
+.hud{display:flex;align-items:center;gap:10px;width:100%;max-width:760px;margin:0 auto 10px}
+.hud .depth{font-family:Fredoka;font-size:28px;font-weight:700}
+.hud .depth small{font-size:15px;color:var(--mute);font-weight:500;margin-left:4px}
+.hud .zone{color:var(--mute);font-size:14px}
+.hud .grow{flex:1}
+.mult{font-family:Fredoka;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:16px}
+.mult.on{background:var(--t5);color:#fff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.card{width:100%;max-width:760px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:26px;padding:22px;margin:0 auto}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;font-weight:700;flex-wrap:wrap}
+.q{font-size:clamp(28px,5.4vw,44px);margin:14px 0 18px;letter-spacing:-.01em}
+.breaths{display:flex;gap:6px;align-items:center}
+.breaths i{width:16px;height:16px;border-radius:50%;border:2px solid #bff;background:radial-gradient(circle at 35% 35%,#fff,#7de 60%);transition:.3s}
+.breaths i.gone{background:none;border-color:rgba(190,255,255,.25);transform:scale(.7)}
+form{display:flex;gap:8px}
+#ans{flex:1;min-height:56px;font-size:20px;padding:12px 18px;border-radius:18px;border:2px solid var(--line);background:rgba(0,0,0,.35);outline:none}
+#ans:focus{border-color:var(--t4)}
+#msg{min-height:28px;margin-top:10px;font-weight:700;color:var(--mute)}
+#msg.bad{color:var(--t1)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ghost{color:var(--mute);text-decoration:underline;min-height:44px;padding:0 6px}
+/* catch */
+.catch{display:flex;align-items:center;gap:16px;margin:4px 0 6px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.badge{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3,transparent 60%),var(--c);color:#04161b;font-family:Fredoka;font-weight:700;font-size:15px;text-align:center;line-height:1;box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 40px var(--c)}
+.catch h3{font-size:30px}
+.catch .pts{font-family:Fredoka;font-size:22px;color:var(--c)}
+.new{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--t4);color:#032a22;font-size:13px;font-weight:800;vertical-align:middle}
+.interp{color:var(--mute);font-size:14px}
+/* board */
+.board{margin-top:16px}
+.tr{border-top:1px solid var(--line);padding:12px 0}
+.tr h4{margin:0 0 8px;font-family:Fredoka;font-weight:600;font-size:17px;color:var(--c);display:flex;gap:8px;align-items:baseline}
+.tr h4 small{color:var(--mute);font:600 13px Nunito}
+.ans{display:flex;flex-wrap:wrap;gap:6px}
+.ans span{padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14px}
+.ans span.me{background:var(--c);color:#04161b;font-weight:800}
+.more{color:var(--t4);font-weight:800;min-height:36px;padding:0 6px}
+.levbox{border-radius:16px;padding:14px;background:linear-gradient(135deg,rgba(255,79,139,.18),rgba(255,79,139,.04));border:1px solid rgba(255,79,139,.35)}
+.levbox b{font-family:Fredoka;font-size:22px;color:var(--t5)}
+.levbox p{margin:6px 0 0}
+/* end */
+#end h2{font-size:clamp(40px,9vw,64px);text-align:center;margin-top:4vh}
+.zonebig{text-align:center;font-family:Fredoka;font-size:22px;color:var(--t4);margin:8px 0 18px}
+.sum{display:grid;gap:8px}
+.sum div{display:flex;gap:10px;align-items:center;background:var(--glass);border-radius:14px;padding:10px 14px;border:1px solid var(--line)}
+.sum i{flex:none;width:14px;height:14px;border-radius:4px;background:var(--c)}
+.sum span{flex:1;font-weight:700}
+.sum em{font-style:normal;color:var(--mute);font-size:14px}
+.sum b{font-family:Fredoka}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(1,8,10,.86)}
+.ov.on{display:flex}
+.ov .card{max-height:90vh;overflow:auto}
+#lev{background:radial-gradient(circle at 50% 45%,#4a0f27,#12040a 55%,#020507);flex-direction:column;text-align:center;overflow:hidden}
+#lev>*:not(svg){position:relative}
+#lev h2{font-size:clamp(48px,12vw,96px);color:var(--t5);text-shadow:0 0 40px rgba(255,79,139,.7);animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+#lev .nm{font-family:Fredoka;font-size:clamp(26px,6vw,40px);margin:8px 0}
+#lev p{max-width:34em;margin:0 auto 22px;font-size:17px}
+#beast{position:absolute;left:0;top:18%;width:min(1100px,180vw);opacity:.32;animation:swim 7s linear infinite;pointer-events:none}
+@keyframes swim{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
+.shakeAll{animation:quake .7s}
+@keyframes quake{10%,50%,90%{transform:translate(-6px,3px)}30%,70%{transform:translate(6px,-3px)}}
+.logl{display:grid;gap:10px;margin-top:12px}
+.logl div{padding:12px;border-radius:14px;background:rgba(255,79,139,.08);border:1px solid rgba(255,79,139,.25)}
+.logl b{color:var(--t5);font-family:Fredoka;font-size:18px}
+.logl small{display:block;color:var(--mute)}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bars div{display:grid;grid-template-columns:90px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--c)}
+#load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;background:#021014}
+#load .bar{width:220px;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px auto 6px}
+#load .bar i{display:block;height:100%;width:0;background:var(--t4)}
+@media(max-width:560px){.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;border-radius:20px}.catch h3{font-size:24px}.badge{width:70px;height:70px;font-size:13px}form{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sea"><div id="rays"></div><div id="col"></div><div class="snow"></div></div>
+
+<div id="load"><div><h1 class="disp" style="font-size:44px">Deep <span style="color:var(--t4)">Cut</span></h1><div class="bar"><i id="lbar"></i></div><small id="ltxt" style="color:var(--mute)">Filling the ballast tanks…</small></div></div>
+
+<div id="app">
+ <section id="home" class="scr on">
+  <div class="top"><span></span><span style="display:flex;gap:8px"><button class="ico" id="logBtn" aria-label="Logbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg></button><button class="ico snd" aria-label="Sound on"></button></span></div>
+  <div class="wrap">
+   <div class="hero">
+    <h1>Deep <span>Cut</span></h1>
+    <p class="tag">Name something. Anyone can name a dog. The rarer your answer, the deeper you sink, and every prompt hides one Leviathan.</p>
+   </div>
+   <div class="tiers" id="tierList"></div>
+   <div class="modes"><button class="btn" id="goDive">Start a dive · 5 prompts</button><button class="btn alt" id="goEndless">Endless descent</button></div>
+   <div class="chips" id="kinds" role="group" aria-label="Prompt types"></div>
+   <div class="stats" id="stats"></div>
+   <p class="how">Three breaths per prompt: an answer that isn't on the sonar costs one. Catch three Twilight-or-deeper answers in a row to build a depth streak of up to 3x. After a catch you can risk it all and go deeper.</p>
+  </div>
+ </section>
+
+ <section id="play" class="scr">
+  <div class="hud"><button class="ico" id="quit" aria-label="Surface and quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><div class="depth" id="depth">0<small>m</small></div><div class="zone" id="zone">Sunlight zone</div></div><span class="grow"></span><span class="mult" id="mult">1x</span><button class="ico snd" aria-label="Sound on"></button></div>
+  <div class="card" id="pcard">
+   <div class="meta"><span id="pnum"></span><span id="pinfo"></span></div>
+   <h2 class="q" id="q"></h2>
+   <div id="askArea">
+    <form id="f" autocomplete="off"><input id="ans" placeholder="Type your answer" aria-label="Your answer" autocapitalize="off" spellcheck="false"><button class="btn" id="sub">Dive</button></form>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><div class="breaths" id="breaths" aria-label="Breaths left"></div><button class="ghost" id="giveup" type="button">Give up this prompt</button></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+   </div>
+   <div id="result"></div>
+  </div>
+ </section>
+
+ <section id="end" class="scr">
+  <div class="wrap">
+   <h2 id="endDepth"></h2>
+   <div class="zonebig" id="endZone"></div>
+   <div class="sum" id="sum"></div>
+   <div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="again">Dive again</button><button class="btn alt" id="share">Copy result</button><button class="btn alt" id="home2">Surface</button></div>
+   <p class="how" id="shareMsg" style="margin-top:10px"></p>
+  </div>
+ </section>
+</div>
+
+<div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="Leviathan caught">
+ <svg id="beast" viewBox="0 0 1000 260"><defs><radialGradient id="bg1" cx=".4" cy=".4"><stop offset="0" stop-color="#ff7fab"/><stop offset="1" stop-color="#5a0f2c"/></radialGradient></defs><path fill="url(#bg1)" d="M40 140c60-60 180-90 330-80 120 8 210 40 300 40 90 0 150-50 230-60l60-30-20 60 40 30-70-6c-60 30-120 90-240 96-90 4-170-26-260-30-120-6-220 40-290 20-40-12-60-24-80-40z"/><circle cx="160" cy="118" r="9" fill="#ffd"/><path d="M200 160c40 30 90 40 140 30" stroke="#ff9cc0" stroke-width="5" fill="none"/></svg>
+ <h2>LEVIATHAN</h2>
+ <div class="nm" id="levName"></div>
+ <p id="levFact"></p>
+ <button class="btn hot" id="levOk">Back to the sonar</button>
+</div>
+
+<div class="ov" id="logOv" role="dialog" aria-modal="true" aria-label="Logbook">
+ <div class="card"><div class="top"><h2 style="font-size:32px">Logbook</h2><button class="ico" id="logClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="logBody"></div></div>
+</div>
+
+<script>
+{
+const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(--t1)',e:'🟧'},{n:'Twilight',p:250,c:'var(--t2)',e:'🟦'},{n:'Midnight',p:450,c:'var(--t3)',e:'🟪'},{n:'Abyss',p:700,c:'var(--t4)',e:'🟩'},{n:'Leviathan',p:1500,c:'var(--t5)',e:'🟥'}];
+const MULT=[1,1.5,2,2.5,3];
+const ZONES=[[0,'Sunlight zone'],[200,'Twilight zone'],[1000,'Midnight zone'],[4000,'Abyssal zone'],[6000,'Hadal zone'],[10935,'Challenger Deep']];
+const KINDS=[['words','Words'],['pop','Pop culture'],['people','People'],['nature','Nature'],['stuff','Stuff'],['places','Places']];
+const KW={words:.28,pop:.24,people:.14,nature:.14,stuff:.14,places:.06};
+const TOK={st:'saint',mt:'mount',n:'and',dr:'doctor',mr:'mister',vs:'versus',ft:'fort'};
+const HEADS=new Set('the tree flower bird fish dog cat cheese mushroom river mount mountain lake sea island city sauce soup pasta bread cake pie dance language disease syndrome plant shark snake frog beetle bug fly moth butterfly whale bear deer'.split(' '));
+const PARTS=new Set('van von de da di du la le der den del ter dos das bin ibn al'.split(' '));
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hot=window.claude?.hot;
+let DC=null,PROMPTS=[],DICTM=null;
+const KEY='deepcut:v1';
+let S={stats:{dives:0,best:0,catches:0,levs:0,tiers:[0,0,0,0,0,0]},log:[],seen:{},bags:{},kinds:KINDS.map(k=>k[0]),mute:false,run:null};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- text matching ---------- */
+const toks=s=>{s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/\+/g,' plus ').replace(/#/g,' sharp ').replace(/['’`]/g,'');let t=s.split(/[^a-z0-9]+/).filter(Boolean).map(w=>TOK[w]||w);if(t.length>1&&/^(the|a|an)$/.test(t[0]))t=t.slice(1);return t};
+const nk=s=>toks(s).join('');
+const sing=k=>{const o=[k];if(k.endsWith('ies'))o.push(k.slice(0,-3)+'y');if(k.endsWith('es'))o.push(k.slice(0,-2));if(k.endsWith('s'))o.push(k.slice(0,-1));o.push(k+'s',k+'es');return o};
+const strip=t=>{const o=[];if(t.length>1&&HEADS.has(t[t.length-1]))o.push(t.slice(0,-1).join(''));if(t.length>1&&HEADS.has(t[0]))o.push(t.slice(1).join(''));return o};
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let q=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;q=p;p=c}return p[b.length]}
+const isPeople=p=>p.k==='people'&&!/name starting/.test(p.q);
+function index(p){
+ if(p._m)return p;
+ const E=[];p.t.forEach((s,ti)=>{if(s)for(const e of s.split('|'))E.push({n:e.split('/'),t:ti})});
+ E.push({n:p.l.split('/'),t:5});
+ const M=new Map(),M2=new Map();
+ const put2=(k,e)=>{if(!k||M.has(k))return;const o=M2.get(k);if(!o)M2.set(k,e);else if(o!==e&&!(o.amb&&o.amb.includes(e)))M2.set(k,{amb:o.amb?[...o.amb,e]:[o,e]})};
+ for(const e of E)for(const a of e.n){const k=nk(a);if(k&&!M.has(k))M.set(k,e)}
+ for(const e of E)for(const a of e.n){const t=toks(a);for(const k of strip(t))put2(k,e);if(isPeople(p)&&t.length>1){let i=t.length-1;while(i>0&&PARTS.has(t[i-1]))i--;put2(t.slice(i).join(''),e)}}
+ p._E=E;p._m=M;p._m2=M2;return p}
+function dictMap(){if(DICTM)return DICTM;DICTM=new Map();DC.dict.forEach((s,ti)=>{for(const w of s.split(' '))DICTM.set(w,ti)});return DICTM}
+// returns {e:entry,t,name,interp} | {amb:[names]} | {miss:'reason'}
+function judge(p,raw){
+ if('x' in p){
+  const w=raw.toLowerCase().replace(/[^a-z]/g,'');if(!w)return{miss:'empty'};
+  const d=dictMap();
+  if(!d.has(w))return{miss:'Not in the dictionary.'};
+  if(!(p._rx||(p._rx=new RegExp(p.x))).test(w))return{miss:"Real word, but it doesn't fit the rule."};
+  const t=w===p.l?5:d.get(w);return{e:{n:[w],t},t,name:w}}
+ index(p);const t=toks(raw),k=t.join('');if(!k)return{miss:'empty'};
+ const tries=[k,...strip(t)],tries2=[];for(const x of tries)for(const y of sing(x))tries2.push(y);
+ for(const x of [...tries,...tries2]){const e=p._m.get(x);if(e)return{e,t:e.t,name:e.n[0]}}
+ for(const x of [...tries,...tries2]){const e=p._m2.get(x);if(e){if(e.amb){const a=[...e.amb].sort((x,y)=>x.t-y.t);if(a[0].t<a[1].t)return{e:a[0],t:a[0].t,name:a[0].n[0]};return{amb:[...new Set(a.map(z=>z.n[0]))].slice(0,4)}}return{e,t:e.t,name:e.n[0]}}}
+ if(k.length>=5&&!/Hot 100/.test(p.q)&&p.k!=='words'){const max=k.length>=9?2:1;let best=max+1,hit=[];
+  for(const [key,e] of p._m){const d=lev(k,key,max);if(d<best){best=d;hit=[e]}else if(d===best&&!hit.includes(e))hit.push(e)}
+  if(best<=max&&hit.length===1)return{e:hit[0],t:hit[0].t,name:hit[0].n[0],interp:1};
+  if(best<=max&&hit.length>1)return{amb:hit.map(e=>e.n[0]).slice(0,4)}}
+ return{miss:'Not on the sonar.'}}
+
+/* ---------- prompt selection ---------- */
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+function draw(kind){
+ let bag=S.bags[kind];const pool=PROMPTS.filter(p=>p.k===kind);
+ const ids=new Set(pool.map(p=>p.id));
+ if(!bag||!bag.filter(i=>ids.has(i)).length){bag=pool.map(p=>p.id);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
+ bag=bag.filter(i=>ids.has(i));const id=bag.shift();S.bags[kind]=bag;return PROMPTS.find(p=>p.id===id)}
+function pickKind(prev){const ks=S.kinds.filter(k=>k!==prev&&PROMPTS.some(p=>p.k===k));const use=ks.length?ks:S.kinds;let r=Math.random()*use.reduce((a,k)=>a+KW[k],0);for(const k of use){r-=KW[k];if(r<=0)return k}return use[0]}
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(S.mute)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,d,type='sine',v=.18,when=0,slide){const a=ac();if(!a)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const sfx={
+ ping(){tone(1400,.9,'sine',.12);tone(1400,.9,'sine',.05,.35)},
+ miss(){tone(160,.35,'triangle',.25,0,70);tone(500,.12,'sine',.06,.05,900)},
+ catch(t){const base=[784,659,523,440,349][t]||330;[0,1,2,3].slice(0,2+Math.min(t,2)).forEach((i)=>tone(base*[1,1.25,1.5,2][i],.5,'triangle',.14,i*.09));tone(base/2,.8,'sine',.1,.05)},
+ lev(){tone(55,3,'sawtooth',.12,0,40);tone(110,2.6,'sine',.2,.1,82);[880,1108,1318,1760].forEach((f,i)=>tone(f,1.6,'sine',.07,.5+i*.18))},
+ tick(){tone(900,.05,'square',.03)}};
+function bubbles(el,n=10){if(reduce)return;const r=(el||document.body).getBoundingClientRect();for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bub';const s=6+Math.random()*16;b.style.cssText=`width:${s}px;height:${s}px;left:${r.left+Math.random()*r.width}px;top:${r.top+r.height*.5}px;--x:${(Math.random()-.5)*80}px;--t:${1.2+Math.random()*1.4}s;animation-delay:${Math.random()*.3}s`;document.body.appendChild(b);setTimeout(()=>b.remove(),3200)}}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------- ocean scene ---------- */
+function scene(){
+ const C=[ // [vh offset, svg, left%, width]
+ [40,'<path d="M10 30c20-18 50-18 70 0-20 18-50 18-70 0zM80 30l14-10v20z" fill="#9fe"/>',8,60],[46,'<path d="M10 30c20-18 50-18 70 0-20 18-50 18-70 0zM80 30l14-10v20z" fill="#9fe"/>',14,46],[52,'<path d="M10 30c20-18 50-18 70 0-20 18-50 18-70 0zM80 30l14-10v20z" fill="#9fe"/>',5,40],
+ [70,'<ellipse cx="60" cy="40" rx="42" ry="28" fill="#5c9"/><circle cx="108" cy="36" r="10" fill="#5c9"/><path d="M30 20l-18-12M30 60l-18 12M88 20l16-14M88 60l16 14" stroke="#5c9" stroke-width="8" stroke-linecap="round"/>',72,130],
+ [150,'<path d="M20 50q40-60 80 0z" fill="#b8f" opacity=".8"/><path d="M30 50q4 40-6 70M50 50q2 50 4 80M70 50q-2 44 6 70M90 50q6 30-4 60" stroke="#b8f" stroke-width="2.5" fill="none"/>',78,110],[175,'<path d="M20 50q40-60 80 0z" fill="#b8f" opacity=".8"/><path d="M40 50q4 40-6 60M60 50q2 40 4 60M80 50q-2 40 6 60" stroke="#b8f" stroke-width="2.5" fill="none"/>',10,70],
+ [260,'<path d="M10 40c30-30 90-30 120 0-30 30-90 30-120 0z" fill="#79f"/><path d="M130 40l40-26v52z" fill="#79f"/><path d="M14 40c-10 20-6 50 6 60M24 46c-4 24 4 50 18 56M34 48c0 24 14 44 30 46" stroke="#79f" stroke-width="5" fill="none"/>',66,200],
+ [380,'<ellipse cx="70" cy="60" rx="48" ry="36" fill="#3a6"/><path d="M110 60l40-30v60z" fill="#3a6"/><path d="M40 40q-20-40 10-60" stroke="#3a6" stroke-width="3" fill="none"/><circle cx="50" cy="-20" r="7" fill="#df6"/><path d="M28 66l40 10M30 74l36 4" stroke="#cfe" stroke-width="3"/>',14,150],
+ [500,'<path d="M0 60c80-50 220-60 360-30 70 14 110 40 140 30l40-20-10 34 26 22-44-4c-60 20-140 40-230 30C170 112 70 92 0 60z" fill="#e47"/>',40,420]];
+ $('col').innerHTML=C.map(([y,s,l,w])=>`<svg viewBox="0 0 ${w<150?140:w*1.2} 140" style="top:${y}vh;left:${l}%;width:${w}px">${s}</svg>`).join('')}
+function setDepth(m){const d=Math.min(1,Math.log10(1+m)/Math.log10(11000));document.documentElement.style.setProperty('--d',d.toFixed(3));$('col').style.transform=`translateY(${-d*480}vh)`}
+const zoneOf=m=>ZONES.filter(z=>m>=z[0]).pop()[1];
+
+/* ---------- home ---------- */
+function home(){
+ show('home');setDepth(0);
+ $('tierList').innerHTML=TIERS.map(t=>`<div style="--c:${t.c}"><b>${t.n}</b><small>${t.p} m</small></div>`).join('');
+ $('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${S.kinds.includes(k)}">${n} <small>${PROMPTS.filter(p=>p.k===k).length}</small></button>`).join('');
+ const st=S.stats;$('stats').innerHTML=[[fmt(st.best)+' m','Deepest dive'],[st.dives,'Dives'],[Object.keys(S.seen).length,'Species logged'],[st.levs,'Leviathans']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
+ $('goDive').textContent=S.run&&!S.run.done?'Resume dive':'Start a dive · 5 prompts'}
+function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);snap()}
+
+/* ---------- run ---------- */
+function newRun(mode){S.run={mode,i:0,score:0,streak:0,hist:[],cur:null,kind:null,done:false};nextPrompt()}
+function nextPrompt(){const r=S.run;const k=pickKind(r.kind);r.kind=k;const p=draw(k);r.cur={id:p.id,b:3,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
+function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
+function play(){
+ show('play');const r=S.run,c=r.cur,p=P();
+ setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>m</small>';$('zone').textContent=zoneOf(r.score);
+ const m=MULT[Math.min(r.streak,4)];$('mult').textContent=m+'x';$('mult').classList.toggle('on',m>1);
+ $('pnum').textContent=r.mode==='dive'?`Prompt ${r.i} of 5`:`Prompt ${r.i} · endless`;
+ $('pinfo').textContent=`${KINDS.find(k=>k[0]===p.k)[1]} · sonar shows ${fmt(p.n)} answers`;
+ $('q').textContent=p.q;
+ const asking=c.stage==='ask'||c.stage==='deeper';
+ $('askArea').style.display=asking?'':'none';
+ $('breaths').innerHTML=[0,1,2].map(i=>`<i class="${i<c.b?'':'gone'}"></i>`).join('');
+ $('sub').textContent=c.stage==='deeper'?'Go deeper':'Dive';
+ $('giveup').textContent=c.stage==='deeper'?'Never mind, surface with my catch':'Give up this prompt';
+ $('ans').value='';$('msg').textContent=c.stage==='deeper'?`One breath. Name something deeper than ${TIERS[c.c.t].n} or lose this catch.`:'';$('msg').className='';
+ renderResult();if(asking)setTimeout(()=>$('ans').focus({preventScroll:true}),50)}
+function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
+function submit(ev){ev.preventDefault();const r=S.run,c=r.cur,p=P(),raw=$('ans').value.trim();if(!raw)return;
+ const res=judge(p,raw);
+ if(res.amb){say(`Which one? Be more specific: ${res.amb.join(', ')}…`);return}
+ if(res.miss==='empty')return;
+ const key=res.e?res.e.n[0]:nk(raw);
+ if(c.stage==='deeper'){
+  if(res.e&&res.e===c.c.e||res.e&&nk(res.name)===nk(c.c.name)){say('You already caught that one.');return}
+  if(res.e&&res.t>c.c.t){c.deep={name:res.name,t:res.t,interp:res.interp};const add=TIERS[res.t].p*MULT[Math.min(r.streak,4)]*1.5;c.pts+=add;r.score+=add;bank(p,res);c.deep.isNew=res.isNew;finish('deep');if(res.t===5)levShow(p);return}
+  c.deep={name:res.e?res.name:raw,t:res.e?res.t:-1,fail:1};r.score-=c.pts;c.pts=0;r.streak=0;sfx.miss();buzz([60,40,60]);shake();finish('lost');return}
+ if(res.miss){
+  if(c.tried.includes(key)){say("You've already tried that.",1);return}
+  c.tried.push(key);c.b--;sfx.miss();buzz(60);shake();
+  say(res.miss+(c.b?` ${c.b} breath${c.b>1?'s':''} left.`:''),1);
+  $('breaths').innerHTML=[0,1,2].map(i=>`<i class="${i<c.b?'':'gone'}"></i>`).join('');
+  if(!c.b){finish('drown')}else save();return}
+ // catch
+ const m=MULT[Math.min(r.streak,4)];const pts=TIERS[res.t].p*m;
+ c.c={name:res.name,t:res.t,interp:res.interp,m};c.pts=pts;r.score+=pts;
+ if(res.t>=2)r.streak++;else r.streak=0;
+ bank(p,res);c.c.isNew=res.isNew;
+ if(res.t===5){finish('caught');levShow(p,res.name)}else{c.stage='choose';save();sfx.catch(res.t);sfx.ping();buzz(30);bubbles($('pcard'),8+res.t*4);play();countUp()}}
+function bank(p,res){const k=p.id+':'+nk(res.name);res.isNew=!S.seen[k];S.seen[k]=1;S.stats.catches++;S.stats.tiers[res.t]++;
+ if(res.t===5){S.stats.levs++;S.log.unshift({q:p.q,a:p.l.split('/')[0],f:p.f,at:Date.now()})}}
+function finish(how){const r=S.run,c=r.cur,p=P();c.stage='done';c.how=how;
+ r.hist.push({q:p.q,t:how==='drown'?-1:(c.deep&&!c.deep.fail?c.deep.t:(how==='lost'?-2:c.c?c.c.t:-1)),pts:c.pts});
+ if(how==='drown')r.streak=0;
+ if(how==='deep'){sfx.catch(c.deep.t);bubbles($('pcard'),20)}
+ save();play();countUp()}
+function countUp(){const r=S.run,el=$('depth'),to=Math.round(r.score);let from=parseInt(el.textContent.replace(/\D/g,''))||0;if(reduce||from===to){el.innerHTML=fmt(to)+'<small>m</small>';return}const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);el.innerHTML=fmt(from+(to-from)*(1-(1-k)**3))+'<small>m</small>';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function shake(){const e=$('pcard');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+
+function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
+ if(c.c){const t=TIERS[c.c.t];  h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.c.name))}${c.c.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">+${fmt(t.p*c.c.m)} m${c.c.m>1?` <small>(${c.c.m}x streak)</small>`:''}</div>${c.c.interp?`<div class="interp">Interpreted as ${esc(cap(c.c.name))}</div>`:''}</div></div>`}
+ if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.t>=0?`Only ${TIERS[c.deep.t].n}, not deeper.`:'Not on the sonar.'} This prompt's catch slipped away.</div></div></div>`;
+  else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*MULT[Math.min(r.streak,4)]*1.5)} m</div></div></div>`}}
+ if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>No catch</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'Streak reset.'}</div></div></div>`;
+ if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt the Leviathan':'Go deeper'} (1 breath, 1.5x)</button>`:''}</div>`}
+ if(c.stage==='done'){const last=r.mode==='dive'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your dive':'Next prompt'}</button></div>`+board(p,c)}
+ $('result').innerHTML=h;
+ $('bankBtn')?.addEventListener('click',()=>{sfx.tick();finish('banked')});
+ $('deepBtn')?.addEventListener('click',()=>{sfx.tick();c.stage='deeper';save();play()});
+ $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.mode==='dive'?r.i>=5:c.how==='drown';last?endRun():nextPrompt()});
+ for(const b of document.querySelectorAll('.more'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()});
+ $('revealLev')?.addEventListener('click',e=>{e.target.parentElement.innerHTML=levHTML(p)})}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const chips=(arr,me)=>arr.map(a=>`<span class="${nk(a)===me?'me':''}">${esc(cap(a))}</span>`).join('');
+function levHTML(p){return`<b>${esc(cap(p.l.split('/')[0]))}</b><p>${esc(cap(p.f||''))}</p>`}
+function board(p,c){
+ let rows;
+ if('x' in p){const rx=p._rx||(p._rx=new RegExp(p.x));rows=DC.dict.map(s=>s.split(' ').filter(w=>w!==p.l&&rx.test(w)))}
+ else{index(p);rows=[0,1,2,3,4].map(t=>p._E.filter(e=>e.t===t).map(e=>e.n[0]))}
+ const got=new Set([c.c&&nk(c.c.name),c.deep&&!c.deep.fail&&nk(c.deep.name)].filter(Boolean));
+ let h='<div class="board">';
+ rows.forEach((arr,t)=>{if(!arr.length)return;const T=TIERS[t];const mine=arr.filter(a=>got.has(nk(a)));const meKey=mine[0]?nk(mine[0]):'';
+  const LIM=t<2?40:30;let shown=arr.slice(0,LIM);if(mine.length&&!shown.some(a=>got.has(nk(a))))shown=[mine[0],...shown.slice(0,LIM-1)];
+  h+=`<div class="tr" style="--c:${T.c}"><h4>${T.n} <small>${T.p} m · ${fmt(arr.length)} answers</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>Show all ${fmt(arr.length)}</button>`:''}</div>`});
+ const caught=c.c&&c.c.t===5||c.deep&&c.deep.t===5;
+ h+=`<div class="tr" style="--c:var(--t5)"><h4>Leviathan <small>1500 m · just one</small></h4><div class="levbox">${caught?levHTML(p):'<button class="more" id="revealLev">Reveal the Leviathan</button>'}</div></div>`;
+ return h+'</div>'}
+function levShow(p){sfx.lev();buzz([80,60,200]);document.body.classList.remove('shakeAll');void document.body.offsetWidth;document.body.classList.add('shakeAll');
+ $('levName').textContent=cap(p.l.split('/')[0]);$('levFact').textContent=cap(p.f||'');$('lev').classList.add('on');bubbles(null,40);$('levOk').focus()}
+function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=true;S.stats.dives++;best=r.score>S.stats.best;if(best)S.stats.best=r.score;save()}
+ show('end');setDepth(r.score);
+ $('endDepth').textContent=fmt(r.score)+' m';
+ $('endZone').textContent=`You reached the ${zoneOf(r.score)}${best&&r.score>0?' · new personal best':''}`;
+ $('sum').innerHTML=r.hist.map(h=>{const T=h.t>=0?TIERS[h.t]:null;return`<div style="--c:${T?T.c:'#334'}"><i></i><span>${esc(h.q)}</span><em>${T?T.n:h.t===-2?'Lost going deeper':'No catch'}</em><b>${fmt(h.pts)}</b></div>`}).join('');
+ $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(Math.log10(1+r.score))))}
+function shareText(){const r=S.run;return`Deep Cut · ${fmt(r.score)} m · ${zoneOf(r.score)}\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}`}
+function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
+ $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)} m</b><small>Deepest</small></div><div class="stat"><b>${st.catches}</b><small>Catches</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Species</small></div><div class="stat"><b>${st.levs}</b><small>Leviathans</small></div></div>
+ <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>
+ <h3 style="margin-top:18px">Leviathans caught</h3>${S.log.length?`<div class="logl">${S.log.map(l=>`<div><b>${esc(cap(l.a))}</b><small>${esc(l.q)} · ${new Date(l.at).toLocaleDateString()}</small><p style="margin:6px 0 0">${esc(cap(l.f||''))}</p></div>`).join('')}</div>`:'<p class="how" style="text-align:left">None yet. Each prompt hides exactly one; you have to name it to log it.</p>'}`;
+ $('logOv').classList.add('on')}
+function sndBtns(){for(const b of document.querySelectorAll('.snd')){b.setAttribute('aria-label',S.mute?'Sound off':'Sound on');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`}}
+function snap(){hot?.snapshot?.(()=>({run:S.run,screen:document.querySelector('.scr.on')?.id}))}
+
+/* ---------- events ---------- */
+$('f').addEventListener('submit',submit);
+$('goDive').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goDive'),14);S.run&&!S.run.done?play():newRun('dive')});
+$('goEndless').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goEndless'),14);newRun('endless')});
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const on=S.kinds.includes(k);if(on&&S.kinds.length===1)return;S.kinds=on?S.kinds.filter(x=>x!==k):[...S.kinds,k];save();b.setAttribute('aria-pressed',!on)});
+$('giveup').addEventListener('click',()=>{const c=S.run.cur;if(c.stage==='deeper'){finish('banked');return}c.b=0;sfx.miss();finish('drown')});
+$('quit').addEventListener('click',()=>{if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
+$('again').addEventListener('click',()=>{sfx.ping();newRun(S.run?.mode||'dive')});
+$('home2').addEventListener('click',home);
+$('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());$('shareMsg').textContent='Copied. Paste it anywhere.'}catch(e){$('shareMsg').textContent=shareText()}});
+$('levOk').addEventListener('click',()=>{$('lev').classList.remove('on');play()});
+$('logBtn').addEventListener('click',logbook);
+$('logClose').addEventListener('click',()=>$('logOv').classList.remove('on'));
+for(const o of document.querySelectorAll('.ov'))o.addEventListener('click',e=>{if(e.target===o&&o.id==='logOv')o.classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('logOv').classList.remove('on');if($('lev').classList.contains('on')){$('lev').classList.remove('on');play()}}
+ if(e.key==='Enter'&&document.activeElement!==$('ans')){const b=$('nextBtn')||$('bankBtn');if(b&&!$('lev').classList.contains('on')&&!$('logOv').classList.contains('on')){e.preventDefault();b.click()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('.snd');if(!b)return;S.mute=!S.mute;save();sndBtns();if(!S.mute)sfx.tick()});
+
+/* ---------- boot ---------- */
+async function fetchData(){
+ const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||2600000;
+ const rd=res.body?.getReader?.();if(!rd)return res.json();
+ const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('lbar').style.width=Math.min(100,got/len*100)+'%';$('ltxt').textContent=`Charting the trench… ${(got/1048576).toFixed(1)} MB`}
+ const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(buf))}
+async function start(data){
+ load();if(data&&data.run!==undefined&&data.run)S.run=data.run;
+ scene();sndBtns();
+ try{const arr=await fetchData();DC=arr[0];PROMPTS=arr.slice(1).map(p=>(p.id=hash(p.q),p))}
+ catch(e){$('ltxt').textContent='The data file did not load. Reload the page to try again.';return}
+ $('load').remove();
+ if(S.run&&!S.run.done&&S.run.cur&&PROMPTS.some(p=>p.id===S.run.cur.id)&&data?.screen==='play')play();
+ else if(S.run&&S.run.done&&data?.screen==='end'){endRun(false)}
+ else home()}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+## Name a country | place | exempt
+S: United States/USA/US/America/United States of America, China, Canada, Mexico, Brazil, Japan
+R: France, Germany, Italy, Spain, United Kingdom/UK/Britain/Great Britain/England, Russia, India, Australia, Egypt
+T: Argentina, South Korea/Korea, North Korea, Ireland, Greece, Portugal, Netherlands/Holland, Sweden, Norway, Switzerland, Poland, Ukraine, Turkey/Turkiye, Israel, Iran, Iraq, Saudi Arabia, Pakistan, Afghanistan, Thailand, Vietnam, Philippines, Indonesia, New Zealand, South Africa, Nigeria, Kenya, Peru, Chile, Colombia, Cuba, Jamaica
+M: Venezuela, Ecuador, Bolivia, Uruguay, Paraguay, Guatemala, Honduras, Costa Rica, Panama, Nicaragua, El Salvador, Haiti, Dominican Republic, Puerto Rico dup, Bahamas, Belgium, Austria, Denmark, Finland, Iceland, Scotland dup, Czech Republic/Czechia, Hungary, Romania, Bulgaria, Croatia, Serbia, Belarus, Lithuania, Latvia, Estonia, Slovakia, Slovenia, Bosnia and Herzegovina/Bosnia, Albania, North Macedonia/Macedonia, Montenegro, Moldova, Georgia, Armenia, Azerbaijan, Kazakhstan, Uzbekistan, Mongolia, Nepal, Bangladesh, Sri Lanka, Myanmar/Burma, Cambodia, Laos, Malaysia, Singapore, Taiwan, Syria, Lebanon, Jordan, Kuwait, Qatar, United Arab Emirates/UAE, Oman, Yemen, Bahrain, Morocco, Algeria, Tunisia, Libya, Sudan, Ethiopia, Somalia, Ghana, Senegal, Cameroon, Uganda, Tanzania, Rwanda, Zimbabwe, Zambia, Angola, Mozambique, Madagascar, Botswana, Namibia, Democratic Republic of the Congo/DRC/Congo, Ivory Coast/Cote d'Ivoire, Fiji, Papua New Guinea, Luxembourg, Monaco, Vatican City/Vatican/Holy See, Malta, Cyprus, Greenland dup
+A: Liechtenstein, Andorra, San Marino, Kosovo, Tajikistan, Kyrgyzstan, Turkmenistan, Bhutan, Maldives, Brunei, East Timor/Timor-Leste, Palestine, Eritrea, Djibouti, South Sudan, Chad, Niger, Mali, Mauritania, Burkina Faso, Guinea, Guinea-Bissau, Sierra Leone, Liberia, Togo, Benin, Gambia/The Gambia, Cape Verde/Cabo Verde, Sao Tome and Principe dup, Equatorial Guinea, Gabon, Republic of the Congo/Congo-Brazzaville, Central African Republic/CAR, Burundi, Malawi, Lesotho, Eswatini/Swaziland, Comoros, Mauritius, Seychelles, Belize, Guyana, Suriname, Trinidad and Tobago, Barbados, Grenada, Saint Lucia, Saint Vincent and the Grenadines, Antigua and Barbuda, Dominica, Saint Kitts and Nevis, Samoa, Tonga, Vanuatu, Solomon Islands, Kiribati, Tuvalu, Nauru, Palau, Marshall Islands, Micronesia
+L: Sao Tome and Principe/São Tomé and Príncipe/Sao Tome
+F: Africa's second-smallest country: two volcanic islands in the Gulf of Guinea that sit almost exactly on the equator. It was once the world's biggest cocoa producer.
+
+## Name a capital city | place | exempt
+S: London, Paris, Washington DC/Washington, Tokyo, Rome
+R: Madrid, Berlin, Beijing, Moscow, Ottawa, Mexico City, Canberra, Cairo, New Delhi/Delhi
+T: Athens, Lisbon, Dublin, Amsterdam, Brussels, Vienna, Stockholm, Oslo, Copenhagen, Helsinki, Warsaw, Prague, Budapest, Kyiv/Kiev, Seoul, Bangkok, Hanoi, Manila, Jakarta, Buenos Aires, Lima, Santiago, Bogota, Caracas, Havana, Ankara, Tehran, Baghdad, Riyadh, Jerusalem, Nairobi, Wellington, Bern, Reykjavik, Edinburgh dup
+M: Brasilia, Montevideo, Asuncion, La Paz, Sucre, Quito, Panama City, San Jose, Managua, Tegucigalpa, San Salvador, Guatemala City, Kingston, Nassau, Santo Domingo, Port-au-Prince, Bucharest, Sofia, Belgrade, Zagreb, Ljubljana, Sarajevo, Tirana, Skopje, Podgorica, Bratislava, Vilnius, Riga, Tallinn, Minsk, Chisinau, Tbilisi, Yerevan, Baku, Astana, Tashkent, Kabul, Islamabad, Kathmandu, Dhaka, Colombo, Naypyidaw, Phnom Penh, Vientiane, Kuala Lumpur, Singapore, Taipei, Pyongyang, Ulaanbaatar, Damascus, Beirut, Amman, Kuwait City, Doha, Abu Dhabi, Muscat, Sanaa, Manama, Rabat, Algiers, Tunis, Tripoli, Khartoum, Addis Ababa, Mogadishu, Accra, Dakar, Abuja, Kinshasa, Luanda, Kampala, Kigali, Dar es Salaam dup, Dodoma, Lusaka, Harare, Maputo, Pretoria, Cape Town, Bloemfontein, Windhoek, Gaborone, Antananarivo, Monaco, Vatican City, Luxembourg, Valletta, Nicosia
+A: Vaduz, Andorra la Vella, San Marino, Pristina, Dushanbe, Bishkek, Ashgabat, Thimphu, Male, Bandar Seri Begawan, Dili, Ramallah, Asmara, Djibouti, Juba, N'Djamena, Niamey, Bamako, Nouakchott, Ouagadougou, Conakry, Bissau, Freetown, Monrovia, Lome, Porto-Novo, Banjul, Praia, Sao Tome, Malabo, Libreville, Brazzaville, Bangui, Gitega, Lilongwe, Maseru, Mbabane, Lobamba, Moroni, Port Louis, Victoria, Yamoussoukro, Belmopan, Georgetown, Paramaribo, Port of Spain, Bridgetown, St. George's, Castries, Kingstown, St. John's, Roseau, Basseterre, Apia, Nuku'alofa, Port Vila, Honiara, Tarawa, Funafuti, Yaren, Ngerulmud dup, Majuro, Palikir, Suva, Port Moresby, Sri Jayawardenepura Kotte
+L: Ngerulmud
+F: The capital of Palau, a town of a few hundred people whose giant columned capitol building looks like a tropical copy of the U.S. Capitol. It is the least populous national capital in the world.
+
+## Name a U.S. state | place | exempt
+S: California, Texas, Florida, New York, Hawaii
+R: Alaska, Washington, Ohio, Georgia, Arizona, Nevada, Colorado, Michigan, Illinois
+T: Pennsylvania, New Jersey, Massachusetts, Virginia, North Carolina, South Carolina, Tennessee, Kentucky, Louisiana, Alabama, Mississippi, Oregon, Utah, Minnesota, Wisconsin, Missouri, Oklahoma, Kansas, Indiana, Maine, Connecticut
+M: Iowa, Nebraska, Arkansas, New Mexico, Idaho, Montana, Wyoming, Vermont, New Hampshire, Rhode Island, Maryland, West Virginia, Delaware
+A: South Dakota, North Dakota
+L: North Dakota
+F: The least-visited U.S. state. Its town of Rugby claims to be the geographic center of North America.
+
+## Name a chemical element | thing | exempt
+S: Oxygen, Hydrogen, Carbon, Gold, Iron
+R: Helium, Nitrogen, Silver, Copper, Sodium, Calcium, Chlorine, Aluminum/Aluminium, Uranium
+T: Lead, Zinc, Mercury, Neon, Potassium, Magnesium, Sulfur/Sulphur, Phosphorus, Platinum, Lithium, Silicon, Plutonium, Iodine, Fluorine, Titanium, Nickel, Tin, Cobalt, Radium, Argon, Chromium
+M: Boron, Beryllium, Manganese, Krypton, Xenon, Radon, Arsenic, Bromine, Barium, Tungsten, Cesium/Caesium, Strontium, Bismuth, Cadmium, Germanium, Gallium, Selenium, Antimony, Vanadium, Palladium, Rhodium, Iridium, Osmium, Polonium, Thorium, Einsteinium, Californium, Americium, Curium, Nobelium, Francium, Zirconium, Molybdenum, Rubidium, Indium, Tellurium, Scandium
+A: Yttrium, Niobium, Technetium, Ruthenium, Hafnium, Tantalum, Rhenium, Thallium, Astatine, Actinium, Protactinium dup, Neptunium, Berkelium, Fermium, Mendelevium, Lawrencium, Rutherfordium, Dubnium, Seaborgium, Bohrium, Hassium, Meitnerium, Darmstadtium, Roentgenium, Copernicium, Nihonium, Flerovium, Moscovium, Livermorium, Tennessine, Oganesson, Lanthanum, Cerium, Praseodymium, Neodymium, Promethium, Samarium, Europium, Gadolinium, Terbium, Dysprosium, Holmium, Erbium, Thulium, Ytterbium, Lutetium
+L: Protactinium
+F: One of the rarest naturally occurring elements: Britain spent years processing 60 tonnes of uranium waste in the 1960s to extract about 125 grams of it. Nearly all the world's supply comes from that one batch.
+
+## Name a U.S. president | name | exempt
+S: George Washington/Washington, Abraham Lincoln/Lincoln, Barack Obama/Obama, Donald Trump/Trump, Joe Biden/Biden
+R: John F. Kennedy/JFK/Kennedy, Franklin D. Roosevelt/FDR, Theodore Roosevelt/Teddy Roosevelt, Thomas Jefferson/Jefferson, Ronald Reagan/Reagan, George W. Bush, Bill Clinton/Clinton, Richard Nixon/Nixon
+T: John Adams, Jimmy Carter/Carter, George H. W. Bush, Andrew Jackson/Jackson, Dwight D. Eisenhower/Eisenhower/Ike, Harry Truman/Truman, Lyndon B. Johnson/LBJ, Gerald Ford/Ford, James Madison/Madison, Ulysses S. Grant/Grant, Woodrow Wilson/Wilson, James Monroe/Monroe
+M: John Quincy Adams, Herbert Hoover/Hoover, Calvin Coolidge/Coolidge, William Howard Taft/Taft, William McKinley/McKinley, Andrew Johnson, Warren G. Harding/Harding, Grover Cleveland/Cleveland, James K. Polk/Polk, Martin Van Buren/Van Buren, William Henry Harrison
+A: John Tyler/Tyler, Zachary Taylor/Taylor, Millard Fillmore/Fillmore, Franklin Pierce dup, James Buchanan/Buchanan, Rutherford B. Hayes/Hayes, James A. Garfield/Garfield, Chester A. Arthur/Chester Arthur/Arthur, Benjamin Harrison
+L: Franklin Pierce/Pierce
+F: The 14th president. Before his inauguration a train wreck killed his last surviving son in front of him, and his grieving wife spent his term writing letters to the dead boy. He was later arrested for running over an old woman with his horse.
+
+## Name a constellation | thing | exempt
+S: Orion, Big Dipper/Ursa Major, Little Dipper/Ursa Minor, Leo, Scorpius/Scorpio
+R: Cassiopeia, Gemini, Taurus, Aries, Cancer, Virgo, Libra, Sagittarius, Capricornus/Capricorn, Aquarius, Pisces
+T: Andromeda, Pegasus, Draco, Cygnus, Lyra, Aquila, Perseus, Hercules, Centaurus, Southern Cross/Crux, Canis Major, Canis Minor, Bootes, Cepheus
+M: Auriga, Ophiuchus, Serpens, Corona Borealis, Corona Australis, Delphinus, Lupus, Hydra, Corvus, Crater, Eridanus, Phoenix, Lepus, Monoceros, Columba, Cetus, Carina, Vela, Puppis, Ara, Triangulum, Sagitta, Vulpecula, Lacerta, Camelopardalis, Lynx, Leo Minor, Coma Berenices, Canes Venatici, Piscis Austrinus, Grus, Pavo, Tucana, Indus
+A: Mensa dup, Antlia, Apus, Caelum, Chamaeleon, Circinus, Dorado, Equuleus, Fornax, Horologium, Hydrus, Microscopium, Musca, Norma, Octans, Pictor, Pyxis, Reticulum, Sculptor, Scutum, Sextans, Telescopium, Triangulum Australe, Volans
+L: Mensa
+F: The faintest of all 88 constellations, named after Table Mountain in Cape Town. Its stars are so dim that none is brighter than fifth magnitude.
+
+## Name a Shakespeare play | thing | exempt
+S: Romeo and Juliet, Hamlet, Macbeth, Othello, King Lear
+R: A Midsummer Night's Dream/Midsummer Night's Dream, Julius Caesar, The Tempest/Tempest, Much Ado About Nothing, Twelfth Night, The Merchant of Venice/Merchant of Venice
+T: The Taming of the Shrew/Taming of the Shrew, As You Like It, Richard III, Henry V, Antony and Cleopatra, The Comedy of Errors/Comedy of Errors, The Winter's Tale/Winter's Tale, Romeo dup
+M: Henry IV Part 1/Henry IV, Henry IV Part 2, Richard II, King John, Henry VI Part 1/Henry VI, Henry VI Part 2, Henry VI Part 3, Henry VIII, Coriolanus, Titus Andronicus, Timon of Athens, Measure for Measure, All's Well That Ends Well, The Merry Wives of Windsor/Merry Wives of Windsor, Love's Labour's Lost, The Two Gentlemen of Verona/Two Gentlemen of Verona, Troilus and Cressida, Cymbeline, Pericles
+A: The Two Noble Kinsmen dup, Edward III, Sir Thomas More, Cardenio
+L: The Two Noble Kinsmen/Two Noble Kinsmen
+F: Co-written with John Fletcher around 1613 and based on Chaucer's Knight's Tale, it's so rarely staged that it was left out of the First Folio entirely.
