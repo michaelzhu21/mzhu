@@ -304,7 +304,7 @@ function order(){
   g.classList.toggle('hide-solved',set.hide&&!over());
 }
 
-const ROWS=['qwertyuiop','asdfghjkl','+zxcvbnm-'];
+const ROWS=['qwertyuiop','asdfghjkl','-zxcvbnm+'];
 function keysHTML(){return ROWS.map(r=>`<div class="kr">${[...r].map(c=>c==='+'?`<button class="k wide" data-k="Enter">Enter</button>`:c==='-'?`<button class="k wide" data-k="Backspace" aria-label="Backspace">Del</button>`:`<button class="k" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}
 function paintKeys(){
   const un=B.filter(b=>b.solved<0);
