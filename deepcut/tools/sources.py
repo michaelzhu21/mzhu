@@ -24,6 +24,7 @@ def billboard():
 def song_items(ss):
     by = {}
     for s in ss:
+        if '*' in s['t']: continue
         k = nkey(re.sub(r'\(.*?\)', ' ', s['t'])) or nkey(s['t'])
         if not k: continue
         if k not in by or s['sc'] > by[k]['sc']: by[k] = s

@@ -17,7 +17,7 @@ Open `index.html` in a browser, or serve it from any static host such as GitHub 
 
 # Deep Cut
 
-`deepcut/` holds a second game: an endless rarity quiz. Each prompt asks you to name something (a bird, a 1984 Hot 100 hit, a word that starts with "un", a classical composer…). Common answers barely score; rare ones sink you deeper. Every prompt hides one **Leviathan**: the nichest answer on the list, with a fact about it.
+`deepcut/` holds a second game: an endless rarity quiz. Each prompt asks you to name something (a bird, a 1980s comedy, a Hollywood actor, a word that starts with "un", a classical composer…). Common answers barely score; rare ones sink you deeper. Every prompt hides one **Leviathan**: the nichest answer on the list, with a fact about it.
 
 - **Tiers:** Shallows 50 m, Reef 120 m, Twilight 250 m, Midnight 450 m, Abyss 700 m, Leviathan 1,500 m.
 - **Breaths:** you get three per prompt, and an answer that isn't on the sonar costs one. Three Twilight-or-deeper catches in a row build a depth streak of up to 3x.
@@ -30,14 +30,19 @@ Serve the `deepcut/` folder from any static host (it fetches `data.json`, so ope
 
 ## The prompt bank
 
-`data.json` holds 557 prompts. 550 have at least 200 accepted answers each; the other 7 are closed sets such as countries, capitals and chemical elements.
+`data.json` holds 1,002 prompts. 995 have at least 200 accepted answers each; the other 7 are closed sets such as countries, capitals and chemical elements. Every prompt passes one test: a typical 18–35-year-old can name at least 3 answers. Prompts that failed it (old single movie years, team rosters, small-country cities and the like) were cut or merged into broader ones, such as "a movie made before 1960" or "a city in Eastern Europe".
 
 | Source | Prompts | How rarity is ranked |
 |---|---|---|
-| Hand-curated categories, merged with WordNet | 50 | Hand-tiered top answers; WordNet extras by word frequency |
-| Billboard Hot 100, 1958–2026 | 155 | Weeks on chart plus peak position |
-| U.S. baby names, 1880–2008 | 18 | Total popularity |
-| Movies, Pokémon | 4 | IMDb votes and box office; curated fame list |
-| Wordplay (starts with, ends with, rhymes, N-letter words, letter puzzles) | 326 | Word frequency (wordfreq) over an 82k-word dictionary |
+| Hand-curated categories, merged with WordNet (including letter-group and combined versions) | 103 | Hand-tiered top answers; WordNet extras by word frequency |
+| Billboard Hot 100, 1958–2026 | 197 | Weeks on chart plus peak position |
+| American movies (Wikipedia movie data, vega-datasets) | 120 | Article length, cast size and IMDb votes |
+| Hollywood actors (cast lists from the same movie data) | 29 | Combined weight of their films |
+| U.S. baby names, 1880–2008 | 59 | Total popularity |
+| Cities (geonamescache) | 40 | Population |
+| Books (goodbooks-10k) | 12 | Ratings count |
+| Baseball (Lahman database) | 7 | Games played |
+| Pokémon | 1 | Curated fame list |
+| Wordplay (starts with, ends with, rhymes, N-letter words, letter puzzles) | 434 | Word frequency (wordfreq) over an 82k-word dictionary |
 
-`deepcut/tools/` has the generator scripts and the hand-written category files (`cur*.txt`). Running `gen_all.py` rebuilds `data.json`. The scripts expect these downloads in their working folder: the Hot 100 CSV (utdata), baby-names.csv (hadley), movies.json (vega-datasets) and pokemon_species.csv (PokeAPI). They also need the `wordfreq` and `nltk` packages with the WordNet and CMU dict corpora.
+`deepcut/tools/` has the generator scripts and the hand-written category files (`cur*.txt`). Running `gen_all.py` rebuilds `data.json`. The scripts expect these downloads in their working folder: the Hot 100 CSV (utdata), baby-names.csv (hadley), movies.json (vega-datasets), pokemon_species.csv (PokeAPI), plus Wikipedia movie data (prust), goodbooks-10k and the Lahman baseball CSVs in a sibling `dl/` folder. `keep.py` holds the 18–35 filter. They also need the `wordfreq`, `geonamescache` and `nltk` packages with the WordNet and CMU dict corpora.

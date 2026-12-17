@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Cut</title>
-<meta name="claude:search" content="Deep Cut is an endless answer-the-category game: each prompt asks you to name something (a bird, a cheese, a 1984 hit song, a word that starts with 'un') and rarer answers dive deeper and score more, up to a single hidden Leviathan answer per prompt. Played over an illustrated deep-sea scene that darkens as your score sinks you toward the Challenger Deep, with a sonar board of every answer after each round. A rarity trivia game in the spirit of answer-ranking quiz games.">
+<meta name="claude:search" content="Deep Cut is an endless answer-the-category game: each prompt asks you to name something (a bird, a 1980s comedy, a Hot 100 hit with a color in its title, a Hollywood actor, a word that starts with 'un') and rarer answers dive deeper and score more, up to a single hidden Leviathan answer per prompt. Played over an illustrated deep-sea scene that darkens as your score sinks you toward the Challenger Deep, with a sonar board of every answer after each round. A rarity trivia game in the spirit of answer-ranking quiz games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -204,8 +204,8 @@ form{display:flex;gap:8px}
 const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(--t1)',e:'🟧'},{n:'Twilight',p:250,c:'var(--t2)',e:'🟦'},{n:'Midnight',p:450,c:'var(--t3)',e:'🟪'},{n:'Abyss',p:700,c:'var(--t4)',e:'🟩'},{n:'Leviathan',p:1500,c:'var(--t5)',e:'🟥'}];
 const MULT=[1,1.5,2,2.5,3];
 const ZONES=[[0,'Sunlight zone'],[200,'Twilight zone'],[1000,'Midnight zone'],[4000,'Abyssal zone'],[6000,'Hadal zone'],[10935,'Challenger Deep']];
-const KINDS=[['words','Words'],['pop','Pop culture'],['people','People'],['nature','Nature'],['stuff','Stuff'],['places','Places']];
-const KW={words:.28,pop:.24,people:.14,nature:.14,stuff:.14,places:.06};
+const KINDS=[['words','Words'],['pop','Pop culture'],['people','People'],['nature','Nature'],['stuff','Stuff'],['places','Places'],['sports','Sports']];
+const KW={words:.22,pop:.22,people:.13,nature:.13,stuff:.12,places:.1,sports:.08};
 const TOK={st:'saint',mt:'mount',n:'and',dr:'doctor',mr:'mister',vs:'versus',ft:'fort'};
 const HEADS=new Set('the tree flower bird fish dog cat cheese mushroom river mount mountain lake sea island city sauce soup pasta bread cake pie dance language disease syndrome plant shark snake frog beetle bug fly moth butterfly whale bear deer'.split(' '));
 const PARTS=new Set('van von de da di du la le der den del ter dos das bin ibn al'.split(' '));
@@ -217,7 +217,7 @@ const hot=window.claude?.hot;
 let DC=null,PROMPTS=[],DICTM=null;
 const KEY='deepcut:v1';
 let S={stats:{dives:0,best:0,catches:0,levs:0,tiers:[0,0,0,0,0,0]},log:[],seen:{},bags:{},kinds:KINDS.map(k=>k[0]),mute:false,run:null};
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(S,o);if(!o.sportsAdded){if(!S.kinds.includes('sports'))S.kinds.push('sports');S.sportsAdded=1}}}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- text matching ---------- */
@@ -226,7 +226,7 @@ const nk=s=>toks(s).join('');
 const sing=k=>{const o=[k];if(k.endsWith('ies'))o.push(k.slice(0,-3)+'y');if(k.endsWith('es'))o.push(k.slice(0,-2));if(k.endsWith('s'))o.push(k.slice(0,-1));o.push(k+'s',k+'es');return o};
 const strip=t=>{const o=[];if(t.length>1&&HEADS.has(t[t.length-1]))o.push(t.slice(0,-1).join(''));if(t.length>1&&HEADS.has(t[0]))o.push(t.slice(1).join(''));return o};
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let q=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;q=p;p=c}return p[b.length]}
-const isPeople=p=>p.k==='people'&&!/name starting/.test(p.q);
+const isPeople=p=>(p.k==='people'||p.k==='sports')&&!/name (starting|that)|whose surname/.test(p.q);
 function index(p){
  if(p._m)return p;
  const E=[];p.t.forEach((s,ti)=>{if(s)for(const e of s.split('|'))E.push({n:e.split('/'),t:ti})});
@@ -303,7 +303,7 @@ function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.t
 function newRun(mode){S.run={mode,i:0,score:0,streak:0,hist:[],cur:null,kind:null,done:false};nextPrompt()}
 function nextPrompt(){const r=S.run;const k=pickKind(r.kind);r.kind=k;const p=draw(k);r.cur={id:p.id,b:3,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
 function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
-function play(){
+function play(){if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,b:3,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
  show('play');const r=S.run,c=r.cur,p=P();
  setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>m</small>';$('zone').textContent=zoneOf(r.score);
  const m=MULT[Math.min(r.streak,4)];$('mult').textContent=m+'x';$('mult').classList.toggle('on',m>1);
@@ -414,7 +414,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.snd');if(!b)ret
 
 /* ---------- boot ---------- */
 async function fetchData(){
- const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||2600000;
+ const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||7000000;
  const rd=res.body?.getReader?.();if(!rd)return res.json();
  const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('lbar').style.width=Math.min(100,got/len*100)+'%';$('ltxt').textContent=`Charting the trench… ${(got/1048576).toFixed(1)} MB`}
  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(buf))}

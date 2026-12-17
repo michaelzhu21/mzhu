@@ -1,5 +1,6 @@
 import json, re, glob, collections, sys
 from build import parse_curated, merge_curated, nkey, clean
+from keep import keep
 D = json.load(open("dict.json"))
 
 ZT = [5.0, 4.3, 3.6, 2.8]          # zipf thresholds for word tiers S/R/T/M; below = Abyss
@@ -9,10 +10,12 @@ def ztier(z):
     return 4
 
 KIND_RULES = [
-    ('places', r'country|capital|U\.S\. state'),
-    ('pop', r'Hot 100|song|movie|Pok|superhero|music genre|Shakespeare|animated'),
-    ('people', r'author|scientist|painter|king|composer|god |president|name starting'),
-    ('nature', r'bird|fish|insect|mammal|reptile|flower|tree|mushroom|fruit|vegetable|dog breed|rock, mineral|human body|disease|element|constellation|mythical'),
+    ('sports', r'MLB|player who played'),
+    ('people', r'actor or actress'),
+    ('places', r'country|capital|U\.S\. state|city|cities'),
+    ('pop', r'Hot 100|top-40|song|movie|Pok|superhero|music genre|Shakespeare|animated|book|Western|film|documentary|biopic|thriller|musical|comedy|drama|romantic movie|sequel'),
+    ('people', r'author|scientist|painter|king|composer|god |president|name starting|name that|famous person'),
+    ('nature', r'bird|fish|insect|mammal|reptile|flower|tree|mushroom|fruit|vegetable|dog breed|rock, mineral|human body|disease|element|constellation|mythical|animal|plant'),
 ]
 def kind_of(q, k):
     if k == 'word': return 'words'
@@ -21,7 +24,17 @@ def kind_of(q, k):
     return 'stuff'
 
 prompts = []
+CAP = 2000
 def add_list(q, k, t, l, f, n, exempt=False, src=''):
+    over = sum(map(len, t)) - CAP
+    if over > 0:
+        t = [list(x) for x in t]; t[4] = t[4][:max(0, len(t[4]) - over)]; n = sum(map(len, t)) + 1
+    if kind_of(q, k) == 'pop' and not re.search(r'Hot 100|song', q):
+        def sub(e):
+            a = e.split('/')
+            b = a[0].split(':')[0].strip()
+            return e + '/' + b if ':' in a[0] and len(b) > 3 and b not in a else e
+        t = [[sub(e) for e in tl] for tl in t]
     tiers = ['|'.join(e for e in tl) for tl in t]
     prompts.append(dict(q=q, k=kind_of(q, k), t=tiers, l=l, f=f, n=n, e=1 if exempt else 0, s=src))
 
@@ -37,6 +50,12 @@ for key in ('music', 'names', 'movies', 'poke'):
     for p in src[key]:
         add_list(p['q'], 'thing', p['t'], p['l'], p['f'], p['n'], False, key)
 
+for fn in ('src2.json', 'src3.json'):
+    for key, ps in json.load(open(fn)).items():
+        for p in ps:
+            if any(x['q'] == p['q'] for x in prompts): print('skip dup', p['q']); continue
+            add_list(p['q'], 'thing', p['t'], p['l'], p['f'], p['n'], False, key)
+
 # rhymes -> list prompts tiered by word frequency
 for p in json.load(open('wp_rhyme.json')):
     t = [[], [], [], [], []]
@@ -47,8 +66,29 @@ for p in json.load(open('wp_rhyme.json')):
 
 # regex word prompts
 seenq = set(p['q'] for p in prompts)
-for fn in ('wp_regex.json', 'wp_nlet.json', 'wp_fun.json'):
+for fn in ('wp_regex.json', 'wp_nlet.json', 'wp_fun.json', 'wp_more.json'):
     for p in json.load(open(fn)):
+        if p['n'] < 200 or p['q'] in seenq: continue
+        seenq.add(p['q'])
+        prompts.append(dict(q=p['q'], k='words', x=p['x'], l=p['l'], f=p['f'], n=p['n'], e=0, s=fn))
+
+# 18-35 filter: scrap prompts most adults couldn't give 3 answers to
+before = len(prompts)
+prompts = [p for p in prompts if keep(p['q'])]
+print('scrapped', before - len(prompts))
+
+# merged / replacement prompts
+DROP4 = {'Name a city in Central or Eastern Asia outside China, Japan and India'}
+seenq = set(p['q'] for p in prompts)
+for key, ps in [kv for fn in ('src4.json', 'src5.json') for kv in json.load(open(fn)).items()]:
+    for p in ps:
+        if p['q'] in seenq or p['q'] in DROP4: print('skip', p['q']); continue
+        seenq.add(p['q'])
+        add_list(p['q'], 'thing', p['t'], p['l'], p['f'], p['n'], False, 'src4:' + key)
+for fn in ('wp_extra.json',):
+    try: extra = json.load(open(fn))
+    except FileNotFoundError: extra = []
+    for p in extra:
         if p['n'] < 200 or p['q'] in seenq: continue
         seenq.add(p['q'])
         prompts.append(dict(q=p['q'], k='words', x=p['x'], l=p['l'], f=p['f'], n=p['n'], e=0, s=fn))
@@ -89,3 +129,10 @@ recs = [meta] + [{k: v for k, v in p.items() if k != 's'} for p in prompts]
 txt = '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in recs) + '\n]\n'
 open('data.json', 'w', encoding='utf-8').write(txt)
 print('data.json bytes', len(txt.encode()))
+if '-s' in sys.argv:
+    def grp(s):
+        if s.startswith('cur'): return 'curated'
+        if s.startswith('src4:') or s.startswith('src5:'): return s
+        if s in ('music', 'more_songs', 'chart_extra'): return 'hot100'
+        return s
+    print(collections.Counter(grp(p['s']) for p in prompts))
