@@ -483,7 +483,7 @@ function board(p,c){
  let h='<div class="board">';
  rows.forEach((arr,t)=>{if(!arr.length)return;const T=TIERS[t];const mine=arr.filter(a=>got.has(nk(a)));const meKey=mine[0]?nk(mine[0]):'';
   const LIM=t<2?40:30;let shown=arr.slice(0,LIM);if(mine.length&&!shown.some(a=>got.has(nk(a))))shown=[mine[0],...shown.slice(0,LIM-1)];
-  h+=`<div class="tr" style="--c:${T.c}"><h4>${T.n} <small>${T.p} m · ${fmt(arr.length)} answers</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>Show all ${fmt(arr.length)}</button>`:''}</div>`});
+  h+=`<div class="tr" style="--c:${T.c}"><h4>${T.n} <small>${T.p} m · ${fmt(arr.length)} answers</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>${arr.length>1500?`Show 1,500 of ${fmt(arr.length)}`:`Show all ${fmt(arr.length)}`}</button>`:''}</div>`});
  const caught=c.c&&c.c.t===5&&!c.c.egg||c.deep&&c.deep.t===5&&!c.deep.egg,egg=c.c&&c.c.egg||c.deep&&c.deep.egg;
  h+=`<div class="tr" style="--c:var(--t5)"><h4>One in a Venki <small>1500 m · just one</small></h4><div class="levbox">${egg?`<b>Mang</b><p>${esc(MANGF)}</p>`:''}${caught?levHTML(p):`<button class="more" id="revealLev">Reveal ${egg?'this prompt’s other':'the'} One in a Venki</button>`}</div></div>`;
  return h+'</div>'}
@@ -529,7 +529,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.snd');if(!b)ret
 
 /* ---------- boot ---------- */
 async function fetchData(){
- const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||7000000;
+ const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||12500000;
  const rd=res.body?.getReader?.();if(!rd)return res.json();
  const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('lbar').style.width=Math.min(100,got/len*100)+'%';$('ltxt').textContent=`Charting the trench… ${(got/1048576).toFixed(1)} MB`}
  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(buf))}
