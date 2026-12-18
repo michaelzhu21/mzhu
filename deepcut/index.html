@@ -209,12 +209,12 @@ form{display:flex;gap:8px}
    <div class="modes"><button class="btn" id="goDive">Start a dive · 5 prompts</button><button class="btn alt" id="goEndless">Endless descent</button></div>
    <div class="chips" id="kinds" role="group" aria-label="Prompt types"></div>
    <div class="stats" id="stats"></div>
-   <p class="how">You have 25 seconds of air per prompt: guess as often as you like before it runs out, and small typos get autocorrected. Catch three Twilight-or-deeper answers in a row to build a depth streak of up to 3x. After a catch you can risk it all and go deeper.</p>
+   <p class="how">You have 25 seconds of air per prompt: guess as often as you like before it runs out, and small typos get autocorrected. Your first real answer locks in and scores by its rarity: Shallows 50, Reef 120, Twilight 250, Midnight 450, Abyss 700, One in a Venki 1,500. No streaks, no multipliers.</p>
   </div>
  </section>
 
  <section id="play" class="scr">
-  <div class="hud"><button class="ico" id="quit" aria-label="Surface and quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><div class="depth" id="depth">0<small>m</small></div><div class="zone" id="zone">Sunlight zone</div></div><span class="grow"></span><span class="mult" id="mult">1x</span><button class="ico snd" aria-label="Sound on"></button></div>
+  <div class="hud"><button class="ico" id="quit" aria-label="Surface and quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><div class="depth" id="depth">0<small>m</small></div><div class="zone" id="zone">Sunlight zone</div></div><span class="grow"></span><button class="ico snd" aria-label="Sound on"></button></div>
   <div class="card" id="pcard">
    <div class="meta"><span id="pnum"></span><span id="pinfo"></span></div>
    <h2 class="q" id="q"></h2>
@@ -253,7 +253,6 @@ form{display:flex;gap:8px}
 <script>
 {
 const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(--t1)',e:'🟧'},{n:'Twilight',p:250,c:'var(--t2)',e:'🟦'},{n:'Midnight',p:450,c:'var(--t3)',e:'🟪'},{n:'Abyss',p:700,c:'var(--t4)',e:'🟩'},{n:'One in a Venki',p:1500,c:'var(--t5)',e:'🟥'}];
-const MULT=[1,1.5,2,2.5,3];
 const ZONES=[[0,'Sunlight zone'],[200,'Twilight zone'],[1000,'Midnight zone'],[4000,'Abyssal zone'],[6000,'Hadal zone'],[10935,'Challenger Deep']];
 const KINDS=[['words','Words'],['pop','Pop culture'],['people','People'],['nature','Nature'],['stuff','Stuff'],['places','Places'],['sports','Sports']];
 const KW={words:.22,pop:.22,people:.13,nature:.13,stuff:.12,places:.13,sports:.08};
@@ -420,10 +419,9 @@ setInterval(()=>{if($('home').classList.contains('on'))dailyHome();if($('end').c
 function endDailyText(){const r=S.run,sk=streakNow();return`Daily Dive #${dailyNo(r.date)}${sk?` · <b>${sk}-day streak</b>`:''} · next one in ${untilTomorrow()}`}
 function nextPrompt(){const r=S.run;let p;if(r.mode==='daily'){p=PROMPTS.find(x=>x.id===r.list[r.i])||draw(pickKind(r.kind));r.kind=p.k}else{const k=pickKind(r.kind);r.kind=k;p=draw(k)}r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
 function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
-function play(){if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
+function play(){{const c=S.run&&S.run.cur;if(c&&(c.stage==='choose'||c.stage==='deeper')&&P()){if(c.stage==='deeper')c.deep=null;finish('caught');return}}if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
  show('play');const r=S.run,c=r.cur,p=P();
  setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>m</small>';$('zone').textContent=zoneOf(r.score);
- const m=MULT[Math.min(r.streak,4)];$('mult').textContent=m+'x';$('mult').classList.toggle('on',m>1);
  $('pnum').textContent=r.mode==='daily'?`Daily #${dailyNo(r.date)} · prompt ${r.i} of 5`:r.mode==='dive'?`Prompt ${r.i} of 5`:`Prompt ${r.i} · endless`;
  $('pinfo').textContent=`${KINDS.find(k=>k[0]===p.k)[1]} · sonar shows ${fmt(p.n)} answers`;
  if($('q').dataset.id!==p.id){$('q').dataset.id=p.id;let i=0;$('q').innerHTML=p.q.split(/(\s+)/).map(w=>/\s/.test(w)||!w?w:`<span class="w" style="--i:${i++}">${esc(w)}</span>`).join('')}
@@ -449,21 +447,16 @@ function submit(ev){ev.preventDefault();const r=S.run,c=r.cur,p=P(),raw=$('ans')
  if(res.amb){say(`Which one? Be more specific: ${res.amb.join(', ')}…`);return}
  if(res.miss==='empty')return;
  const key=res.e?res.e.n[0]:nk(raw);
- if(c.stage==='deeper'){
-  if(res.e&&res.e===c.c.e||res.e&&nk(res.name)===nk(c.c.name)){say('You already caught that one.');return}
-  if(res.e&&res.t>c.c.t){c.deep={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null,egg:res.egg};const add=TIERS[res.t].p*MULT[Math.min(r.streak,4)]*1.5;c.pts+=add;r.score+=add;bank(p,res);c.deep.isNew=res.isNew;flyWord(raw,1);finish('deep');if(res.t===5)levShow(p,res);else catchFx(res.t,add);return}
-  c.deep={name:res.e?res.name:raw,t:res.e?res.t:-1,fail:1};r.score-=c.pts;c.pts=0;r.streak=0;sfx.miss();buzz([60,40,60]);shake();flyWord(raw,0);flash('#ff4f4f66');finish('lost');return}
  if(res.miss){
   if(c.tried.includes(key)){say("You've already tried that.",1);return}
   c.tried.push(key);sfx.miss();buzz(60);shake();flyWord(raw,0);inputGlow(0);$('ans').value='';
   say(res.miss+' Keep guessing.',1);save();return}
  // catch
  flyWord(raw,1);inputGlow(1);
- const m=MULT[Math.min(r.streak,4)];const pts=TIERS[res.t].p*m;
- c.c={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null,egg:res.egg,m};c.pts=pts;r.score+=pts;
- if(res.t>=2)r.streak++;else r.streak=0;
+ const pts=TIERS[res.t].p;
+ c.c={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null,egg:res.egg};c.pts=pts;r.score+=pts;
  bank(p,res);c.c.isNew=res.isNew;
- if(res.t===5){finish('caught');levShow(p,res)}else{c.stage='choose';save();sfx.catch(res.t);sfx.ping();buzz(30);bubbles($('pcard'),8+res.t*4);play();countUp();catchFx(res.t,pts)}}
+ sfx.catch(res.t);sfx.ping();buzz(30);bubbles($('pcard'),8+res.t*4);finish('caught');if(res.t===5)levShow(p,res);else catchFx(res.t,pts)}
 function bank(p,res){const k=p.id+':'+nk(res.name);res.isNew=!S.seen[k];S.seen[k]=1;S.stats.catches++;S.stats.tiers[res.t]++;
  if(res.t===5){S.stats.levs++;S.log.unshift(res.egg?{q:p.q,a:'Mang',f:MANGF,at:Date.now()}:{q:p.q,a:p.l.split('/')[0],f:p.f,at:Date.now()})}}
 function finish(how){const r=S.run,c=r.cur,p=P();c.stage='done';c.how=how;c.end=null;c.rem=null;
@@ -475,15 +468,12 @@ function countUp(){const r=S.run,el=$('depth'),to=Math.round(r.score);let from=p
 function shake(){const e=$('pcard');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 
 function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
- if(c.c){const t=TIERS[c.c.t];  h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.c.name))}${c.c.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">+${fmt(t.p*c.c.m)} m${c.c.m>1?` <small>(${c.c.m}x streak)</small>`:''}</div>${c.c.interp?`<div class="interp">Autocorrected from “${esc(c.c.from||'')}”</div>`:''}</div></div>`}
+ if(c.c){const t=TIERS[c.c.t];  h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.c.name))}${c.c.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">+${fmt(t.p)} m</div>${c.c.interp?`<div class="interp">Autocorrected from “${esc(c.c.from||'')}”</div>`:''}</div></div>`}
  if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.timeout?'Your air ran out.':c.deep.t>=0?`Only ${TIERS[c.deep.t].n}, not deeper.`:'Not on the sonar.'} This prompt's catch slipped away.</div></div></div>`;
-  else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*MULT[Math.min(r.streak,4)]*1.5)} m</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
- if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>${c.gaveUp?'No catch':'Time ran out'}</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'Streak reset.'}</div></div></div>`;
- if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt for One in a Venki':'Go deeper'} (one shot, 1.5x)</button>`:''}</div>`}
+  else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*1.5)} m</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
+ if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>${c.gaveUp?'No catch':'Time ran out'}</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'No points for this prompt.'}</div></div></div>`;
  if(c.stage==='done'){const last=r.mode!=='endless'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your dive':'Next prompt'}</button></div>`+board(p,c)}
  $('result').innerHTML=h;
- $('bankBtn')?.addEventListener('click',()=>{sfx.tick();finish('banked')});
- $('deepBtn')?.addEventListener('click',()=>{sfx.tick();c.stage='deeper';c.end=Date.now()+AIR;c.rem=null;save();play()});
  $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.mode!=='endless'?r.i>=5:c.how==='drown';last?endRun():nextPrompt()});
  for(const b of document.querySelectorAll('.more[data-all]'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()});
  $('revealLev')?.addEventListener('click',e=>{e.target.outerHTML=levHTML(p)})}
