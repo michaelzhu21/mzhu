@@ -31,6 +31,44 @@ mask:linear-gradient(#000,transparent);-webkit-mask:linear-gradient(#000,transpa
 @keyframes snow{to{background-position:0 260px,0 260px,0 260px,0 260px}}
 .bub{position:fixed;border-radius:50%;border:1.5px solid rgba(220,255,250,.7);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.5),transparent 60%);pointer-events:none;z-index:50;animation:rise var(--t,1.6s) ease-in forwards}
 @keyframes rise{to{transform:translate(var(--x,0),-60vh) scale(.6);opacity:0}}
+
+/* ---- ambient motion ---- */
+.amb{position:absolute;bottom:-40px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid rgba(210,255,250,.45);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.45),transparent 60%);animation:ambrise var(--dur) linear var(--del) infinite;pointer-events:none}
+@keyframes ambrise{0%{transform:translate(0,0)}25%{transform:translate(14px,-30vh)}50%{transform:translate(-10px,-60vh)}75%{transform:translate(12px,-90vh)}100%{transform:translate(0,-125vh);opacity:.1}}
+.plk{position:absolute;left:var(--l);top:var(--t);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 10px 3px var(--c);opacity:0;animation:twinkle var(--dur) ease-in-out var(--del) infinite,drift calc(var(--dur)*3) ease-in-out var(--del) infinite alternate;pointer-events:none}
+@keyframes twinkle{0%,100%{opacity:0}50%{opacity:calc(.25 + var(--d)*.7)}}
+@keyframes drift{to{translate:var(--dx) var(--dy)}}
+#col svg{animation:bob var(--bd,7s) ease-in-out infinite alternate}
+#col svg:nth-child(2n){--bd:9s}#col svg:nth-child(3n){--bd:5.5s}
+@keyframes bob{0%{translate:0 0;rotate:-2deg}100%{translate:40px -18px;rotate:2deg}}
+#pcard{animation:glowcycle 9s linear infinite}
+@keyframes glowcycle{0%,100%{box-shadow:0 0 30px -6px var(--t2),inset 0 0 0 1px rgba(95,179,255,.25)}33%{box-shadow:0 0 30px -6px var(--t3),inset 0 0 0 1px rgba(164,140,255,.25)}66%{box-shadow:0 0 30px -6px var(--t4),inset 0 0 0 1px rgba(63,224,181,.25)}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+.q .w{display:inline-block;animation:wordin .55s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes wordin{from{opacity:0;transform:translateY(22px) scale(.7) rotate(-4deg)}}
+.q{animation:qfloat 4s ease-in-out infinite alternate}
+@keyframes qfloat{to{transform:translateY(-4px)}}
+.hud .depth.bump{animation:bump .5s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bump{40%{transform:scale(1.3);color:var(--t4)}}
+#ans.ok{border-color:var(--t4);box-shadow:0 0 24px rgba(63,224,181,.5)}
+#ans.no{border-color:var(--t1);box-shadow:0 0 24px rgba(255,138,101,.5)}
+/* ---- guess fx ---- */
+.fx{position:fixed;pointer-events:none;z-index:60}
+.ring{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--c);animation:ring .8s ease-out forwards}
+@keyframes ring{to{transform:scale(var(--k,14));opacity:0;border-width:1px}}
+.spark{width:var(--s,10px);height:var(--s,10px);margin:calc(var(--s,10px)/-2) 0 0 calc(var(--s,10px)/-2);border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);animation:spark var(--t,.9s) cubic-bezier(.1,.8,.3,1) forwards}
+.spark.sq{border-radius:3px}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) rotate(var(--r,0deg)) scale(.2);opacity:0}}
+.ftext{font-family:Fredoka;font-weight:700;font-size:clamp(32px,7vw,56px);color:var(--c);text-shadow:0 0 24px var(--c),0 3px 0 rgba(0,0,0,.4);transform:translate(-50%,-50%);animation:ftext 1.4s cubic-bezier(.2,1.4,.4,1) forwards;white-space:nowrap}
+@keyframes ftext{0%{opacity:0;transform:translate(-50%,-20%) scale(.4)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+.flyw{font-family:Fredoka;font-weight:600;font-size:22px;color:var(--c);text-shadow:0 0 14px var(--c);white-space:nowrap;animation:var(--a) .9s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes flyup{to{transform:translateY(-140px) scale(1.4);opacity:0;filter:blur(2px)}}
+@keyframes sink{30%{transform:translateY(-10px) rotate(-6deg)}to{transform:translateY(160px) rotate(24deg) scale(.7);opacity:0;filter:blur(3px)}}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:55;background:radial-gradient(circle at 50% 50%,var(--c),transparent 70%);opacity:0;animation:flash .6s ease-out}
+@keyframes flash{20%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.amb,.plk,.fx,.flash{display:none}#col svg,#pcard,.btn::after,.q,.q .w,.hud .depth.bump{animation:none}}
 /* layout */
 #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
 .scr{flex:1;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:16px 16px 28px}
@@ -73,9 +111,14 @@ mask:linear-gradient(#000,transparent);-webkit-mask:linear-gradient(#000,transpa
 .card{width:100%;max-width:760px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:26px;padding:22px;margin:0 auto}
 .meta{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:14px;font-weight:700;flex-wrap:wrap}
 .q{font-size:clamp(28px,5.4vw,44px);margin:14px 0 18px;letter-spacing:-.01em}
-.breaths{display:flex;gap:6px;align-items:center}
-.breaths i{width:16px;height:16px;border-radius:50%;border:2px solid #bff;background:radial-gradient(circle at 35% 35%,#fff,#7de 60%);transition:.3s}
-.breaths i.gone{background:none;border-color:rgba(190,255,255,.25);transform:scale(.7)}
+.air{display:flex;gap:10px;align-items:center;flex:1;max-width:260px;margin-right:12px}
+.air .tank{flex:1;height:12px;border-radius:8px;border:2px solid rgba(190,255,255,.55);overflow:hidden;background:rgba(0,20,40,.4)}
+.air .tank i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7de,#bff);border-radius:6px}
+.air b{font-variant-numeric:tabular-nums;min-width:3.2ch;text-align:right;font-size:15px}
+.air.low .tank i{background:linear-gradient(90deg,#ff5a6e,#ff9a8a)}.air.low b{color:#ff8a8a}
+.air.low .tank{animation:airpulse .6s ease-in-out infinite alternate}
+@keyframes airpulse{to{border-color:#ff8a8a}}
+@media (prefers-reduced-motion:reduce){.air.low .tank{animation:none}}
 form{display:flex;gap:8px}
 #ans{flex:1;min-height:56px;font-size:20px;padding:12px 18px;border-radius:18px;border:2px solid var(--line);background:rgba(0,0,0,.35);outline:none}
 #ans:focus{border-color:var(--t4)}
@@ -158,7 +201,7 @@ form{display:flex;gap:8px}
    <div class="modes"><button class="btn" id="goDive">Start a dive · 5 prompts</button><button class="btn alt" id="goEndless">Endless descent</button></div>
    <div class="chips" id="kinds" role="group" aria-label="Prompt types"></div>
    <div class="stats" id="stats"></div>
-   <p class="how">Three breaths per prompt: an answer that isn't on the sonar costs one. Catch three Twilight-or-deeper answers in a row to build a depth streak of up to 3x. After a catch you can risk it all and go deeper.</p>
+   <p class="how">You have 25 seconds of air per prompt: guess as often as you like before it runs out, and small typos get autocorrected. Catch three Twilight-or-deeper answers in a row to build a depth streak of up to 3x. After a catch you can risk it all and go deeper.</p>
   </div>
  </section>
 
@@ -169,7 +212,7 @@ form{display:flex;gap:8px}
    <h2 class="q" id="q"></h2>
    <div id="askArea">
     <form id="f" autocomplete="off"><input id="ans" placeholder="Type your answer" aria-label="Your answer" autocapitalize="off" spellcheck="false"><button class="btn" id="sub">Dive</button></form>
-    <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><div class="breaths" id="breaths" aria-label="Breaths left"></div><button class="ghost" id="giveup" type="button">Give up this prompt</button></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><div class="air" id="air" role="timer" aria-label="Air left"><div class="tank"><i id="airbar"></i></div><b id="airsec">25s</b></div><button class="ghost" id="giveup" type="button">Give up this prompt</button></div>
     <div id="msg" role="status" aria-live="polite"></div>
    </div>
    <div id="result"></div>
@@ -225,6 +268,7 @@ const toks=s=>{s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
 const nk=s=>toks(s).join('');
 const sing=k=>{const o=[k];if(k.endsWith('ies'))o.push(k.slice(0,-3)+'y');if(k.endsWith('es'))o.push(k.slice(0,-2));if(k.endsWith('s'))o.push(k.slice(0,-1));o.push(k+'s',k+'es');return o};
 const strip=t=>{const o=[];if(t.length>1&&HEADS.has(t[t.length-1]))o.push(t.slice(0,-1).join(''));if(t.length>1&&HEADS.has(t[0]))o.push(t.slice(1).join(''));return o};
+const typoMax=k=>k.length>=13?3:k.length>=8?2:k.length>=4?1:0;
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let q=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;q=p;p=c}return p[b.length]}
 const isPeople=p=>(p.k==='people'||(p.k==='sports'&&/player|athlete|Hall of Famer|quarterback/.test(p.q)))&&!/name (starting|that)|whose surname/.test(p.q);
 function index(p){
@@ -240,19 +284,21 @@ function dictMap(){if(DICTM)return DICTM;DICTM=new Map();DC.dict.forEach((s,ti)=
 // returns {e:entry,t,name,interp} | {amb:[names]} | {miss:'reason'}
 function judge(p,raw){
  if('x' in p){
-  const w=raw.toLowerCase().replace(/[^a-z]/g,'');if(!w)return{miss:'empty'};
-  const d=dictMap();
-  if(!d.has(w))return{miss:'Not in the dictionary.'};
+  let w=raw.toLowerCase().replace(/[^a-z]/g,'');if(!w)return{miss:'empty'};
+  const d=dictMap(),rx=p._rx||(p._rx=new RegExp(p.x));let interp=0;
+  if(!d.has(w)){const max=typoMax(w);let best=max+1,hit=[];
+   if(max)for(const [x] of d){if(Math.abs(x.length-w.length)>max||!rx.test(x))continue;const dd=lev(w,x,max);if(dd<best){best=dd;hit=[x]}else if(dd===best)hit.push(x)}
+   if(best<=max&&hit.length===1){w=hit[0];interp=1}else return{miss:'Not in the dictionary.'}}
   if(!(p._rx||(p._rx=new RegExp(p.x))).test(w))return{miss:"Real word, but it doesn't fit the rule."};
-  const t=w===p.l?5:d.get(w);return{e:{n:[w],t},t,name:w}}
+  const t=w===p.l?5:d.get(w);return{e:{n:[w],t},t,name:w,interp}}
  index(p);const t=toks(raw),k=t.join('');if(!k)return{miss:'empty'};
  const tries=[k,...strip(t)],tries2=[];for(const x of tries)for(const y of sing(x))tries2.push(y);
  for(const x of [...tries,...tries2]){const e=p._m.get(x);if(e)return{e,t:e.t,name:e.n[0]}}
  for(const x of [...tries,...tries2]){const e=p._m2.get(x);if(e){if(e.amb){const a=[...e.amb].sort((x,y)=>x.t-y.t);if(a[0].t<a[1].t)return{e:a[0],t:a[0].t,name:a[0].n[0]};return{amb:[...new Set(a.map(z=>z.n[0]))].slice(0,4)}}return{e,t:e.t,name:e.n[0]}}}
- if(k.length>=5&&!/Hot 100/.test(p.q)&&p.k!=='words'){const max=k.length>=9?2:1;let best=max+1,hit=[];
-  for(const [key,e] of p._m){const d=lev(k,key,max);if(d<best){best=d;hit=[e]}else if(d===best&&!hit.includes(e))hit.push(e)}
-  if(best<=max&&hit.length===1)return{e:hit[0],t:hit[0].t,name:hit[0].n[0],interp:1};
-  if(best<=max&&hit.length>1)return{amb:hit.map(e=>e.n[0]).slice(0,4)}}
+ const max=typoMax(k);if(max){let best=max+1,hit=[];
+  const scan=(m)=>{for(const [key,e] of m){if(e.amb)continue;const mk=Math.min(max,typoMax(key));if(!mk)continue;const d=lev(k,key,mk);if(d>mk)continue;if(d<best){best=d;hit=[e]}else if(d===best&&!hit.includes(e))hit.push(e)}};
+  scan(p._m);if(best>max)scan(p._m2);
+  if(best<=max){const a=[...hit].sort((x,y)=>x.t-y.t);if(a.length===1||a[0].t<a[1].t)return{e:a[0],t:a[0].t,name:a[0].n[0],interp:1};return{amb:[...new Set(a.map(e=>e.n[0]))].slice(0,4)}}}
  return{miss:'Not on the sonar.'}}
 
 /* ---------- prompt selection ---------- */
@@ -275,6 +321,19 @@ const sfx={
  lev(){tone(55,3,'sawtooth',.12,0,40);tone(110,2.6,'sine',.2,.1,82);[880,1108,1318,1760].forEach((f,i)=>tone(f,1.6,'sine',.07,.5+i*.18))},
  tick(){tone(900,.05,'square',.03)}};
 function bubbles(el,n=10){if(reduce)return;const r=(el||document.body).getBoundingClientRect();for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bub';const s=6+Math.random()*16;b.style.cssText=`width:${s}px;height:${s}px;left:${r.left+Math.random()*r.width}px;top:${r.top+r.height*.5}px;--x:${(Math.random()-.5)*80}px;--t:${1.2+Math.random()*1.4}s;animation-delay:${Math.random()*.3}s`;document.body.appendChild(b);setTimeout(()=>b.remove(),3200)}}
+function fxAt(el){const r=(el||document.body).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
+function fxEl(cls,x,y,css=''){const e=document.createElement('div');e.className='fx '+cls;e.style.cssText=`left:${x}px;top:${y}px;${css}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1600);return e}
+function ring(x,y,c,k=14){if(!reduce)fxEl('ring',x,y,`--c:${c};--k:${k}`)}
+function burst(x,y,c,n){if(reduce)return;const cs=Array.isArray(c)?c:[c];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=60+Math.random()*(120+n*4);
+ fxEl('spark'+(i%3?'':' sq'),x,y,`--c:${cs[i%cs.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--s:${5+Math.random()*9}px;--t:${.6+Math.random()*.7}s;--r:${Math.random()*540}deg`)}}
+function floatText(x,y,t,c){if(!reduce)fxEl('ftext',x,y,`--c:${c}`).textContent=t}
+function flyWord(t,ok){if(reduce)return;const [x,y]=fxAt($('ans'));const e=fxEl('flyw',x,y-10,`--c:${ok?'var(--t4)':'var(--t1)'};--a:${ok?'flyup':'sink'};transform:translateX(-50%)`);e.textContent=t;e.style.marginLeft=`-${Math.min(t.length,30)*5}px`}
+function flash(c){if(reduce)return;const e=document.createElement('div');e.className='flash';e.style.setProperty('--c',c);document.body.appendChild(e);setTimeout(()=>e.remove(),700)}
+function inputGlow(ok){const a=$('ans');a.classList.remove('ok','no');void a.offsetWidth;a.classList.add(ok?'ok':'no');setTimeout(()=>a.classList.remove('ok','no'),500)}
+const TC=['var(--t0)','var(--t1)','var(--t2)','var(--t3)','var(--t4)','var(--t5)'],TCH=['#f2dfa7','#ff8a65','#5fb3ff','#a48cff','#3fe0b5','#ff4f8b'];
+function catchFx(t,pts){const [x,y]=fxAt(document.querySelector('#result .badge')||$('pcard'));
+ ring(x,y,TCH[t],10+t*3);if(t>=2)setTimeout(()=>ring(x,y,TCH[t],14+t*3),140);burst(x,y,t>=4?TCH:[TCH[t],'#fff'],10+t*9);
+ floatText(x+(innerWidth<600?0:120),y,'+'+fmt(pts)+' m',TCH[t]);if(t>=2)flash(TCH[t]+'88');const d=$('depth');d.classList.remove('bump');void d.offsetWidth;d.classList.add('bump')}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 /* ---------- ocean scene ---------- */
@@ -286,6 +345,11 @@ function scene(){
  [260,'<path d="M10 40c30-30 90-30 120 0-30 30-90 30-120 0z" fill="#79f"/><path d="M130 40l40-26v52z" fill="#79f"/><path d="M14 40c-10 20-6 50 6 60M24 46c-4 24 4 50 18 56M34 48c0 24 14 44 30 46" stroke="#79f" stroke-width="5" fill="none"/>',66,200],
  [380,'<ellipse cx="70" cy="60" rx="48" ry="36" fill="#3a6"/><path d="M110 60l40-30v60z" fill="#3a6"/><path d="M40 40q-20-40 10-60" stroke="#3a6" stroke-width="3" fill="none"/><circle cx="50" cy="-20" r="7" fill="#df6"/><path d="M28 66l40 10M30 74l36 4" stroke="#cfe" stroke-width="3"/>',14,150],
  [500,'<path d="M0 60c80-50 220-60 360-30 70 14 110 40 140 30l40-20-10 34 26 22-44-4c-60 20-140 40-230 30C170 112 70 92 0 60z" fill="#e47"/>',40,420]];
+ if(!reduce&&!$('amb')){const a=document.createElement('div');a.id='amb';a.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none';let h='';
+  for(let i=0;i<22;i++)h+=`<i class="amb" style="--l:${Math.random()*100}%;--s:${4+Math.random()*14}px;--dur:${9+Math.random()*12}s;--del:${-Math.random()*20}s"></i>`;
+  const cols=['#7ff','#b9f','#6fd','#f7b','#9df'];
+  for(let i=0;i<34;i++)h+=`<i class="plk" style="--l:${Math.random()*100}%;--t:${Math.random()*100}%;--s:${2+Math.random()*3}px;--c:${cols[i%5]};--dur:${3+Math.random()*5}s;--del:${-Math.random()*8}s;--dx:${(Math.random()-.5)*80}px;--dy:${(Math.random()-.5)*60}px"></i>`;
+  a.innerHTML=h;$('sea').appendChild(a)}
  $('col').innerHTML=C.map(([y,s,l,w])=>`<svg viewBox="0 0 ${w<150?140:w*1.2} 140" style="top:${y}vh;left:${l}%;width:${w}px">${s}</svg>`).join('')}
 function setDepth(m){const d=Math.min(1,Math.log10(1+m)/Math.log10(11000));document.documentElement.style.setProperty('--d',d.toFixed(3));$('col').style.transform=`translateY(${-d*480}vh)`}
 const zoneOf=m=>ZONES.filter(z=>m>=z[0]).pop()[1];
@@ -301,47 +365,56 @@ function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.t
 
 /* ---------- run ---------- */
 function newRun(mode){S.run={mode,i:0,score:0,streak:0,hist:[],cur:null,kind:null,done:false};nextPrompt()}
-function nextPrompt(){const r=S.run;const k=pickKind(r.kind);r.kind=k;const p=draw(k);r.cur={id:p.id,b:3,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
+function nextPrompt(){const r=S.run;const k=pickKind(r.kind);r.kind=k;const p=draw(k);r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
 function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
-function play(){if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,b:3,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
+function play(){if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
  show('play');const r=S.run,c=r.cur,p=P();
  setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>m</small>';$('zone').textContent=zoneOf(r.score);
  const m=MULT[Math.min(r.streak,4)];$('mult').textContent=m+'x';$('mult').classList.toggle('on',m>1);
  $('pnum').textContent=r.mode==='dive'?`Prompt ${r.i} of 5`:`Prompt ${r.i} · endless`;
  $('pinfo').textContent=`${KINDS.find(k=>k[0]===p.k)[1]} · sonar shows ${fmt(p.n)} answers`;
- $('q').textContent=p.q;
+ if($('q').dataset.id!==p.id){$('q').dataset.id=p.id;let i=0;$('q').innerHTML=p.q.split(/(\s+)/).map(w=>/\s/.test(w)||!w?w:`<span class="w" style="--i:${i++}">${esc(w)}</span>`).join('')}
  const asking=c.stage==='ask'||c.stage==='deeper';
  $('askArea').style.display=asking?'':'none';
- $('breaths').innerHTML=[0,1,2].map(i=>`<i class="${i<c.b?'':'gone'}"></i>`).join('');
+ if(asking){if(c.rem!=null){c.end=Date.now()+c.rem;c.rem=null}else if(!c.end)c.end=Date.now()+AIR;save()}airTick();
  $('sub').textContent=c.stage==='deeper'?'Go deeper':'Dive';
  $('giveup').textContent=c.stage==='deeper'?'Never mind, surface with my catch':'Give up this prompt';
- $('ans').value='';$('msg').textContent=c.stage==='deeper'?`One breath. Name something deeper than ${TIERS[c.c.t].n} or lose this catch.`:'';$('msg').className='';
+ $('ans').value='';$('msg').textContent=c.stage==='deeper'?`One shot. Name something deeper than ${TIERS[c.c.t].n} before your air runs out, or lose this catch.`:'';$('msg').className='';
  renderResult();if(asking)setTimeout(()=>$('ans').focus({preventScroll:true}),50)}
+const AIR=25000;let lastSec=-1;
+function asking(){const c=S.run&&S.run.cur;return c&&(c.stage==='ask'||c.stage==='deeper')&&c.end&&document.getElementById('play').classList.contains('on')}
+function airTick(){if(!asking())return;const c=S.run.cur,rem=Math.max(0,c.end-Date.now()),sec=Math.ceil(rem/1000);
+ $('airbar').style.width=(rem/AIR*100)+'%';$('airsec').textContent=sec+'s';$('air').classList.toggle('low',rem<=5000);
+ if(sec!==lastSec){lastSec=sec;if(sec<=5&&sec>0)sfx.tick()}
+ if(rem<=0)outOfAir()}
+function outOfAir(){const r=S.run,c=r.cur;sfx.miss();buzz([60,40,60]);
+ if(c.stage==='deeper'){c.deep={name:'Out of air',t:-1,fail:1,timeout:1};r.score-=c.pts;c.pts=0;r.streak=0;finish('lost')}else finish('drown')}
+setInterval(airTick,100);
+addEventListener('pagehide',()=>{const c=S.run&&S.run.cur;if(c&&c.end&&(c.stage==='ask'||c.stage==='deeper')){c.rem=Math.max(1000,c.end-Date.now());c.end=null;save()}});
 function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
 function submit(ev){ev.preventDefault();const r=S.run,c=r.cur,p=P(),raw=$('ans').value.trim();if(!raw)return;
- const res=judge(p,raw);
+ const res=judge(p,raw);{const [x,y]=fxAt($('ans'));ring(x,y,res.e?'#3fe0b5':res.amb?'#5fb3ff':'#ff8a65',res.e?16:9)}
  if(res.amb){say(`Which one? Be more specific: ${res.amb.join(', ')}…`);return}
  if(res.miss==='empty')return;
  const key=res.e?res.e.n[0]:nk(raw);
  if(c.stage==='deeper'){
   if(res.e&&res.e===c.c.e||res.e&&nk(res.name)===nk(c.c.name)){say('You already caught that one.');return}
-  if(res.e&&res.t>c.c.t){c.deep={name:res.name,t:res.t,interp:res.interp};const add=TIERS[res.t].p*MULT[Math.min(r.streak,4)]*1.5;c.pts+=add;r.score+=add;bank(p,res);c.deep.isNew=res.isNew;finish('deep');if(res.t===5)levShow(p);return}
-  c.deep={name:res.e?res.name:raw,t:res.e?res.t:-1,fail:1};r.score-=c.pts;c.pts=0;r.streak=0;sfx.miss();buzz([60,40,60]);shake();finish('lost');return}
+  if(res.e&&res.t>c.c.t){c.deep={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null};const add=TIERS[res.t].p*MULT[Math.min(r.streak,4)]*1.5;c.pts+=add;r.score+=add;bank(p,res);c.deep.isNew=res.isNew;flyWord(raw,1);finish('deep');if(res.t===5)levShow(p);else catchFx(res.t,add);return}
+  c.deep={name:res.e?res.name:raw,t:res.e?res.t:-1,fail:1};r.score-=c.pts;c.pts=0;r.streak=0;sfx.miss();buzz([60,40,60]);shake();flyWord(raw,0);flash('#ff4f4f66');finish('lost');return}
  if(res.miss){
   if(c.tried.includes(key)){say("You've already tried that.",1);return}
-  c.tried.push(key);c.b--;sfx.miss();buzz(60);shake();
-  say(res.miss+(c.b?` ${c.b} breath${c.b>1?'s':''} left.`:''),1);
-  $('breaths').innerHTML=[0,1,2].map(i=>`<i class="${i<c.b?'':'gone'}"></i>`).join('');
-  if(!c.b){finish('drown')}else save();return}
+  c.tried.push(key);sfx.miss();buzz(60);shake();flyWord(raw,0);inputGlow(0);$('ans').value='';
+  say(res.miss+' Keep guessing.',1);save();return}
  // catch
+ flyWord(raw,1);inputGlow(1);
  const m=MULT[Math.min(r.streak,4)];const pts=TIERS[res.t].p*m;
- c.c={name:res.name,t:res.t,interp:res.interp,m};c.pts=pts;r.score+=pts;
+ c.c={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null,m};c.pts=pts;r.score+=pts;
  if(res.t>=2)r.streak++;else r.streak=0;
  bank(p,res);c.c.isNew=res.isNew;
- if(res.t===5){finish('caught');levShow(p,res.name)}else{c.stage='choose';save();sfx.catch(res.t);sfx.ping();buzz(30);bubbles($('pcard'),8+res.t*4);play();countUp()}}
+ if(res.t===5){finish('caught');levShow(p,res.name)}else{c.stage='choose';save();sfx.catch(res.t);sfx.ping();buzz(30);bubbles($('pcard'),8+res.t*4);play();countUp();catchFx(res.t,pts)}}
 function bank(p,res){const k=p.id+':'+nk(res.name);res.isNew=!S.seen[k];S.seen[k]=1;S.stats.catches++;S.stats.tiers[res.t]++;
  if(res.t===5){S.stats.levs++;S.log.unshift({q:p.q,a:p.l.split('/')[0],f:p.f,at:Date.now()})}}
-function finish(how){const r=S.run,c=r.cur,p=P();c.stage='done';c.how=how;
+function finish(how){const r=S.run,c=r.cur,p=P();c.stage='done';c.how=how;c.end=null;c.rem=null;
  r.hist.push({q:p.q,t:how==='drown'?-1:(c.deep&&!c.deep.fail?c.deep.t:(how==='lost'?-2:c.c?c.c.t:-1)),pts:c.pts});
  if(how==='drown')r.streak=0;
  if(how==='deep'){sfx.catch(c.deep.t);bubbles($('pcard'),20)}
@@ -350,15 +423,15 @@ function countUp(){const r=S.run,el=$('depth'),to=Math.round(r.score);let from=p
 function shake(){const e=$('pcard');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 
 function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
- if(c.c){const t=TIERS[c.c.t];  h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.c.name))}${c.c.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">+${fmt(t.p*c.c.m)} m${c.c.m>1?` <small>(${c.c.m}x streak)</small>`:''}</div>${c.c.interp?`<div class="interp">Interpreted as ${esc(cap(c.c.name))}</div>`:''}</div></div>`}
- if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.t>=0?`Only ${TIERS[c.deep.t].n}, not deeper.`:'Not on the sonar.'} This prompt's catch slipped away.</div></div></div>`;
-  else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*MULT[Math.min(r.streak,4)]*1.5)} m</div></div></div>`}}
- if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>No catch</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'Streak reset.'}</div></div></div>`;
- if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt the Leviathan':'Go deeper'} (1 breath, 1.5x)</button>`:''}</div>`}
+ if(c.c){const t=TIERS[c.c.t];  h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.c.name))}${c.c.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">+${fmt(t.p*c.c.m)} m${c.c.m>1?` <small>(${c.c.m}x streak)</small>`:''}</div>${c.c.interp?`<div class="interp">Autocorrected from “${esc(c.c.from||'')}”</div>`:''}</div></div>`}
+ if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.timeout?'Your air ran out.':c.deep.t>=0?`Only ${TIERS[c.deep.t].n}, not deeper.`:'Not on the sonar.'} This prompt's catch slipped away.</div></div></div>`;
+  else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*MULT[Math.min(r.streak,4)]*1.5)} m</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
+ if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>${c.gaveUp?'No catch':'Time ran out'}</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'Streak reset.'}</div></div></div>`;
+ if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt the Leviathan':'Go deeper'} (one shot, 1.5x)</button>`:''}</div>`}
  if(c.stage==='done'){const last=r.mode==='dive'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your dive':'Next prompt'}</button></div>`+board(p,c)}
  $('result').innerHTML=h;
  $('bankBtn')?.addEventListener('click',()=>{sfx.tick();finish('banked')});
- $('deepBtn')?.addEventListener('click',()=>{sfx.tick();c.stage='deeper';save();play()});
+ $('deepBtn')?.addEventListener('click',()=>{sfx.tick();c.stage='deeper';c.end=Date.now()+AIR;c.rem=null;save();play()});
  $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.mode==='dive'?r.i>=5:c.how==='drown';last?endRun():nextPrompt()});
  for(const b of document.querySelectorAll('.more'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()});
  $('revealLev')?.addEventListener('click',e=>{e.target.parentElement.innerHTML=levHTML(p)})}
@@ -399,7 +472,7 @@ $('f').addEventListener('submit',submit);
 $('goDive').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goDive'),14);S.run&&!S.run.done?play():newRun('dive')});
 $('goEndless').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goEndless'),14);newRun('endless')});
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const on=S.kinds.includes(k);if(on&&S.kinds.length===1)return;S.kinds=on?S.kinds.filter(x=>x!==k):[...S.kinds,k];save();b.setAttribute('aria-pressed',!on)});
-$('giveup').addEventListener('click',()=>{const c=S.run.cur;if(c.stage==='deeper'){finish('banked');return}c.b=0;sfx.miss();finish('drown')});
+$('giveup').addEventListener('click',()=>{const c=S.run.cur;if(c.stage==='deeper'){finish('banked');return}c.gaveUp=1;sfx.miss();finish('drown')});
 $('quit').addEventListener('click',()=>{if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
 $('again').addEventListener('click',()=>{sfx.ping();newRun(S.run?.mode||'dive')});
 $('home2').addEventListener('click',home);
