@@ -90,6 +90,13 @@ mask:linear-gradient(#000,transparent);-webkit-mask:linear-gradient(#000,transpa
 .tiers b{display:block;font-family:Fredoka;font-size:15px;color:var(--c)}
 .tiers small{color:var(--mute);font-size:13px}
 .modes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.daily{display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px 0 0}
+#goDaily{font-size:20px;padding:14px 28px;background:linear-gradient(90deg,#ff4f8b,#a48cff,#5fb3ff,#ff4f8b);background-size:300% 100%;color:#fff;box-shadow:0 6px 0 #6a2f8f,0 10px 34px rgba(164,140,255,.45);animation:dailyflow 6s linear infinite}
+#goDaily.done{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);animation:none}
+@keyframes dailyflow{to{background-position:300% 0}}
+.dsub{color:var(--mute);font-size:14px;font-weight:700;text-align:center}
+.dsub b{color:var(--t1)}
+@media (prefers-reduced-motion:reduce){#goDaily{animation:none}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .chip{min-height:44px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;color:var(--mute)}
 .chip[aria-pressed=true]{background:rgba(63,224,181,.16);box-shadow:inset 0 0 0 2px var(--t4);color:var(--ink)}
@@ -198,6 +205,7 @@ form{display:flex;gap:8px}
     <p class="tag">Name something. Anyone can name a dog. The rarer your answer, the deeper you sink, and every prompt hides one Venki.</p>
    </div>
    <div class="tiers" id="tierList"></div>
+   <div class="daily"><button class="btn" id="goDaily">Daily Dive</button><div class="dsub" id="dsub"></div></div>
    <div class="modes"><button class="btn" id="goDive">Start a dive · 5 prompts</button><button class="btn alt" id="goEndless">Endless descent</button></div>
    <div class="chips" id="kinds" role="group" aria-label="Prompt types"></div>
    <div class="stats" id="stats"></div>
@@ -221,7 +229,7 @@ form{display:flex;gap:8px}
 
  <section id="end" class="scr">
   <div class="wrap">
-   <h2 id="endDepth"></h2>
+   <div class="dsub" id="endDaily" style="font-size:16px"></div><h2 id="endDepth"></h2>
    <div class="zonebig" id="endZone"></div>
    <div class="sum" id="sum"></div>
    <div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="again">Dive again</button><button class="btn alt" id="share">Copy result</button><button class="btn alt" id="home2">Surface</button></div>
@@ -260,8 +268,8 @@ const hot=window.claude?.hot;
 let DC=null,PROMPTS=[],DICTM=null;
 const KEY='deepcut:v1';
 let S={stats:{dives:0,best:0,catches:0,levs:0,tiers:[0,0,0,0,0,0]},log:[],seen:{},bags:{},kinds:KINDS.map(k=>k[0]),mute:false,run:null};
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(S,o);if(!o.sportsAdded){if(!S.kinds.includes('sports'))S.kinds.push('sports');S.sportsAdded=1}}}catch(e){}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(S,o);if(!o.sportsAdded){if(!S.kinds.includes('sports'))S.kinds.push('sports');S.sportsAdded=1}if(S.run&&S.run.mode==='daily'&&S.daily&&S.daily.date===S.run.date)S.daily.run=S.run}}catch(e){}};
+const save=()=>{if(S.run&&S.run.mode==='daily'&&S.daily&&S.daily.date===S.run.date)S.daily.run=S.run;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- text matching ---------- */
 const toks=s=>{s=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/\+/g,' plus ').replace(/#/g,' sharp ').replace(/['’`]/g,'');let t=s.split(/[^a-z0-9]+/).filter(Boolean).map(w=>TOK[w]||w);if(t.length>1&&/^(the|a|an)$/.test(t[0]))t=t.slice(1);return t};
@@ -360,18 +368,43 @@ function home(){
  $('tierList').innerHTML=TIERS.map(t=>`<div style="--c:${t.c}"><b>${t.n}</b><small>${t.p} m</small></div>`).join('');
  $('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${S.kinds.includes(k)}">${n} <small>${PROMPTS.filter(p=>p.k===k).length}</small></button>`).join('');
  const st=S.stats;$('stats').innerHTML=[[fmt(st.best)+' m','Deepest dive'],[st.dives,'Dives'],[Object.keys(S.seen).length,'Species logged'],[st.levs,'Venkis']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
- $('goDive').textContent=S.run&&!S.run.done?'Resume dive':'Start a dive · 5 prompts'}
+ $('goDive').textContent=S.run&&!S.run.done&&S.run.mode==='dive'?'Resume dive':'Start a dive · 5 prompts';dailyHome()}
 function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);snap()}
 
 /* ---------- run ---------- */
-function newRun(mode){S.run={mode,i:0,score:0,streak:0,hist:[],cur:null,kind:null,done:false};nextPrompt()}
-function nextPrompt(){const r=S.run;const k=pickKind(r.kind);r.kind=k;const p=draw(k);r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
+function newRun(mode){S.run={mode,i:0,score:0,streak:0,hist:[],cur:null,kind:null,done:false};
+ if(mode==='daily'){const d=today();S.run.date=d;S.run.list=dailyIds(d);S.daily={date:d,run:S.run}}nextPrompt()}
+/* ---------- daily ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const dstr=t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+const today=()=>dstr(new Date());
+const yesterday=d=>{const [y,m,dd]=d.split('-').map(Number);return dstr(new Date(y,m-1,dd-1))};
+const dailyNo=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((Date.UTC(y,m-1,dd)-Date.UTC(2026,11,18))/864e5)+1};
+function seeded(str){let h=1779033703^str.length;for(const ch of str){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}
+ return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+function dailyIds(d){const rnd=seeded('deepcut-daily-'+d),ids=[],used={};let prev=null;
+ for(let i=0;i<5;i++){const ks=Object.keys(KW).filter(k=>k!==prev&&(used[k]||0)<2);let x=rnd()*ks.reduce((a,k)=>a+KW[k],0),k=ks[0];
+  for(const kk of ks){x-=KW[kk];if(x<=0){k=kk;break}}
+  const pool=PROMPTS.filter(p=>p.k===k&&!p.e&&!ids.includes(p.id));ids.push(pool[Math.floor(rnd()*pool.length)].id);used[k]=(used[k]||0)+1;prev=k}
+ return ids}
+function untilTomorrow(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=t-n;const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);return h?`${h}h ${pad(m)}m`:`${m}m ${pad(sec)}s`}
+function dailyState(){const d=today(),D=S.daily;if(!D||D.date!==d)return{d,st:'new'};if(D.done)return{d,st:'done',D};return{d,st:'going',D}}
+function streakNow(){const k=S.dstreak;if(!k)return 0;const d=today();return k.last===d||k.last===yesterday(d)?k.n:0}
+function dailyHome(){const {d,st,D}=dailyState(),n=dailyNo(d),b=$('goDaily');if(!b)return;b.classList.toggle('done',st==='done');
+ b.textContent=st==='new'?`Daily Dive #${n}`:st==='going'?`Resume Daily Dive #${n}`:`Daily #${n} done · ${fmt(D.score)} m`;
+ const sk=streakNow();$('dsub').innerHTML=(st==='done'?`New dive in ${untilTomorrow()}`:'Same 5 prompts for everyone today · one try')+(sk?` · <b>${sk}-day streak</b>`:'')}
+function goDaily(){const {st,D}=dailyState();ac();sfx.ping();bubbles($('goDaily'),18);
+ if(st==='new'){newRun('daily');return}
+ S.run=D.run;save();if(st==='done')endRun(false);else play()}
+setInterval(()=>{if($('home').classList.contains('on'))dailyHome();if($('end').classList.contains('on')&&S.run?.mode==='daily')$('endDaily').innerHTML=endDailyText()},1000);
+function endDailyText(){const r=S.run,sk=streakNow();return`Daily Dive #${dailyNo(r.date)}${sk?` · <b>${sk}-day streak</b>`:''} · next one in ${untilTomorrow()}`}
+function nextPrompt(){const r=S.run;let p;if(r.mode==='daily'){p=PROMPTS.find(x=>x.id===r.list[r.i])||draw(pickKind(r.kind));r.kind=p.k}else{const k=pickKind(r.kind);r.kind=k;p=draw(k)}r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
 function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
 function play(){if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
  show('play');const r=S.run,c=r.cur,p=P();
  setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>m</small>';$('zone').textContent=zoneOf(r.score);
  const m=MULT[Math.min(r.streak,4)];$('mult').textContent=m+'x';$('mult').classList.toggle('on',m>1);
- $('pnum').textContent=r.mode==='dive'?`Prompt ${r.i} of 5`:`Prompt ${r.i} · endless`;
+ $('pnum').textContent=r.mode==='daily'?`Daily #${dailyNo(r.date)} · prompt ${r.i} of 5`:r.mode==='dive'?`Prompt ${r.i} of 5`:`Prompt ${r.i} · endless`;
  $('pinfo').textContent=`${KINDS.find(k=>k[0]===p.k)[1]} · sonar shows ${fmt(p.n)} answers`;
  if($('q').dataset.id!==p.id){$('q').dataset.id=p.id;let i=0;$('q').innerHTML=p.q.split(/(\s+)/).map(w=>/\s/.test(w)||!w?w:`<span class="w" style="--i:${i++}">${esc(w)}</span>`).join('')}
  const asking=c.stage==='ask'||c.stage==='deeper';
@@ -428,11 +461,11 @@ function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
   else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*MULT[Math.min(r.streak,4)]*1.5)} m</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
  if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>${c.gaveUp?'No catch':'Time ran out'}</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'Streak reset.'}</div></div></div>`;
  if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt the Venki':'Go deeper'} (one shot, 1.5x)</button>`:''}</div>`}
- if(c.stage==='done'){const last=r.mode==='dive'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your dive':'Next prompt'}</button></div>`+board(p,c)}
+ if(c.stage==='done'){const last=r.mode!=='endless'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your dive':'Next prompt'}</button></div>`+board(p,c)}
  $('result').innerHTML=h;
  $('bankBtn')?.addEventListener('click',()=>{sfx.tick();finish('banked')});
  $('deepBtn')?.addEventListener('click',()=>{sfx.tick();c.stage='deeper';c.end=Date.now()+AIR;c.rem=null;save();play()});
- $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.mode==='dive'?r.i>=5:c.how==='drown';last?endRun():nextPrompt()});
+ $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.mode!=='endless'?r.i>=5:c.how==='drown';last?endRun():nextPrompt()});
  for(const b of document.querySelectorAll('.more'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()});
  $('revealLev')?.addEventListener('click',e=>{e.target.parentElement.innerHTML=levHTML(p)})}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -452,13 +485,17 @@ function board(p,c){
  return h+'</div>'}
 function levShow(p){sfx.lev();buzz([80,60,200]);document.body.classList.remove('shakeAll');void document.body.offsetWidth;document.body.classList.add('shakeAll');
  $('levName').textContent=cap(p.l.split('/')[0]);$('levFact').textContent=cap(p.f||'');$('lev').classList.add('on');bubbles(null,40);$('levOk').focus()}
-function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=true;S.stats.dives++;best=r.score>S.stats.best;if(best)S.stats.best=r.score;save()}
+function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=true;S.stats.dives++;best=r.score>S.stats.best;if(best)S.stats.best=r.score;
+  if(r.mode==='daily'){S.daily={date:r.date,run:r,done:1,score:r.score};const k=S.dstreak||{n:0,best:0};k.n=k.last===yesterday(r.date)?k.n+1:k.last===r.date?k.n:1;k.last=r.date;k.best=Math.max(k.best||0,k.n);S.dstreak=k}
+  save()}
+ const dly=r.mode==='daily';$('endDaily').style.display=dly?'':'none';if(dly)$('endDaily').innerHTML=endDailyText();
+ $('again').textContent=dly?'Start an unlimited dive':'Dive again';
  show('end');setDepth(r.score);
  $('endDepth').textContent=fmt(r.score)+' m';
  $('endZone').textContent=`You reached the ${zoneOf(r.score)}${best&&r.score>0?' · new personal best':''}`;
  $('sum').innerHTML=r.hist.map(h=>{const T=h.t>=0?TIERS[h.t]:null;return`<div style="--c:${T?T.c:'#334'}"><i></i><span>${esc(h.q)}</span><em>${T?T.n:h.t===-2?'Lost going deeper':'No catch'}</em><b>${fmt(h.pts)}</b></div>`}).join('');
  $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(Math.log10(1+r.score))))}
-function shareText(){const r=S.run;return`Deep Cut · ${fmt(r.score)} m · ${zoneOf(r.score)}\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}`}
+function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Deep Cut${dly?` Daily #${dailyNo(r.date)}`:''} · ${fmt(r.score)} m · ${zoneOf(r.score)}\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
 function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
  $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)} m</b><small>Deepest</small></div><div class="stat"><b>${st.catches}</b><small>Catches</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Species</small></div><div class="stat"><b>${st.levs}</b><small>Venkis</small></div></div>
  <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>
@@ -469,12 +506,13 @@ function snap(){hot?.snapshot?.(()=>({run:S.run,screen:document.querySelector('.
 
 /* ---------- events ---------- */
 $('f').addEventListener('submit',submit);
-$('goDive').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goDive'),14);S.run&&!S.run.done?play():newRun('dive')});
+$('goDive').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goDive'),14);S.run&&!S.run.done&&S.run.mode==='dive'?play():newRun('dive')});
+$('goDaily').addEventListener('click',goDaily);
 $('goEndless').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goEndless'),14);newRun('endless')});
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const on=S.kinds.includes(k);if(on&&S.kinds.length===1)return;S.kinds=on?S.kinds.filter(x=>x!==k):[...S.kinds,k];save();b.setAttribute('aria-pressed',!on)});
 $('giveup').addEventListener('click',()=>{const c=S.run.cur;if(c.stage==='deeper'){finish('banked');return}c.gaveUp=1;sfx.miss();finish('drown')});
-$('quit').addEventListener('click',()=>{if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
-$('again').addEventListener('click',()=>{sfx.ping();newRun(S.run?.mode||'dive')});
+$('quit').addEventListener('click',()=>{const c=S.run&&S.run.cur;if(c&&c.end){c.rem=Math.max(1000,c.end-Date.now());c.end=null}if(S.run&&S.run.mode==='daily'){save();home();return}if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
+$('again').addEventListener('click',()=>{sfx.ping();newRun(S.run?.mode==='endless'?'endless':'dive')});
 $('home2').addEventListener('click',home);
 $('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());$('shareMsg').textContent='Copied. Paste it anywhere.'}catch(e){$('shareMsg').textContent=shareText()}});
 $('levOk').addEventListener('click',()=>{$('lev').classList.remove('on');play()});
