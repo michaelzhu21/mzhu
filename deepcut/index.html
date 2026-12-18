@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Cut</title>
-<meta name="claude:search" content="Deep Cut is an endless answer-the-category game: each prompt asks you to name something (a bird, a 1980s comedy, a Hot 100 hit with a color in its title, a Hollywood actor, a word that starts with 'un') and rarer answers dive deeper and score more, up to a single hidden Leviathan answer per prompt. Played over an illustrated deep-sea scene that darkens as your score sinks you toward the Challenger Deep, with a sonar board of every answer after each round. A rarity trivia game in the spirit of answer-ranking quiz games.">
+<meta name="claude:search" content="Deep Cut is an endless answer-the-category game: each prompt asks you to name something (a bird, a 1980s comedy, a Hot 100 hit with a color in its title, a Hollywood actor, a word that starts with 'un') and rarer answers dive deeper and score more, up to a single hidden Venki answer per prompt. Played over an illustrated deep-sea scene that darkens as your score sinks you toward the Challenger Deep, with a sonar board of every answer after each round. A rarity trivia game in the spirit of answer-ranking quiz games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -195,7 +195,7 @@ form{display:flex;gap:8px}
   <div class="wrap">
    <div class="hero">
     <h1>Deep <span>Cut</span></h1>
-    <p class="tag">Name something. Anyone can name a dog. The rarer your answer, the deeper you sink, and every prompt hides one Leviathan.</p>
+    <p class="tag">Name something. Anyone can name a dog. The rarer your answer, the deeper you sink, and every prompt hides one Venki.</p>
    </div>
    <div class="tiers" id="tierList"></div>
    <div class="modes"><button class="btn" id="goDive">Start a dive · 5 prompts</button><button class="btn alt" id="goEndless">Endless descent</button></div>
@@ -230,9 +230,9 @@ form{display:flex;gap:8px}
  </section>
 </div>
 
-<div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="Leviathan caught">
+<div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="Venki caught">
  <svg id="beast" viewBox="0 0 1000 260"><defs><radialGradient id="bg1" cx=".4" cy=".4"><stop offset="0" stop-color="#ff7fab"/><stop offset="1" stop-color="#5a0f2c"/></radialGradient></defs><path fill="url(#bg1)" d="M40 140c60-60 180-90 330-80 120 8 210 40 300 40 90 0 150-50 230-60l60-30-20 60 40 30-70-6c-60 30-120 90-240 96-90 4-170-26-260-30-120-6-220 40-290 20-40-12-60-24-80-40z"/><circle cx="160" cy="118" r="9" fill="#ffd"/><path d="M200 160c40 30 90 40 140 30" stroke="#ff9cc0" stroke-width="5" fill="none"/></svg>
- <h2>LEVIATHAN</h2>
+ <h2>VENKI</h2>
  <div class="nm" id="levName"></div>
  <p id="levFact"></p>
  <button class="btn hot" id="levOk">Back to the sonar</button>
@@ -244,7 +244,7 @@ form{display:flex;gap:8px}
 
 <script>
 {
-const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(--t1)',e:'🟧'},{n:'Twilight',p:250,c:'var(--t2)',e:'🟦'},{n:'Midnight',p:450,c:'var(--t3)',e:'🟪'},{n:'Abyss',p:700,c:'var(--t4)',e:'🟩'},{n:'Leviathan',p:1500,c:'var(--t5)',e:'🟥'}];
+const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(--t1)',e:'🟧'},{n:'Twilight',p:250,c:'var(--t2)',e:'🟦'},{n:'Midnight',p:450,c:'var(--t3)',e:'🟪'},{n:'Abyss',p:700,c:'var(--t4)',e:'🟩'},{n:'Venki',p:1500,c:'var(--t5)',e:'🟥'}];
 const MULT=[1,1.5,2,2.5,3];
 const ZONES=[[0,'Sunlight zone'],[200,'Twilight zone'],[1000,'Midnight zone'],[4000,'Abyssal zone'],[6000,'Hadal zone'],[10935,'Challenger Deep']];
 const KINDS=[['words','Words'],['pop','Pop culture'],['people','People'],['nature','Nature'],['stuff','Stuff'],['places','Places'],['sports','Sports']];
@@ -359,7 +359,7 @@ function home(){
  show('home');setDepth(0);
  $('tierList').innerHTML=TIERS.map(t=>`<div style="--c:${t.c}"><b>${t.n}</b><small>${t.p} m</small></div>`).join('');
  $('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${S.kinds.includes(k)}">${n} <small>${PROMPTS.filter(p=>p.k===k).length}</small></button>`).join('');
- const st=S.stats;$('stats').innerHTML=[[fmt(st.best)+' m','Deepest dive'],[st.dives,'Dives'],[Object.keys(S.seen).length,'Species logged'],[st.levs,'Leviathans']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
+ const st=S.stats;$('stats').innerHTML=[[fmt(st.best)+' m','Deepest dive'],[st.dives,'Dives'],[Object.keys(S.seen).length,'Species logged'],[st.levs,'Venkis']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
  $('goDive').textContent=S.run&&!S.run.done?'Resume dive':'Start a dive · 5 prompts'}
 function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);snap()}
 
@@ -427,7 +427,7 @@ function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
  if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.timeout?'Your air ran out.':c.deep.t>=0?`Only ${TIERS[c.deep.t].n}, not deeper.`:'Not on the sonar.'} This prompt's catch slipped away.</div></div></div>`;
   else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*MULT[Math.min(r.streak,4)]*1.5)} m</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
  if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>${c.gaveUp?'No catch':'Time ran out'}</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'Streak reset.'}</div></div></div>`;
- if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt the Leviathan':'Go deeper'} (one shot, 1.5x)</button>`:''}</div>`}
+ if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt the Venki':'Go deeper'} (one shot, 1.5x)</button>`:''}</div>`}
  if(c.stage==='done'){const last=r.mode==='dive'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your dive':'Next prompt'}</button></div>`+board(p,c)}
  $('result').innerHTML=h;
  $('bankBtn')?.addEventListener('click',()=>{sfx.tick();finish('banked')});
@@ -448,7 +448,7 @@ function board(p,c){
   const LIM=t<2?40:30;let shown=arr.slice(0,LIM);if(mine.length&&!shown.some(a=>got.has(nk(a))))shown=[mine[0],...shown.slice(0,LIM-1)];
   h+=`<div class="tr" style="--c:${T.c}"><h4>${T.n} <small>${T.p} m · ${fmt(arr.length)} answers</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>Show all ${fmt(arr.length)}</button>`:''}</div>`});
  const caught=c.c&&c.c.t===5||c.deep&&c.deep.t===5;
- h+=`<div class="tr" style="--c:var(--t5)"><h4>Leviathan <small>1500 m · just one</small></h4><div class="levbox">${caught?levHTML(p):'<button class="more" id="revealLev">Reveal the Leviathan</button>'}</div></div>`;
+ h+=`<div class="tr" style="--c:var(--t5)"><h4>Venki <small>1500 m · just one</small></h4><div class="levbox">${caught?levHTML(p):'<button class="more" id="revealLev">Reveal the Venki</button>'}</div></div>`;
  return h+'</div>'}
 function levShow(p){sfx.lev();buzz([80,60,200]);document.body.classList.remove('shakeAll');void document.body.offsetWidth;document.body.classList.add('shakeAll');
  $('levName').textContent=cap(p.l.split('/')[0]);$('levFact').textContent=cap(p.f||'');$('lev').classList.add('on');bubbles(null,40);$('levOk').focus()}
@@ -460,9 +460,9 @@ function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=t
  $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(Math.log10(1+r.score))))}
 function shareText(){const r=S.run;return`Deep Cut · ${fmt(r.score)} m · ${zoneOf(r.score)}\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}`}
 function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
- $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)} m</b><small>Deepest</small></div><div class="stat"><b>${st.catches}</b><small>Catches</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Species</small></div><div class="stat"><b>${st.levs}</b><small>Leviathans</small></div></div>
+ $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)} m</b><small>Deepest</small></div><div class="stat"><b>${st.catches}</b><small>Catches</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Species</small></div><div class="stat"><b>${st.levs}</b><small>Venkis</small></div></div>
  <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>
- <h3 style="margin-top:18px">Leviathans caught</h3>${S.log.length?`<div class="logl">${S.log.map(l=>`<div><b>${esc(cap(l.a))}</b><small>${esc(l.q)} · ${new Date(l.at).toLocaleDateString()}</small><p style="margin:6px 0 0">${esc(cap(l.f||''))}</p></div>`).join('')}</div>`:'<p class="how" style="text-align:left">None yet. Each prompt hides exactly one; you have to name it to log it.</p>'}`;
+ <h3 style="margin-top:18px">Venkis caught</h3>${S.log.length?`<div class="logl">${S.log.map(l=>`<div><b>${esc(cap(l.a))}</b><small>${esc(l.q)} · ${new Date(l.at).toLocaleDateString()}</small><p style="margin:6px 0 0">${esc(cap(l.f||''))}</p></div>`).join('')}</div>`:'<p class="how" style="text-align:left">None yet. Each prompt hides exactly one; you have to name it to log it.</p>'}`;
  $('logOv').classList.add('on')}
 function sndBtns(){for(const b of document.querySelectorAll('.snd')){b.setAttribute('aria-label',S.mute?'Sound off':'Sound on');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`}}
 function snap(){hot?.snapshot?.(()=>({run:S.run,screen:document.querySelector('.scr.on')?.id}))}
