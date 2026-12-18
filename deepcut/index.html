@@ -313,7 +313,7 @@ function judge(p,raw){
   const d=dictMap(),rx=p._rx||(p._rx=new RegExp(p.x));let interp=0;
   if(!d.has(w)){const max=typoMax(w);let best=max+1,hit=[];
    if(max)for(const [x] of d){if(Math.abs(x.length-w.length)>max||!rx.test(x))continue;const dd=lev(w,x,max);if(dd<best){best=dd;hit=[x]}else if(dd===best)hit.push(x)}
-   if(best<=max&&hit.length===1){w=hit[0];interp=1}else return{miss:'Not in the dictionary.'}}
+   hit.sort((a,b)=>d.get(a)-d.get(b));if(best<=max&&(hit.length===1||d.get(hit[0])<d.get(hit[1]))){w=hit[0];interp=1}else return{miss:'Not in the dictionary.'}}
   if(!(p._rx||(p._rx=new RegExp(p.x))).test(w))return{miss:"Real word, but it doesn't fit the rule."};
   const t=w===p.l?5:d.get(w);return{e:{n:[w],t},t,name:w,interp}}
  index(p);const t=toks(raw),k=t.join('');if(!k)return{miss:'empty'};
@@ -544,7 +544,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.snd');if(!b)ret
 
 /* ---------- boot ---------- */
 async function fetchData(){
- const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||12500000;
+ const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||17300000;
  const rd=res.body?.getReader?.();if(!rd)return res.json();
  const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('lbar').style.width=Math.min(100,got/len*100)+'%';$('ltxt').textContent=`Charting the trench… ${(got/1048576).toFixed(1)} MB`}
  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(buf))}
