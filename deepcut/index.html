@@ -376,9 +376,11 @@ function newRun(mode){S.run={mode,i:0,score:0,streak:0,hist:[],cur:null,kind:nul
  if(mode==='daily'){const d=today();S.run.date=d;S.run.list=dailyIds(d);S.daily={date:d,run:S.run}}nextPrompt()}
 /* ---------- daily ---------- */
 const pad=n=>String(n).padStart(2,'0');
-const dstr=t=>`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
-const today=()=>dstr(new Date());
-const yesterday=d=>{const [y,m,dd]=d.split('-').map(Number);return dstr(new Date(y,m-1,dd-1))};
+// the daily day runs midnight to midnight U.S. Eastern time (EST/EDT), for everyone
+const ET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const etParts=(t=new Date())=>Object.fromEntries(ET.formatToParts(t).filter(x=>x.type!=='literal').map(x=>[x.type,+x.value]));
+const today=()=>{const p=etParts();return`${p.year}-${pad(p.month)}-${pad(p.day)}`};
+const yesterday=d=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,dd-1));return`${t.getUTCFullYear()}-${pad(t.getUTCMonth()+1)}-${pad(t.getUTCDate())}`};
 const dailyNo=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((Date.UTC(y,m-1,dd)-Date.UTC(2026,11,18))/864e5)+1};
 function seeded(str){let h=1779033703^str.length;for(const ch of str){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
@@ -387,12 +389,12 @@ function dailyIds(d){const rnd=seeded('deepcut-daily-'+d),ids=[],used={};let pre
   for(const kk of ks){x-=KW[kk];if(x<=0){k=kk;break}}
   const pool=PROMPTS.filter(p=>p.k===k&&!p.e&&!ids.includes(p.id));ids.push(pool[Math.floor(rnd()*pool.length)].id);used[k]=(used[k]||0)+1;prev=k}
  return ids}
-function untilTomorrow(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=t-n;const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);return h?`${h}h ${pad(m)}m`:`${m}m ${pad(sec)}s`}
+function untilTomorrow(){const d=today();let lo=Date.now(),hi=lo+26*36e5;while(hi-lo>1000){const mid=(lo+hi)/2,p=etParts(new Date(mid));`${p.year}-${pad(p.month)}-${pad(p.day)}`===d?lo=mid:hi=mid}const ms=hi-Date.now();const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);return h?`${h}h ${pad(m)}m`:`${m}m ${pad(sec)}s`}
 function dailyState(){const d=today(),D=S.daily;if(!D||D.date!==d)return{d,st:'new'};if(D.done)return{d,st:'done',D};return{d,st:'going',D}}
 function streakNow(){const k=S.dstreak;if(!k)return 0;const d=today();return k.last===d||k.last===yesterday(d)?k.n:0}
 function dailyHome(){const {d,st,D}=dailyState(),n=dailyNo(d),b=$('goDaily');if(!b)return;b.classList.toggle('done',st==='done');
  b.textContent=st==='new'?`Daily Dive #${n}`:st==='going'?`Resume Daily Dive #${n}`:`Daily #${n} done · ${fmt(D.score)} m`;
- const sk=streakNow();$('dsub').innerHTML=(st==='done'?`New dive in ${untilTomorrow()}`:'Same 5 prompts for everyone today · one try')+(sk?` · <b>${sk}-day streak</b>`:'')}
+ const sk=streakNow();$('dsub').innerHTML=(st==='done'?`New dive in ${untilTomorrow()}`:st==='going'?'Your air keeps running while you’re away':'Same 5 prompts for everyone today · new ones at midnight Eastern')+(sk?` · <b>${sk}-day streak</b>`:'')}
 function goDaily(){const {st,D}=dailyState();ac();sfx.ping();bubbles($('goDaily'),18);
  if(st==='new'){newRun('daily');return}
  S.run=D.run;save();if(st==='done')endRun(false);else play()}
@@ -423,7 +425,6 @@ function airTick(){if(!asking())return;const c=S.run.cur,rem=Math.max(0,c.end-Da
 function outOfAir(){const r=S.run,c=r.cur;sfx.miss();buzz([60,40,60]);
  if(c.stage==='deeper'){c.deep={name:'Out of air',t:-1,fail:1,timeout:1};r.score-=c.pts;c.pts=0;r.streak=0;finish('lost')}else finish('drown')}
 setInterval(airTick,100);
-addEventListener('pagehide',()=>{const c=S.run&&S.run.cur;if(c&&c.end&&(c.stage==='ask'||c.stage==='deeper')){c.rem=Math.max(1000,c.end-Date.now());c.end=null;save()}});
 function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':''}
 function submit(ev){ev.preventDefault();const r=S.run,c=r.cur,p=P(),raw=$('ans').value.trim();if(!raw)return;
  const res=judge(p,raw);{const [x,y]=fxAt($('ans'));ring(x,y,res.e?'#3fe0b5':res.amb?'#5fb3ff':'#ff8a65',res.e?16:9)}
@@ -511,7 +512,7 @@ $('goDaily').addEventListener('click',goDaily);
 $('goEndless').addEventListener('click',()=>{ac();sfx.ping();bubbles($('goEndless'),14);newRun('endless')});
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const on=S.kinds.includes(k);if(on&&S.kinds.length===1)return;S.kinds=on?S.kinds.filter(x=>x!==k):[...S.kinds,k];save();b.setAttribute('aria-pressed',!on)});
 $('giveup').addEventListener('click',()=>{const c=S.run.cur;if(c.stage==='deeper'){finish('banked');return}c.gaveUp=1;sfx.miss();finish('drown')});
-$('quit').addEventListener('click',()=>{const c=S.run&&S.run.cur;if(c&&c.end){c.rem=Math.max(1000,c.end-Date.now());c.end=null}if(S.run&&S.run.mode==='daily'){save();home();return}if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
+$('quit').addEventListener('click',()=>{if(S.run&&S.run.mode==='daily'){save();home();return}if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
 $('again').addEventListener('click',()=>{sfx.ping();newRun(S.run?.mode==='endless'?'endless':'dive')});
 $('home2').addEventListener('click',home);
 $('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());$('shareMsg').textContent='Copied. Paste it anywhere.'}catch(e){$('shareMsg').textContent=shareText()}});
