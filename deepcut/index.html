@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deep Cut</title>
-<meta name="claude:search" content="Deep Cut is an endless answer-the-category game: each prompt asks you to name something (a bird, a 1980s comedy, a Hot 100 hit with a color in its title, a Hollywood actor, a word that starts with 'un') and rarer answers dive deeper and score more, up to a single hidden Venki answer per prompt. Played over an illustrated deep-sea scene that darkens as your score sinks you toward the Challenger Deep, with a sonar board of every answer after each round. A rarity trivia game in the spirit of answer-ranking quiz games.">
+<title>Venki</title>
+<meta name="claude:search" content="Venki is an endless answer-the-category game: each prompt asks you to name something (a bird, a 1980s comedy, a Hot 100 hit with a color in its title, a Hollywood actor, a word that starts with 'un') and rarer answers dive deeper and score more, up to a single hidden One in a Venki answer per prompt. Played over an illustrated deep-sea scene that darkens as your score sinks you toward the Challenger Deep, with a sonar board of every answer after each round. A rarity trivia game in the spirit of answer-ranking quiz games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -194,15 +194,15 @@ form{display:flex;gap:8px}
 <body>
 <div id="sea"><div id="rays"></div><div id="col"></div><div class="snow"></div></div>
 
-<div id="load"><div><h1 class="disp" style="font-size:44px">Deep <span style="color:var(--t4)">Cut</span></h1><div class="bar"><i id="lbar"></i></div><small id="ltxt" style="color:var(--mute)">Filling the ballast tanks…</small></div></div>
+<div id="load"><div><h1 class="disp" style="font-size:44px">Ven<span style="color:var(--t4)">ki</span></h1><div class="bar"><i id="lbar"></i></div><small id="ltxt" style="color:var(--mute)">Filling the ballast tanks…</small></div></div>
 
 <div id="app">
  <section id="home" class="scr on">
   <div class="top"><span></span><span style="display:flex;gap:8px"><button class="ico" id="logBtn" aria-label="Logbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/></svg></button><button class="ico snd" aria-label="Sound on"></button></span></div>
   <div class="wrap">
    <div class="hero">
-    <h1>Deep <span>Cut</span></h1>
-    <p class="tag">Name something. Anyone can name a dog. The rarer your answer, the deeper you sink, and every prompt hides one Venki.</p>
+    <h1>Ven<span>ki</span></h1>
+    <p class="tag">Name something. Anyone can name a dog. The rarer your answer, the deeper you sink, and every prompt hides one answer that’s One in a Venki.</p>
    </div>
    <div class="tiers" id="tierList"></div>
    <div class="daily"><button class="btn" id="goDaily">Daily Dive</button><div class="dsub" id="dsub"></div></div>
@@ -238,9 +238,9 @@ form{display:flex;gap:8px}
  </section>
 </div>
 
-<div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="Venki caught">
+<div class="ov" id="lev" role="dialog" aria-modal="true" aria-label="One in a Venki caught">
  <svg id="beast" viewBox="0 0 1000 260"><defs><radialGradient id="bg1" cx=".4" cy=".4"><stop offset="0" stop-color="#ff7fab"/><stop offset="1" stop-color="#5a0f2c"/></radialGradient></defs><path fill="url(#bg1)" d="M40 140c60-60 180-90 330-80 120 8 210 40 300 40 90 0 150-50 230-60l60-30-20 60 40 30-70-6c-60 30-120 90-240 96-90 4-170-26-260-30-120-6-220 40-290 20-40-12-60-24-80-40z"/><circle cx="160" cy="118" r="9" fill="#ffd"/><path d="M200 160c40 30 90 40 140 30" stroke="#ff9cc0" stroke-width="5" fill="none"/></svg>
- <h2>VENKI</h2>
+ <h2>ONE IN A VENKI</h2>
  <div class="nm" id="levName"></div>
  <p id="levFact"></p>
  <button class="btn hot" id="levOk">Back to the sonar</button>
@@ -252,7 +252,7 @@ form{display:flex;gap:8px}
 
 <script>
 {
-const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(--t1)',e:'🟧'},{n:'Twilight',p:250,c:'var(--t2)',e:'🟦'},{n:'Midnight',p:450,c:'var(--t3)',e:'🟪'},{n:'Abyss',p:700,c:'var(--t4)',e:'🟩'},{n:'Venki',p:1500,c:'var(--t5)',e:'🟥'}];
+const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(--t1)',e:'🟧'},{n:'Twilight',p:250,c:'var(--t2)',e:'🟦'},{n:'Midnight',p:450,c:'var(--t3)',e:'🟪'},{n:'Abyss',p:700,c:'var(--t4)',e:'🟩'},{n:'One in a Venki',p:1500,c:'var(--t5)',e:'🟥'}];
 const MULT=[1,1.5,2,2.5,3];
 const ZONES=[[0,'Sunlight zone'],[200,'Twilight zone'],[1000,'Midnight zone'],[4000,'Abyssal zone'],[6000,'Hadal zone'],[10935,'Challenger Deep']];
 const KINDS=[['words','Words'],['pop','Pop culture'],['people','People'],['nature','Nature'],['stuff','Stuff'],['places','Places'],['sports','Sports']];
@@ -290,7 +290,10 @@ function index(p){
  p._E=E;p._m=M;p._m2=M2;return p}
 function dictMap(){if(DICTM)return DICTM;DICTM=new Map();DC.dict.forEach((s,ti)=>{for(const w of s.split(' '))DICTM.set(w,ti)});return DICTM}
 // returns {e:entry,t,name,interp} | {amb:[names]} | {miss:'reason'}
+// Easter egg: "Mang" is a secret One in a Venki on every prompt
+const MANG={n:['Mang'],t:5},MANGF='The secret One in a Venki. Mang hides at the bottom of every single prompt, waiting for someone who knows.';
 function judge(p,raw){
+ if(toks(raw).join('')==='mang')return{e:MANG,t:5,name:'Mang',egg:1};
  if('x' in p){
   let w=raw.toLowerCase().replace(/[^a-z]/g,'');if(!w)return{miss:'empty'};
   const d=dictMap(),rx=p._rx||(p._rx=new RegExp(p.x));let interp=0;
@@ -367,7 +370,7 @@ function home(){
  show('home');setDepth(0);
  $('tierList').innerHTML=TIERS.map(t=>`<div style="--c:${t.c}"><b>${t.n}</b><small>${t.p} m</small></div>`).join('');
  $('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${S.kinds.includes(k)}">${n} <small>${PROMPTS.filter(p=>p.k===k).length}</small></button>`).join('');
- const st=S.stats;$('stats').innerHTML=[[fmt(st.best)+' m','Deepest dive'],[st.dives,'Dives'],[Object.keys(S.seen).length,'Species logged'],[st.levs,'Venkis']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
+ const st=S.stats;$('stats').innerHTML=[[fmt(st.best)+' m','Deepest dive'],[st.dives,'Dives'],[Object.keys(S.seen).length,'Species logged'],[st.levs,'One in a Venkis']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
  $('goDive').textContent=S.run&&!S.run.done&&S.run.mode==='dive'?'Resume dive':'Start a dive · 5 prompts';dailyHome()}
 function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);snap()}
 
@@ -381,7 +384,7 @@ const ET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'nume
 const etParts=(t=new Date())=>Object.fromEntries(ET.formatToParts(t).filter(x=>x.type!=='literal').map(x=>[x.type,+x.value]));
 const today=()=>{const p=etParts();return`${p.year}-${pad(p.month)}-${pad(p.day)}`};
 const yesterday=d=>{const [y,m,dd]=d.split('-').map(Number),t=new Date(Date.UTC(y,m-1,dd-1));return`${t.getUTCFullYear()}-${pad(t.getUTCMonth()+1)}-${pad(t.getUTCDate())}`};
-const dailyNo=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((Date.UTC(y,m-1,dd)-Date.UTC(2026,11,18))/864e5)+1};
+const dailyNo=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((Date.UTC(y,m-1,dd)-Date.UTC(2026,11,17))/864e5)+1};
 function seeded(str){let h=1779033703^str.length;for(const ch of str){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
 function dailyIds(d){const rnd=seeded('deepcut-daily-'+d),ids=[],used={};let prev=null;
@@ -433,7 +436,7 @@ function submit(ev){ev.preventDefault();const r=S.run,c=r.cur,p=P(),raw=$('ans')
  const key=res.e?res.e.n[0]:nk(raw);
  if(c.stage==='deeper'){
   if(res.e&&res.e===c.c.e||res.e&&nk(res.name)===nk(c.c.name)){say('You already caught that one.');return}
-  if(res.e&&res.t>c.c.t){c.deep={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null};const add=TIERS[res.t].p*MULT[Math.min(r.streak,4)]*1.5;c.pts+=add;r.score+=add;bank(p,res);c.deep.isNew=res.isNew;flyWord(raw,1);finish('deep');if(res.t===5)levShow(p);else catchFx(res.t,add);return}
+  if(res.e&&res.t>c.c.t){c.deep={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null,egg:res.egg};const add=TIERS[res.t].p*MULT[Math.min(r.streak,4)]*1.5;c.pts+=add;r.score+=add;bank(p,res);c.deep.isNew=res.isNew;flyWord(raw,1);finish('deep');if(res.t===5)levShow(p,res);else catchFx(res.t,add);return}
   c.deep={name:res.e?res.name:raw,t:res.e?res.t:-1,fail:1};r.score-=c.pts;c.pts=0;r.streak=0;sfx.miss();buzz([60,40,60]);shake();flyWord(raw,0);flash('#ff4f4f66');finish('lost');return}
  if(res.miss){
   if(c.tried.includes(key)){say("You've already tried that.",1);return}
@@ -442,12 +445,12 @@ function submit(ev){ev.preventDefault();const r=S.run,c=r.cur,p=P(),raw=$('ans')
  // catch
  flyWord(raw,1);inputGlow(1);
  const m=MULT[Math.min(r.streak,4)];const pts=TIERS[res.t].p*m;
- c.c={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null,m};c.pts=pts;r.score+=pts;
+ c.c={name:res.name,t:res.t,interp:res.interp,from:res.interp?raw:null,egg:res.egg,m};c.pts=pts;r.score+=pts;
  if(res.t>=2)r.streak++;else r.streak=0;
  bank(p,res);c.c.isNew=res.isNew;
- if(res.t===5){finish('caught');levShow(p,res.name)}else{c.stage='choose';save();sfx.catch(res.t);sfx.ping();buzz(30);bubbles($('pcard'),8+res.t*4);play();countUp();catchFx(res.t,pts)}}
+ if(res.t===5){finish('caught');levShow(p,res)}else{c.stage='choose';save();sfx.catch(res.t);sfx.ping();buzz(30);bubbles($('pcard'),8+res.t*4);play();countUp();catchFx(res.t,pts)}}
 function bank(p,res){const k=p.id+':'+nk(res.name);res.isNew=!S.seen[k];S.seen[k]=1;S.stats.catches++;S.stats.tiers[res.t]++;
- if(res.t===5){S.stats.levs++;S.log.unshift({q:p.q,a:p.l.split('/')[0],f:p.f,at:Date.now()})}}
+ if(res.t===5){S.stats.levs++;S.log.unshift(res.egg?{q:p.q,a:'Mang',f:MANGF,at:Date.now()}:{q:p.q,a:p.l.split('/')[0],f:p.f,at:Date.now()})}}
 function finish(how){const r=S.run,c=r.cur,p=P();c.stage='done';c.how=how;c.end=null;c.rem=null;
  r.hist.push({q:p.q,t:how==='drown'?-1:(c.deep&&!c.deep.fail?c.deep.t:(how==='lost'?-2:c.c?c.c.t:-1)),pts:c.pts});
  if(how==='drown')r.streak=0;
@@ -461,14 +464,14 @@ function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
  if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.timeout?'Your air ran out.':c.deep.t>=0?`Only ${TIERS[c.deep.t].n}, not deeper.`:'Not on the sonar.'} This prompt's catch slipped away.</div></div></div>`;
   else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New species</span>':''}</h3><div class="pts">Deeper! +${fmt(t.p*MULT[Math.min(r.streak,4)]*1.5)} m</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
  if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Out of air</div><div><h3>${c.gaveUp?'No catch':'Time ran out'}</h3><div class="pts">${r.mode==='endless'?'The endless descent ends here.':'Streak reset.'}</div></div></div>`;
- if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt the Venki':'Go deeper'} (one shot, 1.5x)</button>`:''}</div>`}
+ if(c.stage==='choose'){h+=`<div class="row"><button class="btn" id="bankBtn">Surface with it</button>${c.c.t<5?`<button class="btn hot" id="deepBtn">${c.c.t===4?'Hunt for One in a Venki':'Go deeper'} (one shot, 1.5x)</button>`:''}</div>`}
  if(c.stage==='done'){const last=r.mode!=='endless'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your dive':'Next prompt'}</button></div>`+board(p,c)}
  $('result').innerHTML=h;
  $('bankBtn')?.addEventListener('click',()=>{sfx.tick();finish('banked')});
  $('deepBtn')?.addEventListener('click',()=>{sfx.tick();c.stage='deeper';c.end=Date.now()+AIR;c.rem=null;save();play()});
  $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.mode!=='endless'?r.i>=5:c.how==='drown';last?endRun():nextPrompt()});
- for(const b of document.querySelectorAll('.more'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()});
- $('revealLev')?.addEventListener('click',e=>{e.target.parentElement.innerHTML=levHTML(p)})}
+ for(const b of document.querySelectorAll('.more[data-all]'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()});
+ $('revealLev')?.addEventListener('click',e=>{e.target.outerHTML=levHTML(p)})}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const chips=(arr,me)=>arr.map(a=>`<span class="${nk(a)===me?'me':''}">${esc(cap(a))}</span>`).join('');
 function levHTML(p){return`<b>${esc(cap(p.l.split('/')[0]))}</b><p>${esc(cap(p.f||''))}</p>`}
@@ -481,11 +484,11 @@ function board(p,c){
  rows.forEach((arr,t)=>{if(!arr.length)return;const T=TIERS[t];const mine=arr.filter(a=>got.has(nk(a)));const meKey=mine[0]?nk(mine[0]):'';
   const LIM=t<2?40:30;let shown=arr.slice(0,LIM);if(mine.length&&!shown.some(a=>got.has(nk(a))))shown=[mine[0],...shown.slice(0,LIM-1)];
   h+=`<div class="tr" style="--c:${T.c}"><h4>${T.n} <small>${T.p} m · ${fmt(arr.length)} answers</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>Show all ${fmt(arr.length)}</button>`:''}</div>`});
- const caught=c.c&&c.c.t===5||c.deep&&c.deep.t===5;
- h+=`<div class="tr" style="--c:var(--t5)"><h4>Venki <small>1500 m · just one</small></h4><div class="levbox">${caught?levHTML(p):'<button class="more" id="revealLev">Reveal the Venki</button>'}</div></div>`;
+ const caught=c.c&&c.c.t===5&&!c.c.egg||c.deep&&c.deep.t===5&&!c.deep.egg,egg=c.c&&c.c.egg||c.deep&&c.deep.egg;
+ h+=`<div class="tr" style="--c:var(--t5)"><h4>One in a Venki <small>1500 m · just one</small></h4><div class="levbox">${egg?`<b>Mang</b><p>${esc(MANGF)}</p>`:''}${caught?levHTML(p):`<button class="more" id="revealLev">Reveal ${egg?'this prompt’s other':'the'} One in a Venki</button>`}</div></div>`;
  return h+'</div>'}
-function levShow(p){sfx.lev();buzz([80,60,200]);document.body.classList.remove('shakeAll');void document.body.offsetWidth;document.body.classList.add('shakeAll');
- $('levName').textContent=cap(p.l.split('/')[0]);$('levFact').textContent=cap(p.f||'');$('lev').classList.add('on');bubbles(null,40);$('levOk').focus()}
+function levShow(p,res){sfx.lev();buzz([80,60,200]);document.body.classList.remove('shakeAll');void document.body.offsetWidth;document.body.classList.add('shakeAll');
+ const egg=res&&res.egg;$('levName').textContent=egg?'Mang':cap(p.l.split('/')[0]);$('levFact').textContent=egg?MANGF:cap(p.f||'');$('lev').classList.add('on');bubbles(null,40);$('levOk').focus()}
 function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=true;S.stats.dives++;best=r.score>S.stats.best;if(best)S.stats.best=r.score;
   if(r.mode==='daily'){S.daily={date:r.date,run:r,done:1,score:r.score};const k=S.dstreak||{n:0,best:0};k.n=k.last===yesterday(r.date)?k.n+1:k.last===r.date?k.n:1;k.last=r.date;k.best=Math.max(k.best||0,k.n);S.dstreak=k}
   save()}
@@ -496,11 +499,11 @@ function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=t
  $('endZone').textContent=`You reached the ${zoneOf(r.score)}${best&&r.score>0?' · new personal best':''}`;
  $('sum').innerHTML=r.hist.map(h=>{const T=h.t>=0?TIERS[h.t]:null;return`<div style="--c:${T?T.c:'#334'}"><i></i><span>${esc(h.q)}</span><em>${T?T.n:h.t===-2?'Lost going deeper':'No catch'}</em><b>${fmt(h.pts)}</b></div>`}).join('');
  $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(Math.log10(1+r.score))))}
-function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Deep Cut${dly?` Daily #${dailyNo(r.date)}`:''} · ${fmt(r.score)} m · ${zoneOf(r.score)}\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
+function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Venki${dly?` Daily #${dailyNo(r.date)}`:''} · ${fmt(r.score)} m · ${zoneOf(r.score)}\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
 function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
- $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)} m</b><small>Deepest</small></div><div class="stat"><b>${st.catches}</b><small>Catches</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Species</small></div><div class="stat"><b>${st.levs}</b><small>Venkis</small></div></div>
+ $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)} m</b><small>Deepest</small></div><div class="stat"><b>${st.catches}</b><small>Catches</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Species</small></div><div class="stat"><b>${st.levs}</b><small>One in a Venkis</small></div></div>
  <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>
- <h3 style="margin-top:18px">Venkis caught</h3>${S.log.length?`<div class="logl">${S.log.map(l=>`<div><b>${esc(cap(l.a))}</b><small>${esc(l.q)} · ${new Date(l.at).toLocaleDateString()}</small><p style="margin:6px 0 0">${esc(cap(l.f||''))}</p></div>`).join('')}</div>`:'<p class="how" style="text-align:left">None yet. Each prompt hides exactly one; you have to name it to log it.</p>'}`;
+ <h3 style="margin-top:18px">One in a Venki catches</h3>${S.log.length?`<div class="logl">${S.log.map(l=>`<div><b>${esc(cap(l.a))}</b><small>${esc(l.q)} · ${new Date(l.at).toLocaleDateString()}</small><p style="margin:6px 0 0">${esc(cap(l.f||''))}</p></div>`).join('')}</div>`:'<p class="how" style="text-align:left">None yet. Each prompt hides exactly one; you have to name it to log it.</p>'}`;
  $('logOv').classList.add('on')}
 function sndBtns(){for(const b of document.querySelectorAll('.snd')){b.setAttribute('aria-label',S.mute?'Sound off':'Sound on');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`}}
 function snap(){hot?.snapshot?.(()=>({run:S.run,screen:document.querySelector('.scr.on')?.id}))}
