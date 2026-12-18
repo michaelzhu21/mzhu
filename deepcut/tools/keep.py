@@ -10,7 +10,7 @@ def keep(q):
     if q.startswith('Name a song that first hit the Billboard Hot 100 in') and y < 1990: return False
     if q.startswith('Name an artist who debuted a song on the Hot 100 in') and y < 2000: return False
     if 'MLB player' in q: return False
-    if q.startswith('Name a player who played for the') and not re.search(r'Yankees|Red Sox|Dodgers', q): return False
+    if q.startswith('Name a player who played for the'): return False  # single-team rosters: replaced by multi-sport city prompts
     m = re.match(r'Name a city (?:or town )?in (.+)$', q)
     if m and m.group(1) in SCRAP_CITY: return False
     if re.match(r'Name a word containing "(uu|ii|yy|wk)"', q): return False

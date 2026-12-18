@@ -10,7 +10,7 @@ def ztier(z):
     return 4
 
 KIND_RULES = [
-    ('sports', r'MLB|player who played'),
+    ('sports', r'^Name (a|an) (sport$|pro athlete|.*\bplayer\b|.*Hall of Famer|stadium|Olympic|quarterback|stat from|pro sports team|sports term|piece of sports|famous trophy)'),
     ('people', r'actor or actress'),
     ('places', r'country|capital|U\.S\. state|city|cities'),
     ('pop', r'Hot 100|top-40|song|movie|Pok|superhero|music genre|Shakespeare|animated|book|Western|film|documentary|biopic|thriller|musical|comedy|drama|romantic movie|sequel'),
@@ -26,7 +26,8 @@ def kind_of(q, k):
 prompts = []
 CAP = 2000
 def add_list(q, k, t, l, f, n, exempt=False, src=''):
-    over = sum(map(len, t)) - CAP
+    cap = 6000 if re.search(r'\bplayer\b|pro athlete|quarterback', q) and kind_of(q, k) == 'sports' else CAP
+    over = sum(map(len, t)) - cap
     if over > 0:
         t = [list(x) for x in t]; t[4] = t[4][:max(0, len(t[4]) - over)]; n = sum(map(len, t)) + 1
     if kind_of(q, k) == 'pop' and not re.search(r'Hot 100|song', q):
@@ -80,7 +81,7 @@ print('scrapped', before - len(prompts))
 # merged / replacement prompts
 DROP4 = {'Name a city in Central or Eastern Asia outside China, Japan and India'}
 seenq = set(p['q'] for p in prompts)
-for key, ps in [kv for fn in ('src4.json', 'src5.json') for kv in json.load(open(fn)).items()]:
+for key, ps in [kv for fn in ('src4.json', 'src5.json', 'src6.json') for kv in json.load(open(fn)).items() if kv[0] != 'mlb']:
     for p in ps:
         if p['q'] in seenq or p['q'] in DROP4: print('skip', p['q']); continue
         seenq.add(p['q'])

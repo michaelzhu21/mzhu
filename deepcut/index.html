@@ -226,7 +226,7 @@ const nk=s=>toks(s).join('');
 const sing=k=>{const o=[k];if(k.endsWith('ies'))o.push(k.slice(0,-3)+'y');if(k.endsWith('es'))o.push(k.slice(0,-2));if(k.endsWith('s'))o.push(k.slice(0,-1));o.push(k+'s',k+'es');return o};
 const strip=t=>{const o=[];if(t.length>1&&HEADS.has(t[t.length-1]))o.push(t.slice(0,-1).join(''));if(t.length>1&&HEADS.has(t[0]))o.push(t.slice(1).join(''));return o};
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let q=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;q=p;p=c}return p[b.length]}
-const isPeople=p=>(p.k==='people'||p.k==='sports')&&!/name (starting|that)|whose surname/.test(p.q);
+const isPeople=p=>(p.k==='people'||(p.k==='sports'&&/player|athlete|Hall of Famer|quarterback/.test(p.q)))&&!/name (starting|that)|whose surname/.test(p.q);
 function index(p){
  if(p._m)return p;
  const E=[];p.t.forEach((s,ti)=>{if(s)for(const e of s.split('|'))E.push({n:e.split('/'),t:ti})});

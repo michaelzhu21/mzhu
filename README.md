@@ -30,19 +30,21 @@ Serve the `deepcut/` folder from any static host (it fetches `data.json`, so ope
 
 ## The prompt bank
 
-`data.json` holds 1,002 prompts. 995 have at least 200 accepted answers each; the other 7 are closed sets such as countries, capitals and chemical elements. Every prompt passes one test: a typical 18–35-year-old can name at least 3 answers. Prompts that failed it (old single movie years, team rosters, small-country cities and the like) were cut or merged into broader ones, such as "a movie made before 1960" or "a city in Eastern Europe".
+`data.json` holds 1,014 prompts. 1,007 have at least 200 accepted answers each; the other 7 are closed sets such as countries, capitals and chemical elements. Every prompt passes one test: a typical 18–35-year-old can name at least 3 answers. Prompts that failed it (old single movie years, team rosters, small-country cities and the like) were cut or merged into broader ones, such as "a movie made before 1960" or "a city in Eastern Europe".
 
 | Source | Prompts | How rarity is ranked |
 |---|---|---|
-| Hand-curated categories, merged with WordNet (including letter-group and combined versions) | 103 | Hand-tiered top answers; WordNet extras by word frequency |
+| Hand-curated categories, merged with WordNet (including letter-group, combined and multi-sport versions) | 110 | Hand-tiered top answers; WordNet extras by word frequency |
 | Billboard Hot 100, 1958–2026 | 197 | Weeks on chart plus peak position |
 | American movies (Wikipedia movie data, vega-datasets) | 120 | Article length, cast size and IMDb votes |
 | Hollywood actors (cast lists from the same movie data) | 29 | Combined weight of their films |
 | U.S. baby names, 1880–2008 | 59 | Total popularity |
 | Cities (geonamescache) | 40 | Population |
 | Books (goodbooks-10k) | 12 | Ratings count |
-| Baseball (Lahman database) | 7 | Games played |
+| Pro athletes: MLB (Lahman), NBA (Basketball-Reference mirror), NFL (nflverse) | 12 | Career length or points within each league, with a hand-picked list of stars on top |
 | Pokémon | 1 | Curated fame list |
 | Wordplay (starts with, ends with, rhymes, N-letter words, letter puzzles) | 434 | Word frequency (wordfreq) over an 82k-word dictionary |
 
-`deepcut/tools/` has the generator scripts and the hand-written category files (`cur*.txt`). Running `gen_all.py` rebuilds `data.json`. The scripts expect these downloads in their working folder: the Hot 100 CSV (utdata), baby-names.csv (hadley), movies.json (vega-datasets), pokemon_species.csv (PokeAPI), plus Wikipedia movie data (prust), goodbooks-10k and the Lahman baseball CSVs in a sibling `dl/` folder. `keep.py` holds the 18–35 filter. They also need the `wordfreq`, `geonamescache` and `nltk` packages with the WordNet and CMU dict corpora.
+Sports prompts never stick to one sport. Each one accepts answers from several sports, such as "a stat from baseball, basketball, football, soccer or hockey" or "a player from a Boston team (Red Sox, Celtics, Patriots)".
+
+`deepcut/tools/` has the generator scripts and the hand-written category files (`cur*.txt`). Running `gen_all.py` rebuilds `data.json`. The scripts expect these downloads in their working folder: the Hot 100 CSV (utdata), baby-names.csv (hadley), movies.json (vega-datasets), pokemon_species.csv (PokeAPI), plus Wikipedia movie data (prust), goodbooks-10k and the Lahman baseball CSVs in a sibling `dl/` folder, and the NBA and NFL player files (with Lahman's HallOfFame.csv) in a sibling `sp/` folder. `keep.py` holds the 18–35 filter. They also need the `wordfreq`, `geonamescache` and `nltk` packages with the WordNet and CMU dict corpora.
