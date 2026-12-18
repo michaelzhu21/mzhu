@@ -256,7 +256,7 @@ const TIERS=[{n:'Shallows',p:50,c:'var(--t0)',e:'🟨'},{n:'Reef',p:120,c:'var(-
 const MULT=[1,1.5,2,2.5,3];
 const ZONES=[[0,'Sunlight zone'],[200,'Twilight zone'],[1000,'Midnight zone'],[4000,'Abyssal zone'],[6000,'Hadal zone'],[10935,'Challenger Deep']];
 const KINDS=[['words','Words'],['pop','Pop culture'],['people','People'],['nature','Nature'],['stuff','Stuff'],['places','Places'],['sports','Sports']];
-const KW={words:.22,pop:.22,people:.13,nature:.13,stuff:.12,places:.1,sports:.08};
+const KW={words:.22,pop:.22,people:.13,nature:.13,stuff:.12,places:.13,sports:.08};
 const TOK={st:'saint',mt:'mount',n:'and',dr:'doctor',mr:'mister',vs:'versus',ft:'fort'};
 const HEADS=new Set('the tree flower bird fish dog cat cheese mushroom river mount mountain lake sea island city sauce soup pasta bread cake pie dance language disease syndrome plant shark snake frog beetle bug fly moth butterfly whale bear deer'.split(' '));
 const PARTS=new Set('van von de da di du la le der den del ter dos das bin ibn al'.split(' '));
@@ -279,8 +279,22 @@ const strip=t=>{const o=[];if(t.length>1&&HEADS.has(t[t.length-1]))o.push(t.slic
 const typoMax=k=>k.length>=13?3:k.length>=8?2:k.length>=4?1:0;
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let q=null,p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1);if(c[j]<m)m=c[j]}if(m>max)return max+1;q=p;p=c}return p[b.length]}
 const isPeople=p=>(p.k==='people'||(p.k==='sports'&&/player|athlete|Hall of Famer|quarterback/.test(p.q)))&&!/name (starting|that)|whose surname/.test(p.q);
+/* letter-twist prompts: {d:parent prompt, r:pattern on the folded primary name}; answers and rarity come from the parent */
+let PQM=null;const PQ=()=>PQM||(PQM=new Map(PROMPTS.map(x=>[x.q,x])));
+const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const capsN=n=>{const r=Math.round,c=(v,a,b)=>Math.min(Math.max(a,r(n*v)),b);return[c(.03,5,15),c(.07,10,40),c(.15,15,100),c(.25,25,250)]};
+// the entry with its fitting name first, or null; an alternate name counts only if it extends the main one
+function fits(e,rx){const ns=e.split('/'),p0=fold(ns[0]);for(let i=0;i<ns.length;i++){const f=fold(ns[i]);if((i===0||f.includes(p0)||p0.includes(f))&&rx.test(f))return[ns[i],...ns.slice(0,i),...ns.slice(i+1)].join('/')}return null}
+function derive(p){if(p.t)return p;const par=PQ().get(p.d),rx=new RegExp(p.r),m=[],L=new Set(p.l.split('/'));
+ const isL=e=>{const ns=e.split('/');return ns.length===L.size&&ns.every(n=>L.has(n))};
+ par.t.forEach((s,ti)=>{if(s)for(const e of s.split('|')){if(isL(e))continue;const f=fits(e,rx);if(f)m.push([f,ti])}});
+ const T=[[],[],[],[],[]];
+ if(m.length<120)for(const [e,ti] of m)T[ti].push(e);
+ else{const c=capsN(m.length),cut=[c[0],c[0]+c[1],c[0]+c[1]+c[2],c[0]+c[1]+c[2]+c[3]];m.forEach(([e],i)=>{let k=0;while(k<4&&i>=cut[k])k++;T[k].push(e)})}
+ p.t=T.map(a=>a.join('|'));return p}
 function index(p){
  if(p._m)return p;
+ if(p.d)derive(p);
  const E=[];p.t.forEach((s,ti)=>{if(s)for(const e of s.split('|'))E.push({n:e.split('/'),t:ti})});
  E.push({n:p.l.split('/'),t:5});
  const M=new Map(),M2=new Map();
@@ -306,6 +320,7 @@ function judge(p,raw){
  const tries=[k,...strip(t)],tries2=[];for(const x of tries)for(const y of sing(x))tries2.push(y);
  for(const x of [...tries,...tries2]){const e=p._m.get(x);if(e)return{e,t:e.t,name:e.n[0]}}
  for(const x of [...tries,...tries2]){const e=p._m2.get(x);if(e){if(e.amb){const a=[...e.amb].sort((x,y)=>x.t-y.t);if(a[0].t<a[1].t)return{e:a[0],t:a[0].t,name:a[0].n[0]};return{amb:[...new Set(a.map(z=>z.n[0]))].slice(0,4)}}return{e,t:e.t,name:e.n[0]}}}
+ if(p.d){const par=PQ().get(p.d);if(par){index(par);for(const x of [...tries,...tries2]){const e=par._m.get(x)||par._m2.get(x);if(e&&!e.amb)return{miss:`${cap(e.n[0])} is real, but it doesn't fit the rule.`}}}}
  const max=typoMax(k);if(max){let best=max+1,hit=[];
   const scan=(m)=>{for(const [key,e] of m){if(e.amb)continue;const mk=Math.min(max,typoMax(key));if(!mk)continue;const d=lev(k,key,mk);if(d>mk)continue;if(d<best){best=d;hit=[e]}else if(d===best&&!hit.includes(e))hit.push(e)}};
   scan(p._m);if(best>max)scan(p._m2);
