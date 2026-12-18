@@ -124,6 +124,8 @@ EXTRA = {
     'Name a tree': suffix('wood', 'pine', 'oak'),
     'Name a flower': suffix('ia', 'flower', 'lily', 'wort'),
     'Name a Hollywood actor or actress': [ALLIT],
+    'Name a chemical element': suffix('ine'),
+    'Name a constellation': suffix('us', 'a'),
 }
 
 ELEMENTS = [  # extra science twists on "Name a chemical element"
@@ -208,8 +210,104 @@ FACTS = {
     'Putrajaya': 'Malaysia’s planned administrative capital, built in the 1990s on former palm-oil land.',
     'Edinburgh of the Seven Seas': 'The only settlement on Tristan da Cunha, the most remote inhabited island in the world: about 250 people, no airport.',
     'Grytviken': 'A former whaling station on South Georgia where the explorer Ernest Shackleton is buried.',
+    'Blue cod': 'Not a true cod at all: a sandperch found only around New Zealand, where it is one of the most popular fish to catch.',
+    'Rocky Mountain locust': 'Its swarms once darkened the American West. One in 1875 was guessed at 12 trillion insects, yet the species was extinct by 1902.',
+    'Dwarf boa': 'A family of small, shy boas from the Caribbean and Latin America. Some change color from day to night.',
+    'Star tortoise': 'Named for the yellow star patterns on its shell. It is heavily smuggled for the pet trade.',
+    'Grotto salamander': 'A blind, pale salamander that lives in caves in the Ozarks. Its larvae can see; the adults’ eyelids fuse shut.',
+    'Spanish fir': 'A rare fir that grows wild only on a few mountains in southern Spain, mostly around Grazalema.',
+    'Paper daisy': 'An Australian wildflower whose petals feel like paper and stay crisp for years after it is dried.',
+    'Dracula orchid': 'A cloud-forest orchid whose flowers look like a small monkey’s face. The name means “little dragon”.',
+    'Tumbling puffball': 'A puffball that breaks loose when it is ripe and rolls across fields in the wind, scattering spores as it goes.',
+    'Buffaloberry': 'A thorny North American shrub with sour red berries. Plains peoples whipped them into a foam called “Indian ice cream”.',
+    'Lake Superior agate': 'Minnesota’s state gemstone, banded red by iron and washed up along the shores of Lake Superior.',
+    'Sextans': 'The Sextant, added in 1687 by Johannes Hevelius after he lost his own sextant in a fire. It has no star brighter than fifth magnitude.',
+    'Circinus': 'The Drafting Compass: a small southern constellation added in the 1750s, when astronomers named new star groups after tools.',
+    'Pyxis': 'The Mariner’s Compass, a small southern constellation that was once part of the giant ship Argo Navis.',
+    'Volans': 'The Flying Fish, a small constellation near the south celestial pole, invisible from most of the northern hemisphere.',
+    'Hydrus': 'The Water Snake, a southern constellation not to be confused with Hydra, the biggest constellation in the sky.',
+    'Ophiuchus': 'The Serpent Bearer. The Sun passes through it every year from about Nov 29 to Dec 18, which makes it the “13th zodiac sign”.',
+    'slug': 'The imperial unit of mass: the mass that accelerates at one foot per second squared under a force of one pound. About 14.6 kg.',
+    'peri': 'A winged spirit from Persian myth, beautiful but shut out of paradise until it has done penance.',
+    'Praseodymium': 'Element 59, symbol Pr. Its name means “green twin” in Greek, for its green salts and the twin it was split from (neodymium).',
+    'Promethium': 'Element 61, symbol Pm, named after Prometheus, who stole fire from the gods. It is radioactive and almost absent from the Earth’s crust.',
+    'Rubidium': 'Element 37, symbol Rb. Named for the deep red lines in its spectrum; it bursts into flame on contact with air.',
+    'Oganesson': 'Element 118, symbol Og, the heaviest element ever made. Only about five atoms have ever been detected.',
+    'Tin': 'Element 50, symbol Sn, from the Latin stannum. Mixed with copper it makes bronze, the metal that gave the Bronze Age its name.',
+    'Tennessine': 'Element 117, symbol Ts, named after Tennessee, home of Oak Ridge lab. It is a halogen in theory, but only a few atoms have ever existed.',
+    'Typhoeus': 'A storm giant with a hundred dragon heads, the last monster to challenge Zeus. He was buried under Mount Etna, whose eruptions are his rage.',
     'Northern Ireland': 'One of the four countries of the United Kingdom, and the only one that shares a land border with another country.',
 }
+
+COLOR = r'\b(red|blue|green|yellow|black|white|brown|grey|gray|golden|orange|pink|purple|violet|scarlet|crimson|silver)\b'
+HAND = {  # more nature and science twists: (clause, regex), checked against the parent's own list
+    'Name a mammal': [('that’s a kind of whale', r'\bwhale$'), ('that’s a kind of monkey', r'\bmonkey$'),
+                      ('that’s a kind of mouse, rat or shrew', r'\b(mouse|mice|rat|shrew)$'),
+                      ('with “cat”, “dog”, “fox”, “bear” or “wolf” at the end of its name', r'(cat|dog|fox|bear|wolf)$')],
+    'Name a bird': [('that’s a kind of owl', r'\bowl$'),
+                    ('with “eagle”, “hawk”, “falcon”, “kite” or “vulture” in its name', r'\b(eagle|hawk|falcon|kite|vulture|buzzard|kestrel|harrier)$'),
+                    ('that’s a kind of duck, goose or swan', r'\b(duck|goose|swan|teal|wigeon|merganser)$'),
+                    ('with “sparrow”, “wren” or “warbler” in its name', r'\b(sparrow|wren|warbler)$'),
+                    ('with a color in its name', COLOR)],
+    'Name a fish': [('named after another animal (like catfish or lionfish)', r'(cat|dog|lion|tiger|zebra|parrot|rabbit|monk|frog|wolf|goat|horse|cow|toad|squirrel|bat|lizard|crow|hawk|elephant|unicorn|butterfly|angel|cardinal|trigger|scorpion|porcupine|puffer|box|hog|pig|rat|mouse)[ -]?fish$'),
+                    ('with a color in its name', COLOR), ('that’s a kind of eel or ray', r'\b(eel|ray|stingray)$'),
+                    ('that’s a kind of trout, bass, salmon, cod, tuna or carp', r'\b(trout|bass|salmon|cod|tuna|carp)$')],
+    'Name an insect': [('that’s a kind of bee or wasp', r'(bee|wasp|hornet)$'), ('that’s a kind of cricket or grasshopper', r'\b(cricket|grasshopper|katydid|locust)$'),
+                       ('that’s a kind of butterfly', r'butterfly$'), ('with a color in its name', COLOR)],
+    'Name a reptile or amphibian': [('with “viper”, “cobra”, “mamba” or “adder” in its name', r'\b(viper|cobra|mamba|adder|rattlesnake|krait|taipan)$'),
+                                    ('that’s a kind of python, boa or anaconda', r'\b(python|boa|anaconda)$'),
+                                    ('that’s a kind of tortoise', r'\btortoise$'), ('that’s a kind of newt or salamander', r'\b(newt|salamander)$'),
+                                    ('with a color in its name', COLOR)],
+    'Name a dog breed': [('that’s a retriever, setter or pointer', r'(retriever|setter|pointer)$'),
+                         ('with “dog” or “hund” at the end of its name', r'(dog|hund)$')],
+    'Name a tree': [('that’s a kind of palm', r'\bpalm$'), ('that’s a kind of maple', r'\bmaple$'), ('that’s a kind of willow or birch', r'\b(willow|birch)$'),
+                    ('that’s a kind of fir, spruce, cedar or cypress', r'\b(fir|spruce|cedar|cypress)$'),
+                    ('named after a fruit or nut it grows', r'(cherry|apple|plum|pear|nut|lemon|orange|olive|fig|peach|apricot|almond|mango|avocado)$')],
+    'Name a flower': [('that’s a kind of daisy', r'\bdaisy$'), ('that’s a kind of orchid', r'\borchid$'), ('with “rose” at the end of its name', r'rose$'),
+                      ('with a color in its name', COLOR)],
+    'Name a mushroom or fungus': [('with “cap” at the end of its name', r'cap$'), ('with “mushroom” at the end of its name', r'\bmushroom$'),
+                                  ('with “fungus” at the end of its name', r'\bfungus$'), ('with an apostrophe in its name (like Lion’s mane)', "['’]s\\b"),
+                                  ('that’s a mold, mildew, rust or smut', r'\b(mold|mould|mildew|rust|smut)$'), ('with a color in its name', COLOR),
+                                  ('that’s a truffle, morel, chanterelle, bolete or puffball', r'\b(truffle|morel|chanterelle|bolete|puffball)s?$')],
+    'Name a fruit': [('ending in “-berry”', r'berry$'), ('ending in “-apple”', r'apple$'), ('ending in “-fruit”', r'fruit$'),
+                     ('that’s a kind of orange, lemon, lime or cherry', r'\b(orange|lime|lemon|cherry)$')],
+    'Name a vegetable': [('that’s a kind of squash', r'\bsquash$'), ('that’s a kind of pea or bean', r'(pea|peas|bean|beans)$'),
+                         ('that’s a cabbage, kale, chard or other “greens”', r'\b(cabbage|kale|greens|chard)$'),
+                         ('that’s a root, shoot or sprout', r'(root|shoot|shoots|sprouts?)$')],
+    'Name a disease or medical condition': [('ending in “-emia”', r'emia$'), ('ending in “syndrome”', r'\bsyndrome$'),
+                                            ('named after a person (like Alzheimer’s)', "['’]s\\b"),
+                                            ('that’s a kind of cancer', r'\b(cancer|carcinoma|lymphoma|leukemia|leukaemia|sarcoma|melanoma|myeloma)$'),
+                                            ('ending in “fever” or “pox”', r'(fever|pox)$')],
+    'Name a part of the human body': [('whose name is just three letters', r'^[a-z]{3}$'), ('ending in “-oid” or “-form”', r'(oid|form)$'),
+                                      ('that’s a gland, muscle, nerve, artery, vein, tendon or ligament', r'\b(gland|muscle|nerve|artery|vein|ligament|tendon)s?$')],
+    'Name a rock, mineral or gemstone': [('ending in “stone”', r'stone$'), ('that’s a kind of quartz, jade, opal, garnet or agate', r'\b(quartz|jade|opal|garnet|agate)$')],
+    'Name a unit of measurement': [('named after a person (like the Watt)', r'^(celsius|fahrenheit|kelvin|rankine|reaumur|volt|watt|ampere|amp|ohm|joule|newton|pascal|hertz|coulomb|farad|henry|tesla|gauss|weber|siemens|becquerel|curie|gray|sievert|roentgen|rontgen|angstrom|fermi|maxwell|oersted|gilbert|debye|dalton|poise|stokes|torr|bel|decibel|neper|rutherford|darcy|mho|einstein|galileo|gal|jansky|sabin|rayleigh|langley|eotvos|planck)s?$'),
+                                   ('starting with a metric prefix (kilo-, milli-, mega-...)', r'^(kilo|mega|giga|tera|peta|milli|micro|nano|pico|femto|centi|deci|hecto|deca|exa|zetta|yotta)'),
+                                   ('that measures weight or mass', r'(\bton|tonne|pound|ounce|gram|grain|\bstone|carat|\bslug|dalton)s?$')],
+    'Name a mythical creature': [('whose name is three or four letters long', r'^[a-z]{3,4}$'), ('ending in “-us” or “-os” (like Pegasus)', r'(us|os)$')],
+}
+
+VENKI = {  # hand-picked Venki where the last match is a poor one
+    'Name a part of the human body whose name is just three letters': 'ala',
+    'Name a rock, mineral or gemstone ending in “stone”': 'holystone',
+}
+
+SCIENCE = [  # (parent, prompt, regex) for small closed science sets
+    ('Name a chemical element', 'Name a noble gas', '^(helium|neon|argon|krypton|xenon|radon|oganesson)$'),
+    ('Name a chemical element', 'Name an alkali metal', '^(lithium|sodium|potassium|rubidium|cesium|caesium|francium)$'),
+    ('Name a chemical element', 'Name a chemical element people have known since ancient times',
+     '^(gold|silver|copper|iron|lead|tin|mercury|sulfur|sulphur|carbon)$'),
+    ('Name a chemical element', 'Name a chemical element named after a color',
+     '^(chlorine|iodine|rhodium|iridium|cesium|caesium|rubidium|indium|chromium|thallium|praseodymium)$'),
+    ('Name a chemical element', 'Name a chemical element named after a god or mythological figure',
+     '^(titanium|promethium|vanadium|thorium|niobium|tantalum|cobalt|nickel|mercury)$'),
+    ('Name a constellation', 'Name a constellation of the zodiac',
+     '^(aries|taurus|gemini|cancer|leo|virgo|libra|scorpius|scorpio|sagittarius|capricornus|capricorn|aquarius|pisces|ophiuchus)$'),
+    ('Name a constellation', 'Name a constellation named after an animal',
+     '^(leo|taurus|aries|cancer|scorpius|scorpio|pisces|capricornus|capricorn|cygnus|aquila|lupus|corvus|lepus|monoceros|columba|cetus|vulpecula|lacerta|camelopardalis|lynx|grus|pavo|tucana|apus|chamaeleon|dorado|musca|volans|hydrus|delphinus|draco|phoenix|hydra|ursa major|ursa minor|big dipper|little dipper|canis major|canis minor|leo minor|piscis austrinus|pegasus|equuleus|serpens)$'),
+    ('Name a constellation', 'Name a constellation named after a hero, king or queen from Greek myth',
+     '^(orion|cassiopeia|andromeda|perseus|hercules|cepheus|gemini|bootes|auriga|centaurus|ophiuchus)$'),
+]
 
 BASE = {  # how a parent reads in front of a rule
     "Name a territory that isn't an independent country (like Guam)": 'Name a territory (not an independent country)',
@@ -288,6 +386,7 @@ def main(src, path):
             pm = pops_for(par['q'])
             ok = lambda nm: len(nm) <= 28 and ' - ' not in nm and pm.get(nkey(nm), {}).get('pop', 0) >= 100
             l = next((e for e in reversed(m) if ok(e.split('/')[0])), l)
+        if q in VENKI: l = next(e for e in m if fold(e.split('/')[0]) == VENKI[q])
         return dict(q=q, k=par['k'], d=par['q'], r=rx, l=l, f=fact(par, l), n=len(m), e=1 if par.get('e') else 0)
 
     def take(par, cands, quota):
@@ -320,6 +419,20 @@ def main(src, path):
     # nature, stuff, people: 100+ answers
     run(BIG, GEN_BIG, min_n=100, k_top=150, quota=dict(start=1, special=1, rare=1, suffix=4, allit=1))
     # science
+    # more nature twists, hand-written rules
+    for pq, rules in HAND.items():
+        par = P[pq]
+        for clause, rx in rules:
+            c = make(par, clause, rx, min_n=6, known=3, k_top=300)
+            if c: out.append(c); have.add(c['q']); ids.add(js_hash(c['q']))
+            else: print('skipped', pq, clause)
+    # letter rules on the small science sets
+    run(['Name a chemical element', 'Name a constellation'], GEN_CLOSED, min_n=5, known=3, k_top=60,
+        quota=dict(start=3, end=1, special=1, rare=1, len=1, suffix=2))
+    for pq, q, rx in SCIENCE:
+        c = make(P[pq], '', rx, q=q, min_n=5, known=0, k_top=60)
+        if c: out.append(c); have.add(c['q']); ids.add(js_hash(c['q']))
+        else: print('skipped', q)
     el = P['Name a chemical element']
     for q, rx in ELEMENTS:
         c = make(el, '', rx, q=q, min_n=5, known=0, k_top=60)
