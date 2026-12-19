@@ -374,11 +374,13 @@ families.push({ name: 'people', fn: () => [
 
 // ===================== PLACES =====================
 const PLACE_FAME = {
-  92: 'Pallet Town, Viridian City, Cerulean City, Lavender Town, Mt. Moon, Viridian Forest, Pokémon Tower, Celadon City, Saffron City, Vermilion City, Pewter City, Indigo Plateau',
+  83: 'Castelia City, Nimbasa City, Hau’oli City, Hau\'oli City, Motostoke, Wyndon, Hammerlocke, Mesagoza, Jubilife City, Hearthome City, Veilstone City, Sootopolis City, Mossdeep City, Lilycove City, Nuvema Town, Vaniville Town, Postwick, Cabo Poco, Iki Town, Twinleaf Town, Sandgem Town, Spear Pillar, Mt. Coronet, Sky Pillar, Mt. Pyre, Battle Frontier, Battle Tower, Dragonspiral Tower, Opelucid City, Prism Tower, Aether Paradise, Area Zero, Jubilife Village, N\'s Castle, Distortion World, Eterna City, Oreburgh City, Canalave City, Snowpoint City, Sunyshore City, Pastoria City, Driftveil City',
+  77: 'Lake Verity, Lake Valor, Lake Acuity, Meteor Falls, Granite Cave, Cave of Origin, Icirrus City, Mistralton City, Striaton City, Santalune City, Cyllage City, Shalour City, Coumarine City, Laverre City, Anistar City, Snowbelle City, Konikoni City, Malie City, Heahea City, Seafolk Village, Po Town, Vast Poni Canyon, Turffield, Hulbury, Stow-on-Side, Ballonlea, Circhester, Spikemuth, Wedgehurst, Slumbering Weald, Levincia, Cascarrafa, Medali, Montenevera, Alfornada, Artazon, Eterna Forest, Floaroma Town, Solaceon Town, Celestic Town, Stark Mountain, Iron Island, Great Marsh, Old Chateau, Pinwheel Forest, Chargestone Cave, Twist Mountain, Giant Chasm, Relic Castle, Parfum Palace, Mount Lanakila, Lush Jungle, Glimwood Tangle, Galar Mine, Energy Plant, Casseroya Lake, Glaseado Mountain, Asado Desert, Zero Lab, Mossui Town, Naranja Academy, Uva Academy, Altar of the Sunne, Altar of the Moone, Celestial Tower, Unity Tower, Tower of Mastery, Turnback Cave, Ten Carat Hill, Reflection Cave, Terminus Cave, Pokémon Village, Lostlorn Forest, Abundant Shrine, Lost Tower, Mirage Tower, Radio Tower, Trainer Tower',
+  92: 'Pallet Town, Viridian City, Pewter City, Cerulean City, Vermilion City, Lavender Town, Celadon City, Saffron City, Mt. Moon, Viridian Forest, Pokémon Tower, Indigo Plateau',
   86: 'Cinnabar Island, Fuchsia City, Safari Zone, Seafoam Islands, Cerulean Cave, Rock Tunnel, Silph Co., S.S. Anne, Victory Road, Pokémon Mansion, Power Plant, Diglett\'s Cave, Mt. Silver, Goldenrod City, New Bark Town, Ecruteak City, Ilex Forest, Ruins of Alph, Lake of Rage, Littleroot Town, Lumiose City',
   80: 'Cherrygrove City, Violet City, Azalea Town, Olivine City, Cianwood City, Mahogany Town, Blackthorn City, Burned Tower, Bell Tower, Tin Tower, Sprout Tower, Whirl Islands, Ice Path, Dragon\'s Den, Union Cave, Slowpoke Well, National Park, Oldale Town, Petalburg City, Rustboro City, Dewford Town, Slateport City, Mauville City, Verdanturf Town, Fallarbor Town, Lavaridge Town, Fortree City, Lilycove City, Mossdeep City, Sootopolis City, Pacifidlog Town, Ever Grande City, Mt. Pyre, Sky Pillar, Mt. Chimney, Meteor Falls, Granite Cave, Petalburg Woods, Twinleaf Town, Sandgem Town, Jubilife City, Oreburgh City, Floaroma Town, Eterna City, Hearthome City, Solaceon Town, Veilstone City, Pastoria City, Celestic Town, Canalave City, Snowpoint City, Sunyshore City, Mt. Coronet, Spear Pillar, Lake Verity, Lake Valor, Lake Acuity, Eterna Forest, Old Chateau, Great Marsh, Iron Island, Stark Mountain, Nuvema Town, Accumula Town, Striaton City, Nacrene City, Castelia City, Nimbasa City, Driftveil City, Mistralton City, Icirrus City, Opelucid City, Pinwheel Forest, Dragonspiral Tower, Relic Castle, Chargestone Cave, Vaniville Town, Santalune City, Cyllage City, Shalour City, Coumarine City, Laverre City, Anistar City, Snowbelle City, Prism Tower, Hau’oli City, Iki Town, Konikoni City, Malie City, Po Town, Aether Paradise, Postwick, Wedgehurst, Motostoke, Hammerlocke, Wyndon, Spikemuth, Circhester, Ballonlea, Hulbury, Turffield, Stow-on-Side, Mesagoza, Area Zero, Jubilife Village, Cabo Poco, Levincia, Artazon, Cascarrafa, Medali, Montenevera, Alfornada, Cortondo, Porto Marinada, Glaseado Mountain',
 };
-const placeFame = new Map(); for (const [s, l] of Object.entries(PLACE_FAME)) for (const n of l.split(',')) placeFame.set(n.trim(), +s);
+const placeFame = new Map(); for (const [s, l] of Object.entries(PLACE_FAME).sort((a, b) => b[0] - a[0])) l.split(',').forEach((n, k) => { if (!placeFame.has(n.trim())) placeFame.set(n.trim(), +s - Math.min(1.5, k * 0.02)); });
 const REGION_GEN = { kanto: 1, johto: 2, hoenn: 3, sinnoh: 4, unova: 5, kalos: 6, alola: 7, galar: 8, hisui: 8, paldea: 9, orre: 3 };
 const REGION_BASE = { kanto: 72, johto: 66, hoenn: 64, sinnoh: 63, unova: 58, kalos: 58, alola: 58, galar: 58, hisui: 54, paldea: 58, orre: 48 };
 const places = []; const placeSeen = new Map();
@@ -392,7 +394,10 @@ for (const l of D.locations) {
   const k = name.toLowerCase();
   if (placeSeen.has(k)) { placeSeen.get(k).regions.add(l.region); continue; }
   const pf = placeFame.has(name) ? placeFame.get(name) : (REGION_BASE[l.region] || 50) + (/(City|Town|Village)$/.test(name) ? 6 : 0) - (/(Area|Gate|House|Shop|Center|Hideout|Bldg|Lab|Station)$/i.test(name) ? 6 : 0);
-  const i = E.add('l:' + k, 'l', name, name.includes('’') ? [name.replace(/’/g, "'"), name.replace(/’/g, '')] : [], pf, { name });
+  const al = name.includes('’') ? [name.replace(/’/g, "'"), name.replace(/’/g, '')] : [];
+  if (/^Mt\. /.test(name)) al.push(name.replace(/^Mt\. /, 'Mount '));
+  if (/^Mount /.test(name)) al.push(name.replace(/^Mount /, 'Mt. '));
+  const i = E.add('l:' + k, 'l', name, al, pf, { name });
   const rec = { i, name, regions: new Set([l.region]), town: /(City|Town|Village|Island)$/.test(name) };
   placeSeen.set(k, rec); places.push(rec);
 }
@@ -421,9 +426,9 @@ families.push({ name: 'items', fn: () => [
   I('Name a held item (not a Berry, Mega Stone, Z-Crystal, Gem, Plate or Memory)', 'Items like Leftovers, Choice Scarf, Life Orb, Charcoal or Everstone.', held),
   I('Name a Berry, a Poké Ball, or a medicine item', 'Oran Berry, Great Ball, Super Potion, Rare Candy, Full Heal, Protein…', it => isBerry(it) || isBall(it) || isMedicine(it)),
   I('Name a Mega Stone, Z-Crystal, Plate, Memory, Gem or Berry', 'Charizardite X, Pikanium Z, Flame Plate, Fire Memory, Fire Gem, Sitrus Berry…', it => isMega(it) || isZ(it) || isBerry(it) || (it.o.sd && (it.o.sd.onPlate || it.o.sd.onMemory || it.o.sd.isGem)) || has(it.o, 'plates', 'memories', 'jewels')),
-  I('Name a key item or story item from any main-series game', 'Bicycle, Old Rod, Silph Scope, Poké Flute, S.S. Ticket, Card Key, Devon Goods, Secret Key…', it => isKey(it) || has(it.o, 'flutes', 'spelunking')),
+  I('Name a key item or story item from any main-series game', 'Bicycle, Old Rod, Silph Scope, Poké Flute, S.S. Ticket, Card Key, Devon Goods, Secret Key…', it => isKey(it) || it.name === 'Poké Flute'),
   I('Name an item that has "Ball", "Berry", "Stone", "Orb" or "Herb" in its name', 'Great Ball, Oran Berry, Fire Stone, Life Orb, White Herb…', it => /\b(Ball|Berry|Stone|Orb|Herb)\b/.test(it.name)),
-  I('Name a battle item that isn\'t a Berry', 'Anything a Pokémon can hold in battle: Leftovers, Life Orb, Mega Stones, Plates, Gems, Choice items…', it => it.o.sd && !isBerry(it) && !it.o.sd.isPokeball),
+  I('Name a battle item that isn\'t a Berry', 'Anything a Pokémon holds for an effect in battle: Leftovers, Life Orb, Mega Stones, Plates, Gems, Choice items… (evolution items don\'t count)', it => it.o.sd && !isBerry(it) && !it.o.sd.isPokeball && !has(it.o, 'evolution') && !it.o.sd.evolutionItem && !/ Stone$|^Everstone$/.test(it.name)),
 ] });
 
 // ===================== MIXED LETTER PROMPTS =====================

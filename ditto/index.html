@@ -109,6 +109,7 @@ main{max-width:1080px;margin:auto;padding:22px max(16px,env(safe-area-inset-left
 .tierbig{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:8px 16px;color:#fff;font:700 24px "Chakra Petch",sans-serif;background:var(--c)}
 .badge.miss{background:var(--miss);color:var(--ink)}
+.badge.shiny{color:#1d1600}
 .pts{font:700 44px "Chakra Petch",sans-serif}
 .said{font-size:18px;margin:10px 0 2px}
 .said b{font-size:22px}
@@ -123,7 +124,7 @@ details.all{margin-top:14px;border-top:2px solid var(--line);padding-top:8px}
 details.all summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .alllist h4{margin:14px 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
 .alllist p{margin:0;color:var(--mut);font-size:15px;line-height:1.7}
-.alllist mark{background:var(--t4);color:#111;border-radius:4px;padding:0 3px}
+mark{background:var(--t4);color:#1d1600;border-radius:4px;padding:0 3px}
 .next{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 
 /* results */
@@ -468,10 +469,12 @@ function show(id) { for (const s of document.querySelectorAll('.screen')) s.clas
 
 function startDaily() {
   const d = today(), k = dkey(d), rec = store.daily[k];
+  // already mid-run in this tab: go back to it with the clock as it was
+  if (G && G.mode === 'daily' && G.date === k && (G.phase === 'ask' || G.phase === 'reveal')) { show('s-play'); return; }
   if (rec && rec.done) { G = { mode: 'daily', date: k, num: dayNum(d), list: rec.list, results: rec.results, secs: DAILY_SECS }; return finish(); }
   if (rec && rec.list) G = { mode: 'daily', date: k, num: dayNum(d), list: rec.list, at: rec.results.length, results: rec.results, secs: DAILY_SECS };
   else G = { mode: 'daily', date: k, num: dayNum(d), list: dailyPrompts(dayNum(d)), at: 0, results: [], secs: DAILY_SECS };
-  store.daily[k] = { list: G.list, results: G.results, done: false }; save();
+  store.daily[k] = Object.assign(rec || {}, { list: G.list, results: G.results, done: false }); save();
   show('s-play'); ask();
 }
 
@@ -515,8 +518,14 @@ function ask() {
   pips();
   clearInterval(tick);
   if (G.secs) {
-    const left = G.left != null ? G.left : G.secs;
+    let left = G.left != null ? G.left : G.secs;
     G.left = null;
+    if (G.mode === 'daily') {
+      // the daily clock survives reloads: it runs from when this prompt was first shown
+      const rec = store.daily[G.date];
+      if (rec.askIdx === G.at && rec.askAt) left = Math.min(left, Math.max(0, G.secs - (Date.now() - rec.askAt) / 1000));
+      else { rec.askIdx = G.at; rec.askAt = Date.now(); save(); }
+    }
     deadline = performance.now() + left * 1000;
     $('timer').hidden = false; $('secs').hidden = false;
     run();
@@ -566,12 +575,12 @@ function chipList(p, from, to, mine) {
 }
 
 function reveal(p, r, typed) {
-  G.phase = 'reveal';
+  G.phase = 'reveal'; G.revealAt = performance.now();
   $('ask').hidden = true;
   const n = p.ids.length, counts = tierCounts(n);
   const T = r.tier >= 0 ? TIERS[r.tier] : null;
   let h = '<div class="tierbig">';
-  h += T ? '<span class="badge" style="--c:' + T.c + '">' + T.sym + ' ' + T.name + '</span><span class="pts">+' + T.pts + '</span>'
+  h += T ? '<span class="badge' + (r.tier === 4 ? ' shiny' : '') + '" style="--c:' + T.c + '">' + T.sym + ' ' + T.name + '</span><span class="pts">+' + T.pts + '</span>'
     : '<span class="badge miss">' + (r.timeout ? 'Time\'s up' : 'Passed') + '</span><span class="pts">+0</span>';
   h += '</div>';
   h += '<p class="said">' + esc(p.t) + '</p>';
@@ -651,8 +660,9 @@ function finish() {
 
 function shareText() {
   const res = G.results, total = res.reduce((a, r) => a + r.pts, 0);
-  return 'ditto.io #' + G.num + ' · ' + total + '/700\n' + res.map(r => r.tier >= 0 ? TIERS[r.tier].emo : '⬛').join('') + '\n' +
-    res.map(r => r.tier >= 0 ? TIERS[r.tier].name : '—').join(' · ');
+  const shinies = res.filter(r => r.tier === 4).length;
+  return 'ditto.io #' + G.num + ' · ' + total + '/700\n' + res.map(r => r.tier >= 0 ? TIERS[r.tier].emo : '⬛').join('') +
+    (shinies ? '\n' + shinies + ' Shiny find' + (shinies > 1 ? 's' : '') : '');
 }
 
 // ---------------- home / stats ----------------
@@ -679,7 +689,7 @@ function renderHome() {
   const d = today(), k = dkey(d), rec = store.daily[k], st = streaks();
   const btn = $('daily-btn');
   if (rec && rec.done) { btn.textContent = 'See today\'s result (#' + dayNum(d) + ')'; $('daily-note').innerHTML = '<div class="done-note">You scored <b>' + rec.score + '</b> on today\'s run. Next run at midnight — practice in the meantime.</div>'; }
-  else if (rec && rec.results && rec.results.length) { btn.textContent = 'Resume today\'s run (' + rec.results.length + '/7)'; $('daily-note').innerHTML = ''; }
+  else if (rec && rec.list) { btn.textContent = 'Resume today\'s run (' + rec.results.length + '/7 done)'; $('daily-note').innerHTML = ''; }
   else { btn.textContent = 'Play today\'s run #' + dayNum(d); $('daily-note').innerHTML = ''; }
   $('home-meta').innerHTML = '<span><b>' + st.cur + '</b>day streak</span><span><b>' + (st.scores.length ? Math.max(...st.scores) : 0) + '</b>best run</span><span><b>' + PROMPTS.length.toLocaleString() + '</b>prompts</span>';
 }
@@ -744,7 +754,7 @@ function prompt2(t) {
   $('toast').after(pre); pre.select();
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && G && G.phase === 'reveal' && document.activeElement && document.activeElement.tagName !== 'SUMMARY' && !e.target.closest('dialog')) { e.preventDefault(); next(); }
+  if (e.key === 'Enter' && G && G.phase === 'reveal' && performance.now() - (G.revealAt || 0) > 400 && document.activeElement && document.activeElement.tagName !== 'SUMMARY' && !e.target.closest('dialog')) { e.preventDefault(); next(); }
 });
 
 // ---------------- reload-safe state ----------------

@@ -96,13 +96,29 @@ const ents = E.list.map(e => {
   if (e.k === 'f') r.push(E.id('p:' + require('./lib/data').speciesByName[e.ref.base.normalize('NFC')].sid));
   return r;
 });
+// Generation tags (for practice's generation focus), read off the prompt's wording.
+const REGION_GEN = { Kanto: 1, Johto: 2, Hoenn: 3, Sinnoh: 4, Unova: 5, Kalos: 6, Alola: 7, Galar: 8, Hisui: 8, Paldea: 9, Kitakami: 9, Blueberry: 9,
+  'Crown Tundra': 8, 'Isle of Armor': 8, 'Red, Blue': 1, Yellow: 1, 'Gold, Silver': 2, Crystal: 2, Ruby: 3, Sapphire: 3, Emerald: 3, FireRed: 3, LeafGreen: 3,
+  Diamond: 4, Pearl: 4, Platinum: 4, HeartGold: 4, SoulSilver: 4, 'Black & White': 5, 'Black 2': 5, 'X & Y': 6, 'Omega Ruby': 6, 'Sun & Moon': 7, 'Ultra Sun': 7,
+  "Let's Go": 7, 'Sword & Shield': 8, 'Brilliant Diamond': 8, 'Legends: Arceus': 8, 'Scarlet & Violet': 9, 'Game Boy Advance': 3 };
+function genTags(c) {
+  const g = new Set((c.tags || []).filter(t => /^g\d$/.test(t)).map(t => +t[1]));
+  const t = c.text.replace(/\(from before Gen \d\)|before Gen(eration)? \d/g, '');
+  for (const [k, v] of Object.entries(REGION_GEN)) if (t.includes(k)) g.add(v);
+  for (const m of t.matchAll(/Gen(?:eration)?s? ((?:\d(?:,? (?:or |and |to |through )?|[-–])?)+)/g)) {
+    const nums = m[1].match(/\d/g).map(Number);
+    if (/\d (to|through) \d|\d[-–]\d/.test(m[1]) && nums.length === 2) for (let n = nums[0]; n <= nums[1]; n++) g.add(n);
+    else nums.forEach(n => g.add(n));
+  }
+  return [...g].filter(n => n >= 1 && n <= 9).sort().map(n => 'g' + n);
+}
 const CATS = ['types', 'matchups', 'learnsets', 'moves', 'stats', 'pokedex', 'names', 'abilities', 'items', 'world'];
 const FAMS = [...new Set(final.map(c => c.fam))];
 const prompts = final.map(c => {
   // ease: how many answers are household names (higher = friendlier prompt), capped at 99
-  const ease = Math.min(99, c.ids.filter(i => E.list[i].pop >= 83).length);
+  const ease = Math.min(99, c.ids.filter(i => E.list[i].pop >= 81).length);
   // ids as base-36, comma separated
-  return [c.text, CATS.indexOf(c.cat), c.hint || '', (c.tags || []).join(','), c.ids.map(i => i.toString(36)).join(','), FAMS.indexOf(c.fam), ease];
+  return [c.text, CATS.indexOf(c.cat), c.hint || '', genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), c.ids.map(i => i.toString(36)).join(','), FAMS.indexOf(c.fam), ease];
 });
 for (const p of prompts) if (p[1] < 0) throw new Error('bad category for ' + p[0]);
 const out = 'window.DITTO=' + JSON.stringify({ v: 1, built: new Date().toISOString().slice(0, 10), cats: CATS, fams: FAMS, e: ents, p: prompts }) + ';\n';

@@ -94,7 +94,7 @@ const ITEM_CATS_KEEP = new Set(['standard-balls', 'special-balls', 'apricorn-bal
   'catching-bonus', 'nature-mints', 'tera-shard', 'dex-completion', 'mulch', 'species-specific']);
 const itemInfo = new Map(); // name -> {cats:Set, sd: sdItem|null}
 for (const i of D.sdItems) {
-  if (i.isNonstandard === 'CAP') continue;
+  if (i.isNonstandard === 'CAP' || /^(TM|TR|HM)\d/.test(i.name)) continue;
   const o = itemInfo.get(i.name) || { cats: new Set(), sd: null, cost: 0 };
   o.sd = i; itemInfo.set(i.name, o);
 }
