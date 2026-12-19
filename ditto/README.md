@@ -4,20 +4,21 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 
 ## How it plays
 
-- **Daily run:** 7 prompts, 25 seconds each, the same for everyone on a given day. Type answers until one fits or the clock runs out. Wrong or unrecognized answers cost nothing but time. The best possible run is 700.
-- **Practice:** unlimited prompts. Filter by category and generation, pick 25 s, 45 s or no timer, and play 7, 15 or endless.
-- **Stats:** daily streak, best run, and how often you hit each rarity. Saved in your browser only.
+- **Daily Encounter:** 7 prompts, 25 seconds each, the same for everyone on a given day; a new set arrives at local midnight. Type answers until one fits or the clock runs out. Wrong or unrecognized answers cost nothing but time. The best possible score is 700.
+- **Safari Zone:** endless practice in sets of 7. Optional filters for topic, generation and timer (25 s, 45 s or off).
+- After each answer you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Shiny, every accepted answer by tier, and a search box to check any other answer you had in mind.
+- Leaving mid-set keeps your place (the daily clock keeps running). **Stats** are kept separately for the Daily Encounter and the Safari Zone, in your browser only.
 
 ## Rarity
 
 Each prompt's answers are ranked from most to least likely for a typical fan to say:
 
-| Tier | Points | Share of answers |
+| Catch | Points | Share of answers |
 | --- | --- | --- |
-| Common | 10 | The top 3 |
-| Uncommon | 30 | Next 20% |
-| Rare | 60 | Next 35% |
-| Legendary | 85 | The rest, bar one |
+| Poké Ball | 10 | The top 3 |
+| Great Ball | 30 | Next 20% |
+| Ultra Ball | 60 | Next 35% |
+| Master Ball | 85 | The rest, bar one |
 | Shiny | 100 | Exactly one: the rarest answer |
 
 ## Prompts
