@@ -215,6 +215,7 @@ dialog::backdrop{background:rgba(10,10,12,.5)}
 .tg{border:2px solid var(--line);background:var(--bg);border-radius:99px;min-height:44px;padding:6px 14px;font-weight:700;font-size:15px}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fine{color:var(--mut);font-size:13px}
+.kb{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none}
 .loading{text-align:center;color:var(--mut);font-weight:600;padding:8px 0}
 
 @media (max-width:560px){
@@ -324,6 +325,7 @@ dialog::backdrop{background:rgba(10,10,12,.5)}
       <p class="fine">Stats are kept in this browser.</p>
     </div>
   </section>
+  <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
   <div class="loading" id="loading">Loading the Pokédex…</div>
 </main>
 
@@ -366,6 +368,9 @@ const EPOCH = new Date(2026, 11, 19);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+// iOS only opens the keyboard for focus inside a tap: hold it open on a hidden field until the answer box appears
+const primeKeyboard = () => { if (coarse) try { $('kb').focus({ preventScroll: true }); } catch (e) {} };
 const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
 const nobr = s => esc(s).replace(/[^\s(]+-[^\s,)]+/g, '<span class="nw">$&</span>');
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
@@ -731,6 +736,7 @@ function countTo(el, to, ms) {
 async function next() {
   if (!G || G.phase !== 'reveal' || busy) return;
   busy = true;
+  if (G.at + 1 < G.list.length) primeKeyboard();
   $('cbody').classList.add('out');
   await sleep(160);
   $('cbody').classList.remove('out');
@@ -828,7 +834,7 @@ function shareText(run) {
     res.map(r => r.tier >= 0 ? TIERS[r.tier].emo : '⚫').join('') + '  ' + total(res) + '/700';
 }
 $('primary-btn').addEventListener('click', async () => {
-  if (shownRun.mode !== 'daily') { G = null; return startSafari(); }
+  if (shownRun.mode !== 'daily') { G = null; primeKeyboard(); return startSafari(); }
   try { await navigator.clipboard.writeText(shareText(shownRun)); $('toast').textContent = 'Copied'; }
   catch (e) { $('toast').textContent = shareText(shownRun); }
   setTimeout(() => { $('toast').textContent = ''; }, 2600);
@@ -913,8 +919,8 @@ function openDlg(id) { if (id === 'dlg-filters') renderFilters(); const d = $(id
 for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 $('help-tiers').innerHTML = TIERS.map((t, i) => '<div class="trow">' + ball(i) + t.name + '<span>' + t.pts + '</span></div>').join('');
-$('daily-btn').addEventListener('click', startDaily);
-$('safari-btn').addEventListener('click', startSafari);
+$('daily-btn').addEventListener('click', () => { const r = store.daily[dkey(today())]; if (!(r && r.done)) primeKeyboard(); startDaily(); });
+$('safari-btn').addEventListener('click', () => { primeKeyboard(); startSafari(); });
 $('filters-btn').addEventListener('click', () => openDlg('dlg-filters'));
 $('help-btn').addEventListener('click', () => openDlg('dlg-help'));
 $('stats-btn').addEventListener('click', () => { renderStats(); show('s-stats'); });
