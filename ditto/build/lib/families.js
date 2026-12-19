@@ -20,6 +20,7 @@ const pop = i => E.list[i].pop;
 const sp = s => E.id('p:' + s.sid);
 const fm = f => E.id('f:' + f.sid);
 const listOr = (arr, word = 'or') => arr.length === 1 ? arr[0] : arr.length === 2 ? arr[0] + ' ' + word + ' ' + arr[1] : arr.slice(0, -1).join(', ') + ', ' + word + ' ' + arr[arr.length - 1];
+const aOr = arr => (/^[AEIOU]/.test(arr[0]) ? 'an ' : 'a ') + listOr(arr);
 const an = w => (/^[AEIOU]/i.test(w) && !/^(U-|Uni|Eu)/i.test(w) ? 'an ' : 'a ') + w;
 
 // All Pokemon at "form level": base species plus their distinct forms (types/stats differ).
@@ -118,7 +119,7 @@ family('beats-famous', () => {
     const good = TYPES.filter(a => mult(a, s.types) > 1);
     if (!good.length) continue;
     out.push({ cat: 'matchups', text: 'Name a Pokémon with a type that\'s super effective against ' + n,
-      hint: n + ' is ' + s.types.join('/') + '. Your Pokémon needs a ' + listOr(good) + ' typing.',
+      hint: n + ' is ' + s.types.join('/') + '. Your Pokémon needs ' + aOr(good) + ' typing.',
       ids: FL.filter(x => x.types.some(a => good.includes(a))).map(x => x.i), score: i => pop(i) + (FLi.get(i).types.some(a => mult(a, s.types) === 4) ? 3 : 0) });
   }
   return out;
@@ -343,9 +344,9 @@ family('move-se', () => {
   const out = [];
   for (const t of TYPES) {
     const good = TYPES.filter(a => mult(a, [t]) > 1);
-    out.push({ cat: 'moves', text: 'Name an attacking move that\'s super effective against ' + t + '-types', hint: 'Damaging moves of a ' + listOr(good) + ' type.', ids: moveSet(m => m.category !== 'Status' && good.includes(m.type)), score: pop });
+    out.push({ cat: 'moves', text: 'Name an attacking move that\'s super effective against ' + t + '-types', hint: 'Damaging moves of ' + aOr(good) + ' type.', ids: moveSet(m => m.category !== 'Status' && good.includes(m.type)), score: pop });
     const bad = TYPES.filter(a => { const x = mult(a, [t]); return x < 1; });
-    out.push({ cat: 'moves', text: 'Name an attacking move that ' + t + '-types resist or are immune to', hint: 'Damaging moves of a ' + listOr(bad) + ' type.', ids: moveSet(m => m.category !== 'Status' && bad.includes(m.type)), score: pop });
+    out.push({ cat: 'moves', text: 'Name an attacking move that ' + t + '-types resist or are immune to', hint: 'Damaging moves of ' + aOr(bad) + ' type.', ids: moveSet(m => m.category !== 'Status' && bad.includes(m.type)), score: pop });
   }
   for (const n of FAMOUS_TARGETS.slice(0, 60)) {
     const s = D.speciesByName[n]; const good = TYPES.filter(a => mult(a, s.types) > 1);

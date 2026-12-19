@@ -18,3 +18,7 @@ Open `index.html` in a browser, or serve it from any static host such as GitHub 
 
 - **Answers:** 3,250 common five-letter words. No plurals, no "-s" verb forms, no "-ed" past tenses or "-ing" forms, no proper nouns.
 - **Accepted guesses:** 14,855 real five-letter words.
+
+## Also here: ditto.io
+
+A Pokémon rare-answer trivia game lives in [`ditto/`](ditto/). See its [README](ditto/README.md).

@@ -10,6 +10,7 @@ const sp = s => E.id('p:' + s.sid);
 const mvI = mid => E.id('m:' + mid);
 const FLi = new Map(FL.map(x => [x.i, x]));
 const listOr = (arr, word = 'or') => arr.length === 1 ? arr[0] : arr.length === 2 ? arr[0] + ' ' + word + ' ' + arr[1] : arr.slice(0, -1).join(', ') + ', ' + word + ' ' + arr[arr.length - 1];
+const aOr = arr => (/^[AEIOU]/.test(arr[0]) ? 'an ' : 'a ') + listOr(arr);
 const STAT = { hp: 'HP', atk: 'Attack', def: 'Defense', spa: 'Special Attack', spd: 'Special Defense', spe: 'Speed' };
 const LEARN_HINT = 'Any game, any method: level-up, TM, HM, tutor, egg move or event. Evolutions count if a pre-evolution can learn it.';
 const fam = (name, fn) => families.push({ name, fn });
@@ -56,7 +57,7 @@ fam('typing-targets', () => {
   }
   for (const s of reps.values()) {
     const good = TYPES.filter(a => mult(a, s.types) > 1);
-    if (good.length) out.push({ cat: 'matchups', text: 'Name a Pokémon with a type that\'s super effective against ' + s.name, hint: s.name + ' is ' + s.types.join('/') + '. Your Pokémon needs a ' + listOr(good) + ' typing.',
+    if (good.length) out.push({ cat: 'matchups', text: 'Name a Pokémon with a type that\'s super effective against ' + s.name, hint: s.name + ' is ' + s.types.join('/') + '. Your Pokémon needs ' + aOr(good) + ' typing.',
       ids: FL.filter(x => x.types.some(a => good.includes(a))).map(x => x.i), score: pop });
     out.push({ cat: 'matchups', text: s.types.length > 1 ? 'Name a Pokémon that ' + s.name + '\'s ' + s.types.join('/') + ' typing hits super effectively' : 'Name a Pokémon weak to ' + s.types[0] + ' attacks (' + s.name + '\'s type)', hint: 'Your Pokémon must be weak to ' + (s.types.length > 1 ? 'at least one of those types' : 'that type') + ' (typing only, abilities ignored).',
       ids: FL.filter(x => s.types.some(a => mult(a, x.types) > 1)).map(x => x.i), score: pop });
