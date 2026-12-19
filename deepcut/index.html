@@ -416,20 +416,20 @@ function untilTomorrow(){const d=today();let lo=Date.now(),hi=lo+26*36e5;while(h
 function dailyState(){const d=today(),D=S.daily;if(!D||D.date!==d)return{d,st:'new'};if(D.done)return{d,st:'done',D};return{d,st:'going',D}}
 function streakNow(){const k=S.dstreak;if(!k)return 0;const d=today();return k.last===d||k.last===yesterday(d)?k.n:0}
 function dailyHome(){const {d,st,D}=dailyState(),n=dailyNo(d),b=$('goDaily');if(!b)return;b.classList.toggle('done',st==='done');
- b.textContent=st==='new'?`Daily Exam #${n}`:st==='going'?`Resume Daily Exam #${n}`:`Daily #${n} done · ${fmt(D.score)} pts`;
+ b.textContent=st==='new'?`Daily Exam`:st==='going'?`Resume Daily Exam`:`Daily Exam done · ${fmt(D.score)} pts`;
  const sk=streakNow();$('dsub').innerHTML=(st==='done'?`New exam in ${untilTomorrow()}`:st==='going'?'Your clock keeps running while you’re away':'Same 7 questions for everyone today · new ones at midnight Eastern')+(sk?` · <b>${sk}-day streak</b>`:'')}
 function goDaily(){const {st,D}=dailyState();ac();sfx.ping();bubbles($('goDaily'),18);
  if(st==='new'){newRun('daily');return}
  S.run=D.run;save();if(st==='done')endRun(false);else play()}
 setInterval(()=>{if($('home').classList.contains('on'))dailyHome();if($('end').classList.contains('on')&&S.run?.mode==='daily')$('endDaily').innerHTML=endDailyText()},1000);
-function endDailyText(){const r=S.run,sk=streakNow();return`Daily Exam #${dailyNo(r.date)}${sk?` · <b>${sk}-day streak</b>`:''} · next one in ${untilTomorrow()}`}
+function endDailyText(){const r=S.run,sk=streakNow();return`Daily Exam${sk?` · <b>${sk}-day streak</b>`:''} · next one in ${untilTomorrow()}`}
 function nextPrompt(){const r=S.run;let p;if(r.mode==='daily'){if(r.list&&r.list.length<NQ)r.list=dailyIds(r.date);// a 5-question daily from before keeps its first 5
  p=PROMPTS.find(x=>x.id===r.list[r.i])||draw(pickKind(r.kind));r.kind=p.k}else{const k=pickKind(r.kind);r.kind=k;p=draw(k)}r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
 function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
 function play(){{const c=S.run&&S.run.cur;if(c&&(c.stage==='choose'||c.stage==='deeper')&&P()){if(c.stage==='deeper')c.deep=null;finish('caught');return}}if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
  show('play');const r=S.run,c=r.cur,p=P();
  setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>pts</small>';$('zone').textContent=r.hist.length?`${avgOf(r)} average`:'Name something rare';
- $('pnum').textContent=r.mode==='daily'?`Daily Exam #${dailyNo(r.date)} · question ${r.i} of ${NQ}`:`Study Guide · question ${r.i} of ${NQ}`;
+ $('pnum').textContent=r.mode==='daily'?`Daily Exam · question ${r.i} of ${NQ}`:`Study Guide · question ${r.i} of ${NQ}`;
  $('pinfo').textContent=`${KINDS.find(k=>k[0]===p.k)[1]} · ${fmt(p.n)} answers on the key`;
  if($('q').dataset.id!==p.id){$('q').dataset.id=p.id;let i=0;$('q').innerHTML=p.q.split(/(\s+)/).map(w=>/\s/.test(w)||!w?w:`<span class="w" style="--i:${i++}">${esc(w)}</span>`).join('')}
  const asking=c.stage==='ask'||c.stage==='deeper';
@@ -502,7 +502,7 @@ function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=t
  $('endZone').textContent=`${r.hist.length?`${avgOf(r)} average`:''}${best&&r.score>0?' · new personal best':''}`;
  $('sum').innerHTML=r.hist.map(h=>{const T=h.t>=0?TIERS[h.t]:null;return`<div style="--c:${T?T.c:'#334'}"><i></i><span>${esc(h.q)}</span><em>${T?T.n:h.t===-2?'No points':'No answer'}</em><b>${fmt(h.pts)}</b></div>`}).join('');
  $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(r.score/Math.max(1,r.hist.length)/25)))}
-function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Institution${dly?` Daily #${dailyNo(r.date)}`:' Study Guide'} · ${fmt(r.score)} pts · ${avgOf(r)} average\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
+function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Institution${dly?' Daily Exam':' Study Guide'} · ${fmt(r.score)} pts · ${avgOf(r)} average\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
 function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
  $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)}</b><small>Best exam</small></div><div class="stat"><b>${st.catches}</b><small>Answers</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Answers found</small></div><div class="stat"><b>${st.tiers[4]}</b><small>Princetons</small></div></div>
  <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>`;
