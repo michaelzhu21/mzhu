@@ -48,12 +48,12 @@ function formDisplay(s) {
   let m;
   if ((m = /^Mega(?:-(X|Y|Z))?$/.exec(f))) {
     const n = 'Mega ' + b + (m[1] ? ' ' + m[1] : '');
-    return [n, [b + ' Mega' + (m[1] ? ' ' + m[1] : ''), b + ' ' + n]];
+    return [n, [b + ' Mega' + (m[1] ? ' ' + m[1] : ''), ...(m[1] ? [b + ' ' + m[1], 'Mega ' + b + ' ' + m[1]] : [])]];
   }
   if (f === 'Primal') return ['Primal ' + b, [b + ' Primal']];
   if (FORM_NAME[f]) return FORM_NAME[f](b);
   if (f === 'Galar-Zen') return ['Galarian Darmanitan (Zen Mode)', ['Galarian Zen Darmanitan', 'Zen Galarian Darmanitan', 'Darmanitan Galar Zen']];
-  if ((m = /^Paldea-(Combat|Blaze|Aqua)$/.exec(f))) return ['Paldean Tauros (' + m[1] + ' Breed)', [m[1] + ' Tauros', 'Paldean Tauros ' + m[1], 'Tauros ' + m[1] + ' Breed', 'Tauros Paldea ' + m[1]]];
+  if ((m = /^Paldea-(Combat|Blaze|Aqua)$/.exec(f))) return ['Paldean Tauros (' + m[1] + ' Breed)', [m[1] + ' Tauros', 'Paldean Tauros ' + m[1], 'Tauros ' + m[1] + ' Breed', 'Tauros Paldea ' + m[1], ...(m[1] === 'Combat' ? ['Paldean Tauros', 'Tauros Paldea'] : [])]];
   const special = {
     'Rotom': () => [f + ' Rotom', ['Rotom ' + f, f + ' Rotom']],
     'Kyurem': () => [f + ' Kyurem', ['Kyurem ' + f]],

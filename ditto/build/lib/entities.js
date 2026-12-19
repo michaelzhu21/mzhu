@@ -8,8 +8,21 @@ const KIND = { pokemon: 'p', form: 'f', move: 'm', ability: 'a', item: 'i', plac
 const list = [];        // {k, n, al[], pop, ref}
 const byKey = new Map(); // key -> index
 
+const byNorm = new Map(); // kind + spelling-free name -> index, so "Poke Ball" and "Poké Ball" are one answer
+const normName = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function add(key, kind, name, aliases, pop, ref) {
   if (byKey.has(key)) return byKey.get(key);
+  const nk = kind + normName(name);
+  if (byNorm.has(nk)) {
+    const j = byNorm.get(nk), e = list[j];
+    // keep the official spelling on display (Poké, curly apostrophes, hyphens)
+    if (/[é’-]/.test(name) && !/[é’-]/.test(e.n)) { e.al.push(e.n); e.n = name; }
+    for (const a of [name, ...(aliases || [])]) if (a && a !== e.n && !e.al.includes(a)) e.al.push(a);
+    e.pop = Math.max(e.pop, pop);
+    byKey.set(key, j);
+    return j;
+  }
+  byNorm.set(nk, list.length);
   const i = list.length;
   list.push({ key, k: kind, n: name, al: [...new Set((aliases || []).filter(a => a && a !== name))], pop, ref });
   byKey.set(key, i);
