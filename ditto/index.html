@@ -187,6 +187,8 @@ mark{background:#ffe27a;color:#1d1600;border-radius:4px;padding:0 3px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tiles div{background:var(--soft);border-radius:16px;padding:12px;text-align:center}
 .tiles b{display:block;font:700 30px/1.1 "Chakra Petch",sans-serif}
+.dexline{margin:12px 0 0;text-align:center;color:var(--mut);font-size:15px}
+.dexline b{color:var(--ink);font:700 18px "Chakra Petch",sans-serif}
 .tiles span{font-size:13px;color:var(--mut);font-weight:600}
 .dist{margin-top:18px;display:grid;gap:8px}
 .dist h3{font:700 15px Figtree,sans-serif;color:var(--mut);margin:0 0 2px}
@@ -679,7 +681,10 @@ function resolve(id, timeout) {
   const tier = id != null ? tierOf(p.rank.get(id), p.ids.length) : -1;
   const r = { t: p.t, n: id != null ? ENT[id].n : null, k: id != null ? ENT[id].k : null, tier, pts: tier >= 0 ? TIERS[tier].pts : 0, timeout: !!timeout };
   G.results.push(r);
-  if (G.mode === 'safari') store.practice.tiers[tier >= 0 ? tier : 5]++;
+  if (G.mode === 'safari') {
+    store.practice.tiers[tier >= 0 ? tier : 5]++;
+    if (r.n) { const c = store.practice.caught || (store.practice.caught = []); if (!c.includes(r.n)) c.push(r.n); }
+  }
   G.rec.askAt = 0;
   save();
   reveal(r);
@@ -883,21 +888,24 @@ let statTab = 'daily';
 function renderStats() {
   $('tab-daily').setAttribute('aria-selected', statTab === 'daily');
   $('tab-safari').setAttribute('aria-selected', statTab === 'safari');
-  let tiles, tiers;
+  let tiles, tiers, uniq = 0;
   if (statTab === 'daily') {
     const st = streaks(), recs = st.keys.map(k => store.daily[k]);
     if (!recs.length) { $('st-body').innerHTML = '<p class="empty">Finish a Daily Encounter to start your stats.</p>'; return; }
     const scores = recs.map(r => r.score || 0);
     tiles = [[recs.length, 'Played'], [st.cur, 'Streak'], [st.best, 'Best streak'], [Math.max(...scores), 'Best'], [Math.round(scores.reduce((a, b) => a + b, 0) / scores.length), 'Average'], [recs.reduce((a, r) => a + r.results.filter(x => x.tier === 4).length, 0), 'Shinies']];
     tiers = [0, 0, 0, 0, 0, 0]; for (const r of recs) for (const x of r.results) tiers[x.tier >= 0 ? x.tier : 5]++;
+    uniq = new Set(recs.flatMap(r => r.results.filter(x => x.n).map(x => x.n))).size;
   } else {
     const pr = store.practice;
     if (!pr.sets && !pr.tiers.some(Boolean)) { $('st-body').innerHTML = '<p class="empty">Finish a Safari Zone set to start your stats.</p>'; return; }
     tiles = [[pr.sets, 'Sets'], [pr.best, 'Best set'], [pr.sets ? Math.round(pr.pts / pr.sets) : 0, 'Average'], [pr.tiers[4], 'Shinies'], [pr.tiers[3], 'Master Balls'], [pr.tiers.slice(0, 5).reduce((a, b) => a + b, 0), 'Catches']];
     tiers = pr.tiers;
+    uniq = (pr.caught || []).length;
   }
   const max = Math.max(1, ...tiers);
   $('st-body').innerHTML = '<div class="tiles">' + tiles.map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('') + '</div>' +
+    (uniq ? '<p class="dexline"><b>' + uniq + '</b> different answer' + (uniq === 1 ? '' : 's') + ' caught</p>' : '') +
     '<div class="dist"><h3>Catches by ball</h3>' + TIERS.map((t, i) => '<div class="drow"><span class="nm">' + ball(i) + t.name + '</span><i class="' + (i === 4 ? 'sh' : '') + '" style="--c:' + t.c + ';width:' + Math.max(1.5, tiers[i] / max * 100) + '%"></i><em>' + tiers[i] + '</em></div>').join('') +
     '<div class="drow"><span class="nm">' + ball(-1) + 'Got away</span><i style="--c:var(--miss);width:' + Math.max(1.5, tiers[5] / max * 100) + '%"></i><em>' + tiers[5] + '</em></div></div>';
 }
