@@ -23,7 +23,7 @@ Each prompt's answers are ranked from most to least likely for a typical fan to 
 
 ## Prompts
 
-1,039 prompts, each with 200 to 910 accepted answers (about 340,000 in all), across types, matchups, learnsets, moves, stats and size, Pokédex facts, names, Abilities, items, and places and characters. Spelling slips are forgiven when the answer is clear, and forms like "Alolan Raichu" or "Mega Charizard X" are recognized.
+1,082 prompts, each with 200 to 910 accepted answers (about 353,000 in all), across types, matchups, learnsets, moves, stats and size, Pokédex facts, names, Abilities, items, and places and characters. Spelling slips are forgiven when the answer is clear, and forms like "Alolan Raichu" or "Mega Charizard X" are recognized.
 
 ## Play
 
@@ -41,6 +41,6 @@ cd build && npm install && npm run fetch
 node build.js --report
 ```
 
-The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` and `build/lib/world.js`.
+The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families4.js is the newest batch) and `build/lib/world.js`.
 
 A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company.
