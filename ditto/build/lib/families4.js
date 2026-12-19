@@ -200,4 +200,30 @@ fam('name-ends', () => {
   });
 });
 
+// ---------- evolution stage within a span of generations ----------
+fam('gen-evo', () => {
+  const span = (lo, hi) => 'Generations ' + lo + '–' + hi + ' (' + REGION[lo] + ' to ' + REGION[hi] + ')';
+  const P = (text, hint, lo, hi, pred) => ({ cat: 'pokedex', text, hint, ids: D.species.filter(s => s.gen >= lo && s.gen <= hi && pred(s)).map(sp), score: pop });
+  const out = [];
+  const FULL = { '1-4': 'Charizard, Lapras or Garchomp', '3-5': 'Blaziken, Absol or Zoroark', '5-9': 'Greninja, Mimikyu or Tinkaton', '6-9': 'Greninja, Toucannon or Kingambit' };
+  const CAN = { '1-4': 'Charmander, Pikachu or Eevee', '5-9': 'Froakie, Rowlet or Sprigatito' };
+  const FROM = { '1-4': 'Ivysaur, Gyarados or Lucario', '5-9': 'Greninja, Sylveon or Kingambit' };
+  for (const [lo, hi] of [[1, 4], [3, 5], [5, 9], [6, 9]]) out.push(P('Name a fully evolved Pokémon introduced in ' + span(lo, hi), 'It can\'t evolve any further, like ' + FULL[lo + '-' + hi] + '. Pokémon that never evolve count too.', lo, hi, s => !s.evolves));
+  for (const [lo, hi] of [[1, 4], [5, 9]]) {
+    out.push(P('Name a Pokémon that can still evolve, introduced in ' + span(lo, hi), 'It has an evolution it hasn\'t reached yet, like ' + CAN[lo + '-' + hi] + '. Evolutions added in later games count.', lo, hi, s => s.evolves));
+    out.push(P('Name a Pokémon introduced in ' + span(lo, hi) + ' that evolves from something', 'It has a pre-evolution, like ' + FROM[lo + '-' + hi] + '. The pre-evolution can be from another generation.', lo, hi, s => !!s.prevo));
+  }
+  return out;
+});
+
+// ---------- letter pairs in names ----------
+fam('name-pairs', () => {
+  const plain = n => n.normalize('NFD').toLowerCase().replace(/[^a-z]/g, '');
+  const groups = [['ar', 'on'], ['ra', 'le'], ['an', 'in'], ['ro', 'or', 'er'], ['el', 'li', 're'], ['la', 'ri', 'ch'], ['ma', 'ta', 'ol'], ['il', 'al', 'to', 'lo'],
+    ['ur', 'oo', 'at', 'it'], ['un', 'do', 'is', 'ne'], ['go', 'en', 'ha', 'de'], ['ir', 'st', 'na', 'll', 'sh']];
+  return groups.map(g => ({ cat: 'names', text: 'Name a Pokémon with ' + listOr(g.map(x => '"' + x.toUpperCase() + '"')) + ' in its name', hint: 'Those two letters side by side, anywhere in the species name, like ' + g[0].toUpperCase() + ' in ' +
+    (D.species.filter(s => plain(s.name).includes(g[0])).sort((a, b) => pop(sp(b)) - pop(sp(a)))[0] || { name: '…' }).name + '.',
+    ids: D.species.filter(s => g.some(x => plain(s.name).includes(x))).map(sp), score: pop }));
+});
+
 module.exports = {};
