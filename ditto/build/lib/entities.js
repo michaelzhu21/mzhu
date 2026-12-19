@@ -118,6 +118,14 @@ for (const i of D.apiItems) {
   const o = itemInfo.get(i.name) || { cats: new Set(), sd: null, cost: 0 };
   o.cats.add(i.category); o.cost = Math.max(o.cost, i.cost); itemInfo.set(i.name, o);
 }
+// Key items the item tables file under "unused" or leave out entirely.
+for (const n of ['Red Chain', 'Slowpoke Tail', 'Lock Capsule', 'Photo Album', 'Mega Charm', 'Mega Glove', 'Mega Pendant', 'Mega Glasses', 'Mega Anchor',
+  'Mega Stickpin', 'Mega Tiara', 'Mega Anklet', 'Mega Cuff', 'Ride Pager', 'Z-Power Ring', 'Pink Petal', 'Orange Petal', 'Blue Petal', 'Red Petal',
+  'Green Petal', 'Yellow Petal', 'Purple Petal', 'Rainbow Flower', 'N-Solarizer', 'N-Lunarizer', 'Wishing Chip', 'Rule Book', 'Seal Bag', 'Travel Trunk',
+  'GS Ball', 'Itemfinder', 'Pokétch']) {
+  const o = itemInfo.get(n) || { cats: new Set(), sd: null, cost: 0 };
+  o.cats.add('plot-advancement'); itemInfo.set(n, o);
+}
 const ITEM_ALIASES = { 'Poké Ball': ['Pokeball', 'Poke Ball'], 'Exp. Share': ['Exp Share', 'Experience Share'], "King's Rock": ['Kings Rock'],
   'Never-Melt Ice': ['Nevermeltice', 'Never Melt Ice'], 'Up-Grade': ['Upgrade'], 'Heavy-Duty Boots': ['Heavy Duty Boots', 'HDB', 'Boots'],
   'Twisted Spoon': ['TwistedSpoon'], 'Black Glasses': ['BlackGlasses'], 'Silver Powder': ['SilverPowder'], 'Bright Powder': ['BrightPowder'],

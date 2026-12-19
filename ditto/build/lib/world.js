@@ -81,7 +81,7 @@ Marnie|84|GR
 Bede|80|GR
 Nemona|84|RC
 Arven|82|R
-Penny|80|RV
+Penny|80|RV|Cassiopeia
 Kieran|80|RC
 Carmine|76|R
 Silver|84|R
