@@ -329,7 +329,7 @@ const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const dayNum = d => Math.round((d - EPOCH) / 864e5);
 
 // ---------------- data ----------------
-let DATA = null, ENT = [], PROMPTS = [], INDEX = new Map(), KEYS = [];
+let DATA = null, ENT = [], PROMPTS = [], INDEX = new Map(), KEYS = [], BYTEXT = new Map(), BYNAME = new Map(), DV = '';
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/♀/g, 'f').replace(/♂/g, 'm').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
 
@@ -346,6 +346,9 @@ function boot() {
     // "Mega Charizard X" also typed as "Charizard X"? keep exact; forms get a base-name fallback below.
   });
   KEYS = [...INDEX.keys()];
+  PROMPTS.forEach(p => BYTEXT.set(p.t, p.i));
+  ENT.forEach((e, i) => { const k = e.k + '|' + e.n; if (!BYNAME.has(k)) BYNAME.set(k, i); });
+  DV = DATA.built + '/' + PROMPTS.length + '/' + ENT.length;
   window.dittoPeek = n => dailyPrompts(n).map(i => PROMPTS[i].t + ' [' + PROMPTS[i].ease + ']');
   $('loading').hidden = true;
   $('daily-btn').disabled = false; $('practice-btn').disabled = false;
@@ -429,7 +432,7 @@ function kindWanted(p) {
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffled(arr, seed) { const r = mulberry(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const SLOTS = [['types'], ['matchups'], ['learnsets'], ['pokedex'], ['stats'], ['moves', 'abilities', 'items'], ['names', 'world', 'learnsets', 'pokedex']];
-const DAILY_SKIP = new Set(['shape', 'type-shape', 'dexnum']);
+const DAILY_SKIP = new Set(['shape', 'type-shape', 'dexnum', 'move-names', 'mixed']);
 const slotOrder = [];
 // Each slot walks its own fixed shuffle, one step per day, so a prompt doesn't come back until
 // the whole slot has been used. The shuffle deals families round-robin so formats rotate.
@@ -467,14 +470,29 @@ let tick = null, deadline = 0;
 
 function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); window.scrollTo(0, 0); }
 
+// Saved runs name prompts and answers by text, so a data update can't scramble a run in progress.
+function relink(rec) {
+  if (!rec.texts) return rec.list;
+  const list = rec.texts.map(t => BYTEXT.get(t));
+  if (list.every(i => i != null)) return list;
+  const spare = dailyPrompts(dayNum(today())).filter(i => !list.includes(i));
+  return list.map(i => i != null ? i : spare.shift());
+}
+function relinkResults(results) {
+  for (const r of results) {
+    if (r.t && BYTEXT.has(r.t)) r.pi = BYTEXT.get(r.t);
+    if (r.n && r.k && BYNAME.has(r.k + '|' + r.n)) r.id = BYNAME.get(r.k + '|' + r.n);
+  }
+}
 function startDaily() {
   const d = today(), k = dkey(d), rec = store.daily[k];
   // already mid-run in this tab: go back to it with the clock as it was
   if (G && G.mode === 'daily' && G.date === k && (G.phase === 'ask' || G.phase === 'reveal')) { show('s-play'); return; }
-  if (rec && rec.done) { G = { mode: 'daily', date: k, num: dayNum(d), list: rec.list, results: rec.results, secs: DAILY_SECS }; return finish(); }
-  if (rec && rec.list) G = { mode: 'daily', date: k, num: dayNum(d), list: rec.list, at: rec.results.length, results: rec.results, secs: DAILY_SECS };
+  if (rec && rec.done) { G = { mode: 'daily', date: k, num: dayNum(d), list: relink(rec), results: rec.results, secs: DAILY_SECS }; relinkResults(G.results); return finish(); }
+  if (rec && rec.list) G = { mode: 'daily', date: k, num: dayNum(d), list: relink(rec), at: rec.results.length, results: rec.results, secs: DAILY_SECS };
   else G = { mode: 'daily', date: k, num: dayNum(d), list: dailyPrompts(dayNum(d)), at: 0, results: [], secs: DAILY_SECS };
-  store.daily[k] = Object.assign(rec || {}, { list: G.list, results: G.results, done: false }); save();
+  relinkResults(G.results);
+  store.daily[k] = Object.assign(rec || {}, { list: G.list, texts: G.list.map(i => PROMPTS[i].t), results: G.results, done: false }); save();
   show('s-play'); ask();
 }
 
@@ -504,6 +522,7 @@ function pips() {
 }
 
 function ask() {
+  G.dv = DV;
   const p = PROMPTS[G.list[G.at]];
   ids(p);
   G.phase = 'ask';
@@ -563,7 +582,7 @@ function resolve(id, timeout, typed) {
   let tier = -1, pts = 0;
   if (id != null) { tier = tierOf(p.rank.get(id), p.ids.length); pts = TIERS[tier].pts; store.tiers[tier]++; }
   else store.tiers[5]++;
-  G.results.push({ pi: p.i, id, tier, pts, timeout: !!timeout });
+  G.results.push({ pi: p.i, id, tier, pts, timeout: !!timeout, t: p.t, n: id != null ? ENT[id].n : null, k: id != null ? ENT[id].k : null });
   if (G.mode === 'daily') { store.daily[G.date].results = G.results; }
   else { store.practice.played++; store.practice.pts += pts; const r = store.practice.recent || []; r.push(p.i); store.practice.recent = r.slice(-300); }
   save();
@@ -649,9 +668,9 @@ function finish() {
   const avg = res.length ? total / res.length : 0;
   $('d-line').textContent = avg >= 80 ? 'Professor-level deep cuts.' : avg >= 60 ? 'A seasoned trainer\'s run.' : avg >= 35 ? 'Solid — now dig past the obvious ones.' : 'Plenty of Common picks. Go weirder next time.';
   $('d-rows').innerHTML = res.map(r => {
-    const p = PROMPTS[r.pi]; ids(p);
     const T = r.tier >= 0 ? TIERS[r.tier] : null;
-    return '<div class="row"><span class="dot" style="--c:' + (T ? T.c : 'var(--miss)') + '"></span><div><p>' + esc(p.t) + '</p><b>' + (r.id != null ? esc(ENT[r.id].n) + ' · ' + T.name : (r.timeout ? 'Time ran out' : 'Passed')) + '</b></div><em>+' + r.pts + '</em></div>';
+    const text = r.t || PROMPTS[r.pi].t, said = r.n || (r.id != null ? ENT[r.id].n : '');
+    return '<div class="row"><span class="dot" style="--c:' + (T ? T.c : 'var(--miss)') + '"></span><div><p>' + esc(text) + '</p><b>' + (r.id != null ? esc(said) + ' · ' + T.name : (r.timeout ? 'Time ran out' : 'Passed')) + '</b></div><em>+' + r.pts + '</em></div>';
   }).join('');
   show('s-done');
   renderHome();
@@ -766,6 +785,12 @@ let saved = null;
 function resume() {
   if (!saved || !saved.G) return;
   G = saved.G; saved = null;
+  if (G.dv !== DV) {
+    // the data changed under this tab: a daily run picks up from storage, practice starts over
+    const daily = G.mode === 'daily'; G = null;
+    if (daily) startDaily();
+    return;
+  }
   if (G.phase === 'ask') { show('s-play'); ask(); }
   else if (G.phase === 'reveal') { show('s-play'); const p = PROMPTS[G.list[G.at]]; ids(p); reveal(p, G.results[G.results.length - 1]); }
   else if (G.phase === 'done') finish();
