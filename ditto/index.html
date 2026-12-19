@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ditto.io</title>
-<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a live backdrop: during a run, drifting colour glows, slowly turning light rays and rising sparkles grow brighter and busier as the score climbs, moving from dawn pink through blue, gold, violet and aurora to a prismatic finish, and every catch sends a ring in the ball's colour across the screen. A rare-answer game in the vein of Krillion.">
+<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a calm colour field that, during a run, drifts slowly and deepens from dawn pink through blue, gold and violet as the score climbs; each catch sends one soft glow in the ball's colour out from the ball. A rare-answer game in the vein of Krillion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,21 +29,16 @@ button{cursor:pointer;touch-action:manipulation}
 /* one press for every control: quick squeeze, springy release */
 button,summary{transition:transform .28s var(--spring),background-color .2s,color .2s,border-color .2s,box-shadow .25s,opacity .2s}
 button:active:not(:disabled),summary:active{transform:scale(var(--press,.93));transition-duration:.08s}
-:focus-visible{outline:3px solid var(--t1);outline-offset:2px}
+:focus-visible{outline:2.5px solid light-dark(#3a7ff0,#8fb4ff);outline-offset:3px}
+.btn.go:focus-visible{outline:none;box-shadow:0 0 0 3px var(--solid),0 0 0 5.5px rgba(236,51,66,.45)}
 h1,h2,h3{font-family:var(--hf);line-height:1.06;margin:0;font-weight:700;letter-spacing:-.01em}
 .ball{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none;color:var(--bk)}
 
-/* sky: one small canvas, stretched to the screen, draws the drifting glows, turning rays and catch rings; sparkles rise on top */
+/* sky: one small canvas, stretched to the screen: a slow colour field that deepens as the score climbs */
 .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
 .sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pt{position:absolute;bottom:-30px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(closest-side,var(--pc),transparent);opacity:0;animation:float var(--d) linear var(--dl) infinite}
-.pt.st{border-radius:0;background:var(--pc);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
-@keyframes float{0%{transform:translateY(0) rotate(0);opacity:0}12%,82%{opacity:var(--o)}100%{transform:translateY(-112vh) rotate(220deg);opacity:0}}
 .score.lvl{animation:lvl .55s var(--ease)}
 @keyframes lvl{40%{transform:scale(1.14)}}
-.flash{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(70% 55% at 50% 38%,var(--fc),transparent 70%)}
-.flash.go{animation:flash 1.1s ease-out}
-@keyframes flash{18%{opacity:.75}to{opacity:0}}
 
 /* band */
 header{position:relative;z-index:5}
@@ -168,7 +163,7 @@ main{position:relative;max-width:880px;margin:auto;padding:18px max(16px,env(saf
 .trail .ball{font-size:30px;animation:pop .42s var(--ease) both}
 .screen.on .verdict,.screen.on .acts{animation:rise .45s var(--ease) .25s backwards}
 .verdict{margin:6px 0 0;color:var(--mut);font-size:17px}
-.badge{display:inline-block;margin-top:10px;font-weight:800;font-size:14px;border-radius:99px;padding:4px 12px;color:#1d1600;background:var(--shiny);background-size:300% 100%;animation:shine 2s linear infinite}
+.badge{display:inline-block;margin-top:10px;font-weight:800;font-size:14px;border-radius:99px;padding:4px 12px;color:#1d1600;background:var(--shiny)}
 .acts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}
 .toast{display:block;min-height:22px;margin-top:6px;font-weight:700;color:var(--t1);transition:opacity .2s}
 .toast:not(:empty){animation:rise .3s var(--ease) backwards}
@@ -289,7 +284,6 @@ dialog.closing::backdrop{animation:fade .17s ease reverse both}
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"><canvas id="skycv"></canvas></div>
-<div class="flash" id="flash" aria-hidden="true"></div>
 <header>
   <div class="bar">
     <button class="logo" id="home-btn" aria-label="ditto.io home"><span id="logo-ball"></span><span>ditto<b>.io</b></span></button>
@@ -682,23 +676,24 @@ function renderPips(popAt) {
   $('pips').innerHTML = h;
 }
 const total = res => res.reduce((a, r) => a + r.pts, 0);
-// the backdrop climbs through seven skies as a run's score rises: [light, dark] x [top, bottom, glow, glow, glow]
+// the backdrop deepens through seven skies as a run's score rises: [light, dark] x [top, bottom, glow, glow, glow]
+// each sky keeps to neighbouring hues so it reads as one colour, not a rainbow
 const SKY = [0, 40, 120, 220, 330, 450, 580];
 const PAL = [
-  [['#ffe6ee', '#ece6ff', '#ff9fbd', '#b4a2ff', '#ffcf96'], ['#1c0f27', '#0e0c1d', '#7d1f49', '#3b2b92', '#80441a']],
-  [['#dcf1ff', '#e9e3ff', '#7ccfff', '#a796ff', '#86f0d6'], ['#0b1731', '#130e2b', '#1f62ad', '#4b33ab', '#11786a']],
-  [['#cfe5ff', '#d9fff5', '#57a6ff', '#3fe0bf', '#8c99ff'], ['#061a34', '#04202b', '#1d57db', '#0c918a', '#3c40bc']],
-  [['#fff1c9', '#ffe2d3', '#ffc83a', '#ff8d68', '#ffe25e'], ['#23160a', '#1f0d13', '#b47c0a', '#ad422b', '#916b10']],
-  [['#f1e2ff', '#ffe2f3', '#ae78ff', '#ff78c6', '#7a8bff'], ['#1b0b2f', '#250a23', '#6c2ad4', '#b5238d', '#3b40d4']],
-  [['#dcfff2', '#ebe2ff', '#47e2ad', '#8a68ff', '#ff86d6'], ['#071f1a', '#130c2d', '#0eab7a', '#5b2ad4', '#b5237c']],
-  [['#fff2d8', '#e2f5ff', '#ffcb33', '#ff69cf', '#55d4ff'], ['#1e1208', '#0a1425', '#cc930a', '#c72a92', '#1a92c5']],
+  [['#fdf6f8', '#f6f4fc', '#ffc4d3', '#dccbff', '#ffd9c4'], ['#150d1b', '#0d0c17', '#5a1a38', '#2e2468', '#552d16']],
+  [['#f3f8fd', '#f5f4fc', '#acdcff', '#c4bbff', '#b9eee6'], ['#0a1426', '#100e22', '#174d86', '#392a82', '#0f5650']],
+  [['#eff6fd', '#f0fbf9', '#93c4ff', '#86e0cf', '#adb4ff'], ['#061528', '#041920', '#1744aa', '#0a6a66', '#2e3290']],
+  [['#fffaf0', '#fff4ef', '#ffd77e', '#ffb294', '#ffe6a8'], ['#1b1208', '#190c10', '#845808', '#7e301e', '#694e0c']],
+  [['#f9f4fe', '#fef2f8', '#cba8ff', '#ffa6d4', '#adb3ff'], ['#140a24', '#1c081a', '#5120a2', '#871b6a', '#2c3198']],
+  [['#f1fdf8', '#f4f2fd', '#86e6c4', '#ae9bff', '#8fd6ee'], ['#061915', '#0f0b22', '#0b805d', '#4722a2', '#0e6680']],
+  [['#fbf4fe', '#fff6ef', '#d394ff', '#ff98c3', '#ffcc80'], ['#160a22', '#190c11', '#7524bc', '#a11f5b', '#93650a']],
 ];
-const RAYS = [.3, .42, .52, .64, .76, .88, 1];
+const GLOW = [.55, .62, .7, .77, .84, .9, .95];   // glows get richer and drift a little faster each sky
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const rgba = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
 // glows: anchor x, y (share of the screen), radius (share of the long edge), colour slot, drift speeds, phase
-const GLOWS = [[.05, .02, .62, 2, .23, .19, 0], [.98, .3, .6, 3, .17, .21, 1.7], [.25, 1, .66, 4, .15, .13, 3.1], [.95, .95, .45, 2, .11, .16, 4.4]];
-const SK = { cv: $('skycv'), w: 2, h: 2, f: .5, cur: null, from: null, to: null, t0: 0, ray: 0, rayFrom: 0, rayTo: 0, clock: 0, last: 0, drawn: 0, raf: 0, waves: [] };
+const GLOWS = [[.1, .05, .66, 2, .11, .09, 0], [.95, .4, .62, 3, .08, .1, 1.7], [.3, 1, .7, 4, .07, .06, 3.1]];
+const SK = { cv: $('skycv'), w: 2, h: 2, f: .5, cur: null, from: null, to: null, t0: 0, a: GLOW[0], aFrom: 0, aTo: 0, clock: 0, last: 0, drawn: 0, raf: 0, blooms: [] };
 SK.cx = SK.cv.getContext('2d');
 let skyK = 0, calm = true;
 const dark = () => { const c = getComputedStyle(document.body).color.match(/[\d.]+/g); return !!c && +c[0] > 128; };
@@ -708,29 +703,26 @@ function skySize() {
   SK.w = SK.cv.width = Math.max(2, Math.round(W * SK.f)); SK.h = SK.cv.height = Math.max(2, Math.round(H * SK.f));
 }
 function paintSky() {
-  const d = dark(), to = PAL[skyK][d ? 1 : 0].map(hex), rayTo = calm ? 0 : RAYS[skyK] * (d ? .075 : .36);
-  if (!SK.cur || reduced) { SK.cur = to; SK.ray = rayTo; SK.from = null; }
-  else { SK.from = SK.cur.map(c => c.slice()); SK.rayFrom = SK.ray; SK.t0 = performance.now(); }
-  SK.to = to; SK.rayTo = rayTo;
-  const sky = $('sky'), n = calm || reduced ? 0 : 5 + skyK * 3;
-  sky.style.setProperty('--pc', d ? 'rgba(255,255,255,.9)' : '#ffffff');
-  sky.querySelectorAll('.pt').forEach((e, i) => { e.hidden = i >= n; });
+  const to = PAL[skyK][dark() ? 1 : 0].map(hex), aTo = GLOW[skyK];
+  if (!SK.cur || reduced) { SK.cur = to; SK.a = aTo; SK.from = null; }
+  else { SK.from = SK.cur.map(c => c.slice()); SK.aFrom = SK.a; SK.t0 = performance.now(); }
+  SK.to = to; SK.aTo = aTo;
   SK.drawn = 0; kick();
 }
 const kick = () => { if (!SK.raf) SK.raf = requestAnimationFrame(skyFrame); };
 function skyFrame(now) {
   SK.raf = 0;
   const dt = SK.last ? Math.min(.1, (now - SK.last) / 1000) : 0; SK.last = now;
-  if (!calm && !reduced) SK.clock += dt;
+  if (!calm && !reduced) SK.clock += dt * (1 + skyK * .12);
   let fading = false;
   if (SK.from) {
-    const k = Math.min(1, (now - SK.t0) / 1500), e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
+    const k = Math.min(1, (now - SK.t0) / 1800), e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
     SK.cur = SK.from.map((c, i) => c.map((v, j) => v + (SK.to[i][j] - v) * e));
-    SK.ray = SK.rayFrom + (SK.rayTo - SK.rayFrom) * e;
+    SK.a = SK.aFrom + (SK.aTo - SK.aFrom) * e;
     if (k >= 1) SK.from = null; else fading = true;
   }
   if (now - SK.drawn > 30) { drawSky(now); SK.drawn = now; }   // about 30 frames a second is plenty for slow light
-  if (!reduced && (!calm || fading || SK.waves.length)) SK.raf = requestAnimationFrame(skyFrame);
+  if (!reduced && (!calm || fading || SK.blooms.length)) SK.raf = requestAnimationFrame(skyFrame);
   else { SK.last = 0; if (now !== SK.drawn) drawSky(now); }
 }
 function drawSky(now) {
@@ -739,58 +731,37 @@ function drawSky(now) {
   g.addColorStop(0, rgba(cur[0], 1)); g.addColorStop(1, rgba(cur[1], 1));
   cx.fillStyle = g; cx.fillRect(0, 0, w, h);
   for (const [ax, ay, r, ci, sx, sy, ph] of GLOWS) {
-    const x = (ax + .16 * Math.sin(t * sx + ph)) * w, y = (ay + .12 * Math.cos(t * sy + ph * 1.3)) * h, R = r * m * (1 + .12 * Math.sin(t * (sx + sy) + ph));
+    const x = (ax + .14 * Math.sin(t * sx + ph)) * w, y = (ay + .1 * Math.cos(t * sy + ph * 1.3)) * h, R = r * m * (1 + .08 * Math.sin(t * (sx + sy) + ph));
     const rg = cx.createRadialGradient(x, y, 0, x, y, R);
-    rg.addColorStop(0, rgba(cur[ci], .95)); rg.addColorStop(.55, rgba(cur[ci], .42)); rg.addColorStop(1, rgba(cur[ci], 0));
+    rg.addColorStop(0, rgba(cur[ci], SK.a)); rg.addColorStop(.5, rgba(cur[ci], (SK.a * .45).toFixed(3))); rg.addColorStop(1, rgba(cur[ci], 0));
     cx.fillStyle = rg; cx.fillRect(0, 0, w, h);
   }
-  if (SK.ray > .002) {
-    cx.save(); cx.translate(w / 2, h * .24); cx.rotate(t * .06);
-    cx.fillStyle = 'rgba(255,255,255,' + SK.ray.toFixed(3) + ')';
-    cx.beginPath();
-    for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; cx.moveTo(0, 0); cx.arc(0, 0, m * 1.7, a, a + .09); cx.closePath(); }
-    cx.fill(); cx.restore();
-  }
-  SK.waves = SK.waves.filter(v => now - v.t0 < 1150);
-  for (const v of SK.waves) {
-    const a = (now - v.t0) / 1150; if (a < 0) continue;
-    const e = 1 - Math.pow(1 - a, 3);
-    cx.strokeStyle = rgba(v.c, (.95 * (1 - a)).toFixed(3)); cx.lineWidth = (2.5 + 8 * e) * SK.f;
-    cx.beginPath(); cx.arc(v.x * SK.f, v.y * SK.f, m * (.02 + .62 * e), 0, Math.PI * 2); cx.stroke();
+  // a catch: one soft glow that swells out from the ball and fades
+  SK.blooms = SK.blooms.filter(b => now - b.t0 < 1500);
+  for (const b of SK.blooms) {
+    const k = (now - b.t0) / 1500; if (k < 0) continue;
+    const e = 1 - Math.pow(1 - k, 3), x = b.x * SK.f, y = b.y * SK.f, R = m * (.12 + .55 * e);
+    const rg = cx.createRadialGradient(x, y, 0, x, y, R);
+    rg.addColorStop(0, rgba(b.c, (b.a * (1 - k)).toFixed(3))); rg.addColorStop(1, rgba(b.c, 0));
+    cx.fillStyle = rg; cx.fillRect(0, 0, w, h);
   }
 }
 // run: true while a run (or its results) is on screen; home and stats sit still on the first sky
 function setSky(pts, run) {
   let k = 0; while (k + 1 < SKY.length && pts >= SKY[k + 1]) k++;
   document.body.dataset.sky = k;
-  if (k !== skyK || calm !== !run) { skyK = k; calm = !run; document.body.classList.toggle('calm', calm); paintSky(); }
+  if (k !== skyK || calm !== !run) { skyK = k; calm = !run; paintSky(); }
   return k;
 }
-{
-  let h = '';
-  for (let i = 0; i < 23; i++) {
-    const st = i % 3 === 1, sz = st ? 9 + Math.random() * 9 : 5 + Math.random() * 10;
-    h += '<i class="pt' + (st ? ' st' : '') + '" hidden style="--x:' + (Math.random() * 100).toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--d:' + (9 + Math.random() * 9).toFixed(1) + 's;--dl:' + (Math.random() * 4).toFixed(2) + 's;--o:' + (.55 + Math.random() * .4).toFixed(2) + '"></i>';
-  }
-  $('sky').insertAdjacentHTML('beforeend', h);
-  skySize(); paintSky();
-  addEventListener('resize', () => { skySize(); SK.drawn = 0; kick(); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintSky);
-  new MutationObserver(paintSky).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
-}
-// rings that spread from the ball across the whole backdrop
-function wave(host, cols, lag) {
+skySize(); paintSky();
+addEventListener('resize', () => { skySize(); SK.drawn = 0; kick(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintSky);
+new MutationObserver(paintSky).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+function bloom(host, t) {
   if (reduced) return;
-  const r = host.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, now = performance.now();
-  cols.forEach((c, i) => SK.waves.push({ x, y, c: hex(c), t0: now + (lag || 0) + i * 140 }));
+  const r = host.getBoundingClientRect();
+  SK.blooms.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, c: hex(TIERS[t].hex), a: [.28, .34, .4, .46, .55][t] * (dark() ? .9 : 1), t0: performance.now() });
   kick();
-}
-function flash(t) {
-  if (reduced) return;
-  const f = $('flash');
-  f.style.setProperty('--fc', t === 4 ? 'rgba(255,111,208,.55)' : TIERS[t].hex + '66');
-  f.style.background = t === 4 ? 'radial-gradient(60% 50% at 30% 35%,rgba(255,207,61,.5),transparent 70%),radial-gradient(60% 50% at 70% 40%,rgba(255,111,208,.5),transparent 70%),radial-gradient(70% 55% at 50% 70%,rgba(95,214,255,.45),transparent 70%)' : '';
-  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
 }
 
 function ask() {
@@ -888,13 +859,9 @@ async function reveal(r) {
     if (r.tier === 4) $('card').classList.add('glow');
     if (r.tier >= 3 && !reduced) try { navigator.vibrate && navigator.vibrate(r.tier === 4 ? [30, 50, 30, 50, 90] : 40); } catch (e) {}
     const sc = $('score'); countTo(sc, total(G.results), 600);
-    flash(r.tier);
-    wave(bw, r.tier === 4 ? ['#ffcf3d', '#ff6fd0', '#5fd6ff'] : r.tier === 3 ? [T.hex, T.hex] : [T.hex]);
-    const was = +document.body.dataset.sky || 0, k = setSky(total(G.results), true);
-    if (k > was && !reduced) {
-      const b = $('score-box'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl');
-      const p = PAL[k][dark() ? 1 : 0]; wave(b, [p[2], p[3], p[4]], 380);
-    }
+    bloom(bw, r.tier);
+    const was = +document.body.dataset.sky || 0;
+    if (setSky(total(G.results), true) > was && !reduced) { const b = $('score-box'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl'); }
     const plus = document.createElement('span'); plus.className = 'plus'; plus.style.setProperty('--c', r.tier === 4 ? TIERS[4].hex : T.hex); plus.textContent = '+' + T.pts;
     $('score-box').appendChild(plus); setTimeout(() => plus.remove(), 1000);
   }
@@ -908,12 +875,12 @@ async function reveal(r) {
 }
 function burst(host, t) {
   if (reduced) return;
-  const n = [5, 9, 14, 22, 34][t];
-  const cols = t === 4 ? ['#ffcf3d', '#ff6fd0', '#5fd6ff', '#ffffff'] : [TIERS[t].hex, TIERS[t].hex, '#ffd84d'];
+  const n = [0, 6, 9, 12, 16][t];
+  const cols = t === 4 ? ['#ffcf3d', '#ff6fd0', '#5fd6ff'] : [TIERS[t].hex];
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i');
-    s.className = 'spark' + (t >= 3 && i % 2 ? ' st' : '');
-    const a = Math.random() * Math.PI * 2, d = 36 + Math.random() * (t >= 3 ? 110 : 64);
+    s.className = 'spark' + (t === 4 && i % 3 === 0 ? ' st' : '');
+    const a = Math.random() * Math.PI * 2, d = 34 + Math.random() * (t >= 3 ? 70 : 46);
     s.style.cssText = '--dx:' + (Math.cos(a) * d).toFixed(1) + 'px;--dy:' + (Math.sin(a) * d).toFixed(1) + 'px;--r:' + Math.round(Math.random() * 360) + 'deg;background:' + cols[i % cols.length] + ';animation-delay:' + Math.round(Math.random() * 80) + 'ms';
     host.appendChild(s); setTimeout(() => s.remove(), 1000);
   }
