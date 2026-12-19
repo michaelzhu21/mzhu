@@ -440,7 +440,7 @@ function slotList(s) {
   if (slotOrder[s]) return slotOrder[s];
   const fams = new Map();
   for (const p of PROMPTS) {
-    if (!SLOTS[s].includes(p.cat) || p.ease < 10 || DAILY_SKIP.has(DATA.fams[p.fam])) continue;
+    if (!SLOTS[s].includes(p.cat) || p.ease < 10 || DAILY_SKIP.has(DATA.fams[p.fam]) || /Conquest/.test(p.t)) continue;
     if (!fams.has(p.fam)) fams.set(p.fam, []);
     fams.get(p.fam).push(p.i);
   }

@@ -491,8 +491,10 @@ const WILD = [
   [['red', 'blue', 'yellow', 'gold', 'silver', 'crystal'], 'a Game Boy game (Red, Blue, Yellow, Gold, Silver or Crystal)', ['g1', 'g2']],
   [['ruby', 'sapphire', 'emerald', 'firered', 'leafgreen'], 'a Game Boy Advance game (Ruby, Sapphire, Emerald, FireRed or LeafGreen)', ['g1', 'g3']],
 ];
+// Static encounters the encounter tables miss
+const WILD_EXTRA = { diamond: [487], pearl: [487], black: [555], white: [555] };
 family('wild', () => WILD.map(([vs, label, tags]) => {
-  const set = new Set(); for (const v of vs) for (const n of (D.wild[v] || [])) set.add(n);
+  const set = new Set(); for (const v of vs) for (const n of [...(D.wild[v] || []), ...(WILD_EXTRA[v] || [])]) set.add(n);
   const native = +tags[tags.length - 1].slice(1);
   return dexPrompt('Name a Pokémon you can encounter in ' + (/^(a |the )/.test(label) ? label : 'Pokémon ' + label), 'Caught in the wild, fished, or received as a gift or static encounter — no evolving, breeding or trading needed.',
     s => set.has(s.num), s => (s.gen === native ? 6 : 0), tags);
