@@ -516,13 +516,15 @@ function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Ma
 function shuffled(arr, seed) { const r = mulberry(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const SLOTS = [['types'], ['matchups'], ['learnsets'], ['pokedex'], ['stats'], ['moves'], ['names', 'world', 'items', 'abilities']];
 const DAILY_SKIP = new Set(['shape', 'type-shape', 'dexnum', 'move-names', 'mixed']);
+// Spelling games (first letters, last letters, letters inside) stay in the Safari Zone.
+const SPELLING = /\b(starts? with|starting with|ends? in|the letters? |no letter )|"[A-Z]{2}"/;
 const slotOrder = [];
 // Each slot walks its own fixed shuffle one step per day, dealing prompt families round-robin.
 function slotList(s) {
   if (slotOrder[s]) return slotOrder[s];
   const fams = new Map();
   for (const p of PROMPTS) {
-    if (!SLOTS[s].includes(p.cat) || p.ease < 10 || DAILY_SKIP.has(DATA.fams[p.fam]) || /Conquest/.test(p.t)) continue;
+    if (!SLOTS[s].includes(p.cat) || p.ease < 10 || DAILY_SKIP.has(DATA.fams[p.fam]) || /Conquest/.test(p.t) || SPELLING.test(p.t)) continue;
     if (!fams.has(p.fam)) fams.set(p.fam, []);
     fams.get(p.fam).push(p.i);
   }
