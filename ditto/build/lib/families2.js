@@ -33,6 +33,21 @@ fam('learns-all', () => {
   return out;
 });
 
+// ---------- moves a generation's Pokémon learn by level-up ----------
+const REGION = { 1: 'Kanto', 2: 'Johto', 3: 'Hoenn', 4: 'Sinnoh', 5: 'Unova', 6: 'Kalos', 7: 'Alola', 8: 'Galar', 9: 'Paldea' };
+fam('gen-levelup', () => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(g => {
+  const freq = new Map();
+  for (const s of D.species) {
+    if (s.gen !== g) continue;
+    for (const [mid, c] of s.learn) if (D.moveById[mid] && [...c].some(x => /^\dL/.test(x))) freq.set(mid, (freq.get(mid) || 0) + 1);
+  }
+  const f = new Map([...freq].map(([mid, n]) => [mvI(mid), n]));
+  return { cat: 'learnsets', text: 'Name a move that a Gen ' + g + ' (' + REGION[g] + ') Pokémon learns by leveling up',
+    hint: 'Any Pokémon that debuted in ' + REGION[g] + ', any game\'s level-up list. The move itself can be from any generation.',
+    ids: [...f.keys()], tags: ['g' + g],
+    score: i => pop(i) + Math.min(8, Math.log2(f.get(i) + 1) * 1.5) + (E.list[i].ref.gen === g ? 3 : 0) };
+}));
+
 // ---------- moves a type learns by level-up ----------
 fam('type-levelup', () => TYPES.map(t => {
   const set = new Map();
