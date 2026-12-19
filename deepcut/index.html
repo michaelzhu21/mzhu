@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Institution</title>
-<meta name="claude:search" content="Institution is an endless answer-the-category game: each prompt asks you to name something (a bird, a 1980s comedy, a Hot 100 hit with a color in its title, a Hollywood actor, a word that starts with 'un') and rarer answers rank higher, in five tiers named after colleges: UCF 10 points, FSU 30, UF 60, Duke 85 and Princeton 100. Played over a night-time campus skyline that lights up toward sunrise as you score, with an answer key of every answer after each question. A rarity trivia game in the spirit of answer-ranking quiz games.">
+<meta name="claude:search" content="Institution is an answer-the-category game played in 7-question exams: each prompt asks you to name something (a bird, a 1980s comedy, a Hot 100 hit with a color in its title, a Hollywood actor, a word that starts with 'un') and rarer answers rank higher, in five tiers named after colleges: UCF 10 points, FSU 30, UF 60, Duke 85 and Princeton 100. Played over a night-time campus skyline that lights up toward sunrise as you score, with an answer key of every answer after each question. A rarity trivia game in the spirit of answer-ranking quiz games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -209,7 +209,7 @@ form{display:flex;gap:8px}
    </div>
    <div class="tiers" id="tierList"></div>
    <div class="daily"><button class="btn" id="goDaily">Daily Exam</button><div class="dsub" id="dsub"></div></div>
-   <div class="modes"><button class="btn" id="goDive">Take an exam · 5 questions</button><button class="btn alt" id="goEndless">Endless finals</button></div>
+   <div class="modes"><button class="btn" id="goDive">Study Guide · 7 questions</button></div>
    <div class="chips" id="kinds" role="group" aria-label="Question types"></div>
    <div class="stats" id="stats"></div>
    <p class="how">You have 25 seconds per question: guess as often as you like before time runs out, and small typos get autocorrected. Your first real answer locks in and scores by its rarity: UCF 10, FSU 30, UF 60, Duke 85, Princeton 100. No streaks, no multipliers.</p>
@@ -235,7 +235,7 @@ form{display:flex;gap:8px}
    <div class="dsub" id="endDaily" style="font-size:16px"></div><h2 id="endDepth"></h2>
    <div class="zonebig" id="endZone"></div>
    <div class="sum" id="sum"></div>
-   <div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="again">Take another exam</button><button class="btn alt" id="share">Copy result</button><button class="btn alt" id="home2">Home</button></div>
+   <div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="again">New Study Guide</button><button class="btn alt" id="share">Copy result</button><button class="btn alt" id="home2">Home</button></div>
    <p class="how" id="shareMsg" style="margin-top:10px"></p>
   </div>
  </section>
@@ -261,7 +261,7 @@ const hot=window.claude?.hot;
 let DC=null,PROMPTS=[],DICTM=null;
 const KEY='deepcut:v1';
 let S={stats:{dives:0,best:0,catches:0,tiers:[0,0,0,0,0]},log:[],seen:{},bags:{},kinds:KINDS.map(k=>k[0]),mute:false,run:null};
-const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(S,o);if(!o.sportsAdded){if(!S.kinds.includes('sports'))S.kinds.push('sports');S.sportsAdded=1}if(!o.inst)migrate();if(S.run&&S.run.mode==='daily'&&S.daily&&S.daily.date===S.run.date)S.daily.run=S.run}}catch(e){}};
+const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=Object.assign(S,o);if(!o.sportsAdded){if(!S.kinds.includes('sports'))S.kinds.push('sports');S.sportsAdded=1}if(!o.inst)migrate();if(S.run&&S.run.mode==='endless')S.run.mode='dive';if(S.run&&S.run.mode==='daily'&&S.daily&&S.daily.date===S.run.date)S.daily.run=S.run}}catch(e){}};
 // saves from the old version had 6 tiers scored in meters: fold the top tier into Princeton and rescore in points
 function migrate(){const st=S.stats,t=st.tiers||[];st.tiers=[t[0]||0,t[1]||0,t[2]||0,t[3]||0,(t[4]||0)+(t[5]||0)];delete st.levs;S.log=[];
  const fix=r=>{if(!r)return;let sc=0;for(const h of r.hist||[]){if(h.t>4)h.t=4;h.pts=h.t>=0?TIERS[h.t].p:0;sc+=h.pts}const c=r.cur;if(c&&c.c&&c.stage!=='done'){if(c.c.t>4)c.c.t=4;c.pts=TIERS[c.c.t].p;sc+=c.pts}if(c&&c.c&&c.c.t>4)c.c.t=4;if(c&&c.deep&&c.deep.t>4)c.deep.t=4;r.score=sc};
@@ -391,7 +391,7 @@ function home(){
  $('tierList').innerHTML=TIERS.map(t=>`<div style="--c:${t.c}"><b>${t.n}</b><small>+${t.p}</small></div>`).join('');
  $('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${S.kinds.includes(k)}">${n} <small>${PROMPTS.filter(p=>p.k===k).length}</small></button>`).join('');
  const st=S.stats;$('stats').innerHTML=[[fmt(st.best),'Best exam'],[st.dives,'Exams taken'],[Object.keys(S.seen).length,'Answers found'],[st.tiers[4],'Princetons']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
- $('goDive').textContent=S.run&&!S.run.done&&S.run.mode==='dive'?'Resume exam':'Take an exam · 5 questions';dailyHome()}
+ $('goDive').textContent=S.run&&!S.run.done&&S.run.mode==='dive'?'Resume Study Guide':'Study Guide · 7 questions';dailyHome()}
 function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);snap()}
 
 /* ---------- run ---------- */
@@ -408,7 +408,7 @@ const dailyNo=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((Dat
 function seeded(str){let h=1779033703^str.length;for(const ch of str){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
 function dailyIds(d){const rnd=seeded('deepcut-daily-'+d),ids=[],used={};let prev=null;
- for(let i=0;i<5;i++){const ks=Object.keys(KW).filter(k=>k!==prev&&(used[k]||0)<2);let x=rnd()*ks.reduce((a,k)=>a+KW[k],0),k=ks[0];
+ for(let i=0;i<NQ;i++){const ks=Object.keys(KW).filter(k=>k!==prev&&(used[k]||0)<2);let x=rnd()*ks.reduce((a,k)=>a+KW[k],0),k=ks[0];
   for(const kk of ks){x-=KW[kk];if(x<=0){k=kk;break}}
   const pool=PROMPTS.filter(p=>p.k===k&&!p.e&&!ids.includes(p.id));ids.push(pool[Math.floor(rnd()*pool.length)].id);used[k]=(used[k]||0)+1;prev=k}
  return ids}
@@ -417,18 +417,19 @@ function dailyState(){const d=today(),D=S.daily;if(!D||D.date!==d)return{d,st:'n
 function streakNow(){const k=S.dstreak;if(!k)return 0;const d=today();return k.last===d||k.last===yesterday(d)?k.n:0}
 function dailyHome(){const {d,st,D}=dailyState(),n=dailyNo(d),b=$('goDaily');if(!b)return;b.classList.toggle('done',st==='done');
  b.textContent=st==='new'?`Daily Exam #${n}`:st==='going'?`Resume Daily Exam #${n}`:`Daily #${n} done · ${fmt(D.score)} pts`;
- const sk=streakNow();$('dsub').innerHTML=(st==='done'?`New exam in ${untilTomorrow()}`:st==='going'?'Your clock keeps running while you’re away':'Same 5 questions for everyone today · new ones at midnight Eastern')+(sk?` · <b>${sk}-day streak</b>`:'')}
+ const sk=streakNow();$('dsub').innerHTML=(st==='done'?`New exam in ${untilTomorrow()}`:st==='going'?'Your clock keeps running while you’re away':'Same 7 questions for everyone today · new ones at midnight Eastern')+(sk?` · <b>${sk}-day streak</b>`:'')}
 function goDaily(){const {st,D}=dailyState();ac();sfx.ping();bubbles($('goDaily'),18);
  if(st==='new'){newRun('daily');return}
  S.run=D.run;save();if(st==='done')endRun(false);else play()}
 setInterval(()=>{if($('home').classList.contains('on'))dailyHome();if($('end').classList.contains('on')&&S.run?.mode==='daily')$('endDaily').innerHTML=endDailyText()},1000);
 function endDailyText(){const r=S.run,sk=streakNow();return`Daily Exam #${dailyNo(r.date)}${sk?` · <b>${sk}-day streak</b>`:''} · next one in ${untilTomorrow()}`}
-function nextPrompt(){const r=S.run;let p;if(r.mode==='daily'){p=PROMPTS.find(x=>x.id===r.list[r.i])||draw(pickKind(r.kind));r.kind=p.k}else{const k=pickKind(r.kind);r.kind=k;p=draw(k)}r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
+function nextPrompt(){const r=S.run;let p;if(r.mode==='daily'){if(r.list&&r.list.length<NQ)r.list=dailyIds(r.date);// a 5-question daily from before keeps its first 5
+ p=PROMPTS.find(x=>x.id===r.list[r.i])||draw(pickKind(r.kind));r.kind=p.k}else{const k=pickKind(r.kind);r.kind=k;p=draw(k)}r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};r.i++;save();play()}
 function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
 function play(){{const c=S.run&&S.run.cur;if(c&&(c.stage==='choose'||c.stage==='deeper')&&P()){if(c.stage==='deeper')c.deep=null;finish('caught');return}}if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
  show('play');const r=S.run,c=r.cur,p=P();
  setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>pts</small>';$('zone').textContent=r.hist.length?`${avgOf(r)} average`:'Name something rare';
- $('pnum').textContent=r.mode==='daily'?`Daily Exam #${dailyNo(r.date)} · question ${r.i} of 5`:r.mode==='dive'?`Question ${r.i} of 5`:`Question ${r.i} · endless finals`;
+ $('pnum').textContent=r.mode==='daily'?`Daily Exam #${dailyNo(r.date)} · question ${r.i} of ${NQ}`:`Study Guide · question ${r.i} of ${NQ}`;
  $('pinfo').textContent=`${KINDS.find(k=>k[0]===p.k)[1]} · ${fmt(p.n)} answers on the key`;
  if($('q').dataset.id!==p.id){$('q').dataset.id=p.id;let i=0;$('q').innerHTML=p.q.split(/(\s+)/).map(w=>/\s/.test(w)||!w?w:`<span class="w" style="--i:${i++}">${esc(w)}</span>`).join('')}
  const asking=c.stage==='ask'||c.stage==='deeper';
@@ -436,7 +437,7 @@ function play(){{const c=S.run&&S.run.cur;if(c&&(c.stage==='choose'||c.stage==='
  if(asking){if(c.rem!=null){c.end=Date.now()+c.rem;c.rem=null}else if(!c.end)c.end=Date.now()+AIR;save()}airTick();
  $('ans').value='';$('msg').textContent='';$('msg').className='';
  renderResult();if(asking)setTimeout(()=>$('ans').focus({preventScroll:true}),50)}
-const AIR=25000;let lastSec=-1;
+const AIR=25000,NQ=7;let lastSec=-1;
 function asking(){const c=S.run&&S.run.cur;return c&&(c.stage==='ask'||c.stage==='deeper')&&c.end&&document.getElementById('play').classList.contains('on')}
 function airTick(){if(!asking())return;const c=S.run.cur,rem=Math.max(0,c.end-Date.now()),sec=Math.ceil(rem/1000);
  $('airbar').style.width=(rem/AIR*100)+'%';$('airsec').textContent=sec+'s';$('air').classList.toggle('low',rem<=5000);
@@ -474,10 +475,10 @@ function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
  if(c.c){const t=TIERS[c.c.t];  h+=`<div class="catch" style="--c:${t.c}"><div class="badge${t.n.length>6?' long':''}">${t.n}</div><div><h3>${esc(cap(c.c.name))}${c.c.isNew?'<span class="new">New find</span>':''}</h3><div class="pts">+${fmt(t.p)}</div>${c.c.interp?`<div class="interp">Autocorrected from “${esc(c.c.from||'')}”</div>`:''}</div></div>`}
  if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.timeout?'Time ran out.':'Not on the answer key.'} No points for this question.</div></div></div>`;
   else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge${t.n.length>6?' long':''}">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New find</span>':''}</h3><div class="pts">+${fmt(t.p)}</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
- if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Time’s up</div><div><h3>${c.gaveUp?'Skipped':'Time ran out'}</h3><div class="pts">${r.mode==='endless'?'Finals are over.':'No points for this question.'}</div></div></div>`;
- if(c.stage==='done'){const last=r.mode!=='endless'?r.i>=5:c.how==='drown';h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your grade':'Next question'}</button></div>`+board(p,c)}
+ if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Time’s up</div><div><h3>${c.gaveUp?'Skipped':'Time ran out'}</h3><div class="pts">No points for this question.</div></div></div>`;
+ if(c.stage==='done'){const last=r.i>=NQ;h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your grade':'Next question'}</button></div>`+board(p,c)}
  $('result').innerHTML=h;
- $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.mode!=='endless'?r.i>=5:c.how==='drown';last?endRun():nextPrompt()});
+ $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.i>=NQ;last?endRun():nextPrompt()});
  for(const b of document.querySelectorAll('.more[data-all]'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()})}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const chips=(arr,me)=>arr.map(a=>`<span class="${nk(a)===me?'me':''}">${esc(cap(a))}</span>`).join('');
@@ -495,13 +496,13 @@ function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=t
   if(r.mode==='daily'){S.daily={date:r.date,run:r,done:1,score:r.score};const k=S.dstreak||{n:0,best:0};k.n=k.last===yesterday(r.date)?k.n+1:k.last===r.date?k.n:1;k.last=r.date;k.best=Math.max(k.best||0,k.n);S.dstreak=k}
   save()}
  const dly=r.mode==='daily';$('endDaily').style.display=dly?'':'none';if(dly)$('endDaily').innerHTML=endDailyText();
- $('again').textContent=dly?'Take an unlimited exam':'Take another exam';
+ $('again').textContent=dly?'Open a Study Guide':'New Study Guide';
  show('end');setDepth(r.score);
  $('endDepth').textContent=fmt(r.score)+' pts';
  $('endZone').textContent=`${r.hist.length?`${avgOf(r)} average`:''}${best&&r.score>0?' · new personal best':''}`;
  $('sum').innerHTML=r.hist.map(h=>{const T=h.t>=0?TIERS[h.t]:null;return`<div style="--c:${T?T.c:'#334'}"><i></i><span>${esc(h.q)}</span><em>${T?T.n:h.t===-2?'No points':'No answer'}</em><b>${fmt(h.pts)}</b></div>`}).join('');
  $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(r.score/Math.max(1,r.hist.length)/25)))}
-function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Institution${dly?` Daily #${dailyNo(r.date)}`:''} · ${fmt(r.score)} pts · ${avgOf(r)} average\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
+function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Institution${dly?` Daily #${dailyNo(r.date)}`:' Study Guide'} · ${fmt(r.score)} pts · ${avgOf(r)} average\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
 function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
  $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)}</b><small>Best exam</small></div><div class="stat"><b>${st.catches}</b><small>Answers</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Answers found</small></div><div class="stat"><b>${st.tiers[4]}</b><small>Princetons</small></div></div>
  <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>`;
@@ -513,11 +514,10 @@ function snap(){hot?.snapshot?.(()=>({run:S.run,screen:document.querySelector('.
 $('f').addEventListener('submit',submit);
 $('goDive').addEventListener('click',()=>{ac();sfx.ping();S.run&&!S.run.done&&S.run.mode==='dive'?play():newRun('dive')});
 $('goDaily').addEventListener('click',goDaily);
-$('goEndless').addEventListener('click',()=>{ac();sfx.ping();newRun('endless')});
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const on=S.kinds.includes(k);if(on&&S.kinds.length===1)return;S.kinds=on?S.kinds.filter(x=>x!==k):[...S.kinds,k];save();b.setAttribute('aria-pressed',!on)});
 $('giveup').addEventListener('click',()=>{const c=S.run.cur;c.gaveUp=1;sfx.miss();finish('drown')});
 $('quit').addEventListener('click',()=>{if(S.run&&S.run.mode==='daily'){save();home();return}if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
-$('again').addEventListener('click',()=>{sfx.ping();newRun(S.run?.mode==='endless'?'endless':'dive')});
+$('again').addEventListener('click',()=>{sfx.ping();newRun('dive')});
 $('home2').addEventListener('click',home);
 $('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());$('shareMsg').textContent='Copied. Paste it anywhere.'}catch(e){$('shareMsg').textContent=shareText()}});
 $('logBtn').addEventListener('click',logbook);
