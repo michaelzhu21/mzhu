@@ -529,6 +529,24 @@ for (const l of D.locations) {
   const rec = { i, name, regions: new Set([l.region]), town: /(City|Town|Village|Island)$/.test(name) };
   placeSeen.set(k, rec); places.push(rec);
 }
+// Well-known places the location tables lack: [name, region, fame, aliases]
+const EXTRA_PLACES = [
+  ['Silph Co.', 'kanto', 82, 'Silph Company,Silph Co'], ['Celadon Department Store', 'kanto', 74, 'Celadon Dept. Store,Celadon Mall'], ['Underground Path', 'kanto', 66], ['Fighting Dojo', 'kanto', 70],
+  ['Cycling Road', 'kanto', 76, 'Bike Road'], ['Rocket Hideout', 'kanto', 70, 'Team Rocket Hideout,Rocket Game Corner Hideout'], ['Olivine Lighthouse', 'johto', 70, 'Glitter Lighthouse'],
+  ['Weather Institute', 'hoenn', 68], ['Trick House', 'hoenn', 68], ['Aqua Hideout', 'hoenn', 66, 'Team Aqua Hideout'], ['Devon Corporation', 'hoenn', 72, 'Devon Corp.,Devon Corp,Devon Company'],
+  ['Grand Underground', 'sinnoh', 70, 'Sinnoh Underground'], ['Ramanas Park', 'sinnoh', 60], ['Galaxy Hall', 'hisui', 60], ['Obsidian Fieldlands', 'hisui', 68], ['Crimson Mirelands', 'hisui', 64],
+  ['Cobalt Coastlands', 'hisui', 64], ['Coronet Highlands', 'hisui', 64], ['Alabaster Icelands', 'hisui', 64], ['Pokémon World Tournament', 'unova', 66, 'PWT'], ['Blueberry Academy', 'unova', 72, 'Blueberry'],
+  ['Terarium', 'unova', 66], ['Sea Spirit\u2019s Den', 'kalos', 58, "Sea Spirit's Den,Sea Spirits Den"], ['Battle Maison', 'kalos', 60], ['Hotel Z', 'kalos', 62], ['Festival Plaza', 'alola', 66],
+  ['Wild Area', 'galar', 80], ['Rose Tower', 'galar', 62, 'Rose of the Rondelands'], ['Route 9 Tunnel', 'galar', 56], ['Isle of Armor', 'galar', 76, 'The Isle of Armor'], ['Crown Tundra', 'galar', 76, 'The Crown Tundra'],
+  ['Wyndon Stadium', 'galar', 66], ['Area Zero Underdepths', 'paldea', 58], ['Great Crater of Paldea', 'paldea', 64, 'Paldea Crater,Great Crater'], ['Colonnade Hollow', 'paldea', 52], ['Fury Falls', 'paldea', 52],
+];
+for (const [name, region, pf, al] of EXTRA_PLACES) {
+  const k = name.toLowerCase();
+  if (placeSeen.has(k)) { placeSeen.get(k).regions.add(region); continue; }
+  const i = E.add('l:' + k, 'l', name, al ? al.split(',') : [], pf, { name });
+  const rec = { i, name, regions: new Set([region]), town: false };
+  placeSeen.set(k, rec); places.push(rec);
+}
 const inRegions = rs => places.filter(p => [...p.regions].some(r => rs.includes(r))).map(p => p.i);
 families.push({ name: 'places', fn: () => [
   { cat: 'world', text: 'Name a place from any Pokémon region (no numbered routes)', hint: 'Towns, cities, caves, forests, towers, islands, lakes… from Kanto to Paldea.', ids: places.map(p => p.i), score: pop, max: 2000 },
