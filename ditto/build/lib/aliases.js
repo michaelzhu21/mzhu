@@ -37,6 +37,10 @@ for (const f of Dex.species.all()) {
   for (const w of pre) { alias(i, w + ' ' + n); alias(i, n + ' ' + w); }
 }
 
+// "Hidden Power Fire" and friends are all Hidden Power.
+if (E.has('m:hiddenpower')) for (const t of ['Fire', 'Water', 'Grass', 'Electric', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'])
+  alias(E.id('m:hiddenpower'), 'Hidden Power ' + t);
+
 const SHORT = {
   'm:earthquake': ['EQ'], 'm:thunderbolt': ['T-Bolt', 'TBolt'], 'm:dragondance': ['DD'], 'm:swordsdance': ['SD'], 'm:stealthrock': ['SR', 'Rocks'],
   'm:closecombat': ['CC'], 'm:nastyplot': ['NP'], 'm:calmmind': ['CM'], 'm:quiverdance': ['QD'], 'm:substitute': ['Sub'], 'm:willowisp': ['Wisp', 'WoW'],

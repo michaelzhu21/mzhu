@@ -638,10 +638,12 @@ function ask() {
   $('cbody').classList.remove('out', 'in'); void $('cbody').offsetWidth; $('cbody').classList.add('in');
   clearInterval(tick);
   $('timer').classList.remove('spent');
+  // Long prompts get a little reading time on top of the timer setting.
+  G.full = G.secs ? G.secs + Math.min(6, Math.max(0, Math.round((PROMPTS[G.list[G.at]].t.length - 80) / 15))) : 0;
   if (G.secs) {
-    let left = G.secs;
+    let left = G.full;
     // the clock runs from when this prompt was first shown, even across reloads
-    if (G.rec.askIdx === G.at && G.rec.askAt) left = Math.max(0, G.secs - (Date.now() - G.rec.askAt) / 1000);
+    if (G.rec.askIdx === G.at && G.rec.askAt) left = Math.max(0, G.full - (Date.now() - G.rec.askAt) / 1000);
     else { G.rec.askIdx = G.at; G.rec.askAt = Date.now(); save(); }
     deadline = performance.now() + left * 1000;
     $('secs').hidden = false;
@@ -651,7 +653,7 @@ function ask() {
 }
 function run() {
   const left = Math.max(0, deadline - performance.now()) / 1000;
-  $('tfill').style.transform = 'scaleX(' + (left / G.secs) + ')';
+  $('tfill').style.transform = 'scaleX(' + (left / G.full) + ')';
   $('timer').classList.toggle('low', left <= 5);
   $('secs').textContent = Math.ceil(left);
   $('secs').classList.toggle('low', left <= 5 && left > 0);
