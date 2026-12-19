@@ -42,7 +42,7 @@ mask:linear-gradient(#000,transparent);-webkit-mask:linear-gradient(#000,transpa
 .plk{position:absolute;left:var(--l);top:var(--t);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 10px 3px var(--c);opacity:0;animation:twinkle var(--dur) ease-in-out var(--del) infinite,drift calc(var(--dur)*3) ease-in-out var(--del) infinite alternate;pointer-events:none}
 @keyframes twinkle{0%,100%{opacity:0}50%{opacity:calc(.25 + var(--d)*.7)}}
 @keyframes drift{to{translate:var(--dx) var(--dy)}}
-#pcard{animation:glowcycle 9s linear infinite}
+#pcard{animation:glowcycle 9s linear infinite;flex-shrink:0}
 @keyframes glowcycle{0%,100%{box-shadow:0 0 30px -6px var(--t0),inset 0 0 0 1px rgba(255,201,4,.25)}33%{box-shadow:0 0 30px -6px var(--t3),inset 0 0 0 1px rgba(74,134,255,.25)}66%{box-shadow:0 0 30px -6px var(--t2),inset 0 0 0 1px rgba(250,90,30,.25)}}
 .btn{position:relative;overflow:hidden}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
@@ -152,6 +152,15 @@ form{display:flex;gap:8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .ghost{color:var(--mute);text-decoration:underline;min-height:44px;padding:0 6px}
 /* catch */
+/* transitions: the card eases to its new height, new parts fade up in turn, old ones fade out first */
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}}
+#result.enter .row{animation:fadeup .35s .1s both}
+#result.enter .board .tr{animation:fadeup .4s both;animation-delay:calc(.2s + var(--n,0)*.06s)}
+#askArea.enter{animation:fadeup .35s .12s both}
+#pcard.out .q,#pcard.out #askArea,#pcard.out #result,#pcard.out .meta{opacity:0;transform:translateY(-8px);transition:opacity .18s ease-in,transform .18s ease-in}
+#end.on .wrap>*{animation:fadeup .45s both}
+#end.on .wrap>:nth-child(2){animation-delay:.08s}#end.on .wrap>:nth-child(3){animation-delay:.16s}#end.on .wrap>:nth-child(4){animation-delay:.26s}#end.on .wrap>:nth-child(5){animation-delay:.36s}
+@media (prefers-reduced-motion:reduce){#result.enter .row,#result.enter .board .tr,#askArea.enter,#end.on .wrap>*{animation:none}}
 .catch{display:flex;align-items:center;gap:16px;margin:4px 0 6px;animation:slidein .35s ease-out}
 @keyframes slidein{from{opacity:0;transform:translateY(10px)}}
 .catch .badge{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -212,12 +221,12 @@ form{display:flex;gap:8px}
    <div class="modes"><button class="btn" id="goDive">Study Guide · 7 questions</button></div>
    <div class="chips" id="kinds" role="group" aria-label="Question types"></div>
    <div class="stats" id="stats"></div>
-   <p class="how">You have 25 seconds per question: guess as often as you like before time runs out, and small typos get autocorrected. Your first real answer locks in and scores by its rarity: UCF 10, FSU 30, UF 60, Duke 85, Princeton 100. No streaks, no multipliers.</p>
+   <p class="how">You have 25 seconds per question: guess as often as you like before time runs out, and small typos get autocorrected. Your first real answer locks in and scores by its rarity: UCF 10, FSU 30, UF 60, Duke 85, Princeton 100. Only a handful of answers are UCF, and each question has exactly one Princeton. No streaks, no multipliers.</p>
   </div>
  </section>
 
  <section id="play" class="scr">
-  <div class="hud"><button class="ico" id="quit" aria-label="Leave the exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><div class="depth" id="depth">0<small>pts</small></div><div class="zone" id="zone">Name something rare</div></div><span class="grow"></span><button class="ico snd" aria-label="Sound on"></button></div>
+  <div class="hud"><div><div class="depth" id="depth">0<small>pts</small></div><div class="zone" id="zone">Name something rare</div></div><span class="grow"></span><button class="ico snd" aria-label="Sound on"></button></div>
   <div class="card" id="pcard">
    <div class="meta"><span id="pnum"></span><span id="pinfo"></span></div>
    <h2 class="q" id="q"></h2>
@@ -279,15 +288,18 @@ const isPeople=p=>(p.k==='people'||(p.k==='sports'&&/player|athlete|Hall of Fame
 /* letter-twist prompts: {d:parent prompt, r:pattern on the folded primary name}; answers and rarity come from the parent */
 let PQM=null;const PQ=()=>PQM||(PQM=new Map(PROMPTS.map(x=>[x.q,x])));
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const capsN=n=>{const r=Math.round,c=(v,a,b)=>Math.min(Math.max(a,r(n*v)),b);return[c(.03,5,15),c(.07,10,40),c(.15,15,100),c(.25,25,250)]};
+const capsN=n=>{const r=Math.round,c=(v,a,b)=>Math.min(Math.max(a,r(n*v)),b);return[5,c(.07,10,40),c(.15,15,100)]};
 // the entry with its fitting name first, or null; an alternate name counts only if it extends the main one
 function fits(e,rx){const ns=e.split('/'),p0=fold(ns[0]);for(let i=0;i<ns.length;i++){const f=fold(ns[i]);if((i===0||f.includes(p0)||p0.includes(f))&&rx.test(f))return[ns[i],...ns.slice(0,i),...ns.slice(i+1)].join('/')}return null}
 function derive(p){if(p.t)return p;const par=PQ().get(p.d),rx=new RegExp(p.r),m=[],L=new Set(p.l.split('/'));
  const isL=e=>{const ns=e.split('/');return ns.length===L.size&&ns.every(n=>L.has(n))};
- par.t.forEach((s,ti)=>{if(s)for(const e of s.split('|')){if(isL(e))continue;const f=fits(e,rx);if(f)m.push([f,ti])}});
+ par.t.forEach((s,ti)=>{if(s)for(const e of s.split('|')){if(isL(e))continue;const f=fits(e,rx);if(f)m.push([f,Math.min(ti,3)])}});
+ {const f=!isL(par.l)&&fits(par.l,rx);if(f)m.push([f,3])}
  const T=[[],[],[],[],[]];
- if(m.length<120)for(const [e,ti] of m)T[ti].push(e);
- else{const c=capsN(m.length),cut=[c[0],c[0]+c[1],c[0]+c[1]+c[2],c[0]+c[1]+c[2]+c[3]];m.forEach(([e],i)=>{let k=0;while(k<4&&i>=cut[k])k++;T[k].push(e)})}
+ if(m.length<120){for(const [e,ti] of m)T[ti].push(e);
+  // a twist keeps at least 3 UCFs: the best-known answers that fit it (each tier lists its best-known first)
+  for(const k of [1,2,3])while(T[0].length<3&&T[k].length)T[0].push(T[k].shift())}
+ else{const c=capsN(m.length),cut=[c[0],c[0]+c[1],c[0]+c[1]+c[2]];m.forEach(([e],i)=>{let k=0;while(k<3&&i>=cut[k])k++;T[k].push(e)})}
  p.t=T.map(a=>a.join('|'));return p}
 function index(p){
  if(p._m)return p;
@@ -299,6 +311,7 @@ function index(p){
  for(const e of E)for(const a of e.n){const k=nk(a);if(k&&!M.has(k))M.set(k,e)}
  for(const e of E)for(const a of e.n){const t=toks(a);for(const k of strip(t))put2(k,e);if(isPeople(p)&&t.length>1){let i=t.length-1;while(i>0&&PARTS.has(t[i-1]))i--;put2(t.slice(i).join(''),e)}}
  p._E=E;p._m=M;p._m2=M2;return p}
+const wordTier=(p,w,dt)=>w===p.l?4:(p._u||(p._u=new Set((p.u||'').split(' ')))).has(w)?0:dt===0?1:dt===4?3:dt;
 function dictMap(){if(DICTM)return DICTM;DICTM=new Map();DC.dict.forEach((s,ti)=>{for(const w of s.split(' '))DICTM.set(w,ti)});return DICTM}
 // returns {e:entry,t,name,interp} | {amb:[names]} | {miss:'reason'}
 function judge(p,raw){
@@ -310,7 +323,7 @@ function judge(p,raw){
    if(max)for(const [x] of d){if(Math.abs(x.length-w.length)>max||!rx.test(x))continue;const dd=lev(w,x,max);if(dd<best){best=dd;hit=[x]}else if(dd===best)hit.push(x)}
    hit.sort((a,b)=>d.get(a)-d.get(b));if(best<=max&&(hit.length===1||d.get(hit[0])<d.get(hit[1]))){w=hit[0];interp=1}else return{miss:'Not in the dictionary.'}}
   if(!(p._rx||(p._rx=new RegExp(p.x))).test(w))return{miss:"Real word, but it doesn't fit the rule."};
-  const t=d.get(w);return{e:{n:[w],t},t,name:w,interp}}
+  const t=wordTier(p,w,d.get(w));return{e:{n:[w],t},t,name:w,interp}}
  index(p);const t=toks(raw),k=t.join('');if(!k)return{miss:'empty'};
  const tries=[k,...strip(t)],tries2=[];for(const x of tries)for(const y of sing(x))tries2.push(y);
  for(const x of [...tries,...tries2]){const e=p._m.get(x);if(e)return{e,t:e.t,name:e.n[0]}}
@@ -467,8 +480,14 @@ function finish(how){const r=S.run,c=r.cur,p=P();c.stage='done';c.how=how;c.end=
  r.hist.push({q:p.q,t:how==='drown'?-1:(c.deep&&!c.deep.fail?c.deep.t:(how==='lost'?-2:c.c?c.c.t:-1)),pts:c.pts});
  if(how==='drown')r.streak=0;
  if(how==='deep'){sfx.catch(c.deep.t);bubbles($('pcard'),20)}
- save();play();countUp()}
+ save();$('result').classList.add('enter');morph(play);countUp()}
 function countUp(){const r=S.run,el=$('depth'),to=Math.round(r.score);let from=parseInt(el.textContent.replace(/\D/g,''))||0;if(reduce||from===to){el.innerHTML=fmt(to)+'<small>pts</small>';return}const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);el.innerHTML=fmt(from+(to-from)*(1-(1-k)**3))+'<small>pts</small>';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+// run fn, then ease the card from its old height to its new one
+function morph(fn){const el=$('pcard'),h0=el.offsetHeight;fn();if(reduce||!$('play').classList.contains('on'))return;const h1=el.offsetHeight;if(Math.abs(h1-h0)<3)return;
+ el.style.height=h0+'px';el.style.overflow='hidden';void el.offsetHeight;el.style.transition='height .4s cubic-bezier(.2,.8,.2,1)';el.style.height=h1+'px';
+ clearTimeout(el._mt);el._mt=setTimeout(()=>{el.style.height=el.style.overflow=el.style.transition=''},420)}
+// fade the card's contents out, then go on
+function leave(fn){if(reduce){fn();return}const el=$('pcard');el.classList.add('out');setTimeout(()=>{el.classList.remove('out');fn()},180)}
 function shake(){const e=$('pcard');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 
 function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
@@ -478,19 +497,19 @@ function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
  if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Time’s up</div><div><h3>${c.gaveUp?'Skipped':'Time ran out'}</h3><div class="pts">No points for this question.</div></div></div>`;
  if(c.stage==='done'){const last=r.i>=NQ;h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your grade':'Next question'}</button></div>`+board(p,c)}
  $('result').innerHTML=h;
- $('nextBtn')?.addEventListener('click',()=>{sfx.tick();const last=r.i>=NQ;last?endRun():nextPrompt()});
+ $('nextBtn')?.addEventListener('click',e=>{if(e.currentTarget.disabled)return;e.currentTarget.disabled=true;sfx.tick();const last=r.i>=NQ;leave(()=>last?endRun():morph(()=>{$('result').classList.remove('enter');nextPrompt();$('askArea').classList.remove('enter');void $('askArea').offsetWidth;$('askArea').classList.add('enter')}))});
  for(const b of document.querySelectorAll('.more[data-all]'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()})}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const chips=(arr,me)=>arr.map(a=>`<span class="${nk(a)===me?'me':''}">${esc(cap(a))}</span>`).join('');
 function board(p,c){
  let rows;
- if('x' in p){const rx=p._rx||(p._rx=new RegExp(p.x));rows=DC.dict.map(s=>s.split(' ').filter(w=>rx.test(w)))}
+ if('x' in p){const rx=p._rx||(p._rx=new RegExp(p.x));rows=[[],[],[],[],[]];DC.dict.forEach((s,dt)=>{for(const w of s.split(' '))if(rx.test(w))rows[wordTier(p,w,dt)].push(w)});rows[0]=(p.u||'').split(' ').filter(Boolean)}
  else{index(p);rows=[0,1,2,3,4].map(t=>p._E.filter(e=>e.t===t).map(e=>e.n[0]))}
  const got=new Set([c.c&&nk(c.c.name),c.deep&&!c.deep.fail&&nk(c.deep.name)].filter(Boolean));
  let h='<div class="board">';
  rows.forEach((arr,t)=>{if(!arr.length)return;const T=TIERS[t];const mine=arr.filter(a=>got.has(nk(a)));const meKey=mine[0]?nk(mine[0]):'';
   const LIM=t<2?40:30;let shown=arr.slice(0,LIM);if(mine.length&&!shown.some(a=>got.has(nk(a))))shown=[mine[0],...shown.slice(0,LIM-1)];
-  h+=`<div class="tr" style="--c:${T.c}"><h4>${T.n} <small>+${T.p} · ${fmt(arr.length)} answers</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>${arr.length>1500?`Show 1,500 of ${fmt(arr.length)}`:`Show all ${fmt(arr.length)}`}</button>`:''}</div>`});
+  h+=`<div class="tr" style="--c:${T.c};--n:${t}"><h4>${T.n} <small>+${T.p} · ${fmt(arr.length)} answer${arr.length===1?'':'s'}</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>${arr.length>1500?`Show 1,500 of ${fmt(arr.length)}`:`Show all ${fmt(arr.length)}`}</button>`:''}</div>`});
  return h+'</div>'}
 function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=true;S.stats.dives++;best=r.score>S.stats.best;if(best)S.stats.best=r.score;
   if(r.mode==='daily'){S.daily={date:r.date,run:r,done:1,score:r.score};const k=S.dstreak||{n:0,best:0};k.n=k.last===yesterday(r.date)?k.n+1:k.last===r.date?k.n:1;k.last=r.date;k.best=Math.max(k.best||0,k.n);S.dstreak=k}
@@ -516,7 +535,6 @@ $('goDive').addEventListener('click',()=>{ac();sfx.ping();S.run&&!S.run.done&&S.
 $('goDaily').addEventListener('click',goDaily);
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;const on=S.kinds.includes(k);if(on&&S.kinds.length===1)return;S.kinds=on?S.kinds.filter(x=>x!==k):[...S.kinds,k];save();b.setAttribute('aria-pressed',!on)});
 $('giveup').addEventListener('click',()=>{const c=S.run.cur;c.gaveUp=1;sfx.miss();finish('drown')});
-$('quit').addEventListener('click',()=>{if(S.run&&S.run.mode==='daily'){save();home();return}if(S.run&&S.run.hist.length)endRun();else{S.run=null;save();home()}});
 $('again').addEventListener('click',()=>{sfx.ping();newRun('dive')});
 $('home2').addEventListener('click',home);
 $('share').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());$('shareMsg').textContent='Copied. Paste it anywhere.'}catch(e){$('shareMsg').textContent=shareText()}});
