@@ -9,12 +9,13 @@ const list = [];        // {k, n, al[], pop, ref}
 const byKey = new Map(); // key -> index
 
 const byNorm = new Map(); // kind + spelling-free name -> index, so "Poke Ball" and "Poké Ball" are one answer
-const normName = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const normName = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/♀/g, 'f').replace(/♂/g, 'm').replace(/[^a-z0-9]/g, '');
 function add(key, kind, name, aliases, pop, ref) {
   if (byKey.has(key)) return byKey.get(key);
   const nk = kind + normName(name);
   if (byNorm.has(nk)) {
     const j = byNorm.get(nk), e = list[j];
+    if (process.env.DITTO_MERGES) console.error('merge', kind, JSON.stringify(e.n), '<-', JSON.stringify(name));
     // keep the official spelling on display (Poké, curly apostrophes, hyphens)
     if (/[é’-]/.test(name) && !/[é’-]/.test(e.n)) { e.al.push(e.n); e.n = name; }
     for (const a of [name, ...(aliases || [])]) if (a && a !== e.n && !e.al.includes(a)) e.al.push(a);

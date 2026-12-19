@@ -7,6 +7,7 @@ require('./lib/world'); // places and people (adds entities + families)
 require('./lib/families2');
 require('./lib/families3');
 require('./lib/families4');
+require('./lib/aliases');
 const { families } = require('./lib/families');
 
 const MIN = 200, MAX = 650;
