@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ditto.io</title>
+<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more. Each daily run has seven prompts with 25 seconds each, covering types, matchups, moves, learnsets, stats, Pokédex numbers, names, Abilities, items, places and characters, plus an unlimited practice mode with category and generation filters. A red Pokédex-style housing frames a clean white screen with five rarity tiers from Common to Shiny. A rare-answer trivia game in the vein of Krillion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121316);--ink:light-dark(#16171a,#eeeff1);--mut:light-dark(#5d626b,#a4a9b1);
+--card:light-dark(#f3f4f6,#1c1d22);--line:light-dark(#dcdfe4,#30333a);--field:light-dark(#ffffff,#16171b);
+--red:light-dark(#e1262d,#c71f27);--redk:light-dark(#b81c22,#8f141a);--house:light-dark(#e1262d,#7d1219);
+--t0:#8b919a;--t1:#2f9e4f;--t2:#2a76e0;--t3:#8a52d6;--t4:#e0a300;--miss:light-dark(#c4c8ce,#3c3f46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+h1,h2,h3{font-family:"Chakra Petch",Figtree,sans-serif;line-height:1.08;margin:0}
+
+/* housing */
+header{background:var(--house);color:#fff;padding:12px max(16px,env(safe-area-inset-left)) 12px;position:relative;z-index:3}
+.bar{max-width:1080px;margin:auto;display:flex;align-items:center;gap:12px}
+.lens{width:42px;height:42px;border-radius:50%;flex:none;background:radial-gradient(circle at 34% 32%,#d9f3ff 0 9%,#5ec4ff 10% 38%,#1d74d8 39% 70%,#0f4a9c 71%);box-shadow:0 0 0 4px #fff,0 0 0 6px rgba(0,0,0,.22)}
+.leds{display:flex;gap:6px;align-self:flex-start;margin-top:2px}
+.leds i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+.leds i:nth-child(1){background:#ff5a5f}.leds i:nth-child(2){background:#ffd23f}.leds i:nth-child(3){background:#4cd964}
+.logo{font:700 clamp(24px,3.4vw,30px)/1 "Chakra Petch",sans-serif;letter-spacing:.01em;margin:0 0 0 4px;background:none;border:0;padding:4px 0;color:#fff}
+.logo b{font-weight:700;opacity:.72}
+.hbtns{margin-left:auto;display:flex;gap:8px}
+.hb{border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.08);color:#fff;border-radius:12px;min-height:42px;padding:6px 12px;font-weight:700}
+.hb:hover{background:rgba(0,0,0,.18)}
+.hinge{height:14px;background:var(--redk);position:relative}
+.hinge::after{content:"";position:absolute;left:0;right:0;top:5px;height:4px;background:rgba(0,0,0,.18)}
+
+main{max-width:1080px;margin:auto;padding:22px max(16px,env(safe-area-inset-left)) 48px}
+.screen{display:none}.screen.on{display:block}
+
+/* buttons */
+.btn{border:0;border-radius:14px;min-height:50px;padding:10px 20px;font-weight:800;font-size:17px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn:hover{border-color:var(--mut)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.go:hover{background:var(--redk);border-color:var(--redk)}
+.btn.sm{min-height:44px;font-size:15px;padding:8px 14px}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;padding:12px 0 8px}
+.hero h1{font-size:clamp(34px,5.4vw,52px)}
+.lede{font-size:18px;color:var(--mut);margin:14px 0 22px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;color:var(--mut);font-size:15px}
+.meta b{font:700 22px "Chakra Petch",sans-serif;color:var(--ink);margin-right:5px}
+.ladder{background:var(--card);border-radius:22px;padding:18px;border:2px solid var(--line)}
+.ladder h3{font-size:15px;font-family:Figtree,sans-serif;color:var(--mut);font-weight:700;margin:0 0 10px}
+.rung{display:grid;grid-template-columns:118px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:8px 0}
+.rung span{font-weight:700}
+.rung i{display:block;height:26px;border-radius:8px;background:var(--c)}
+.rung em{font:700 18px "Chakra Petch",sans-serif;font-style:normal;text-align:right}
+.rung small{grid-column:2/4;color:var(--mut);font-size:13px;margin-top:-6px}
+.shinybar{background:linear-gradient(90deg,#f7c600,#ffe680,#f7c600)!important;position:relative;overflow:hidden}
+.done-note{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:15px}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.how div{border-top:3px solid var(--ink);padding-top:10px}
+.how h3{font-size:19px;margin-bottom:4px}
+.how p{margin:0;color:var(--mut);font-size:15px}
+
+/* play */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pips{display:flex;gap:7px}
+.pip{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.pip.now{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset,0 0 0 4px var(--red) inset}
+.pip.t0{background:var(--t0);border-color:var(--t0)}.pip.t1{background:var(--t1);border-color:var(--t1)}.pip.t2{background:var(--t2);border-color:var(--t2)}.pip.t3{background:var(--t3);border-color:var(--t3)}.pip.t4{background:var(--t4);border-color:var(--t4)}.pip.tm{background:var(--miss);border-color:var(--miss)}
+.score{margin-left:auto;font:700 22px "Chakra Petch",sans-serif}
+.score small{font:600 14px Figtree,sans-serif;color:var(--mut);margin-left:4px}
+.mode{font-size:14px;font-weight:700;color:var(--mut)}
+.card{border:3px solid var(--ink);border-radius:22px;overflow:hidden;background:var(--bg)}
+.timer{height:10px;background:var(--card);position:relative}
+.timer i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--ink);transform-origin:left}
+.timer.low i{background:var(--red)}
+.ptxt{padding:clamp(18px,3vw,30px) clamp(16px,3vw,30px) 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);background:var(--card);border-radius:99px;padding:3px 10px}
+.prompt{font-size:clamp(26px,4.2vw,40px);margin:10px 0 8px;font-weight:700;text-wrap:balance}
+.prompt.long{font-size:clamp(21px,3.2vw,32px)}
+.hint{color:var(--mut);font-size:15px;margin:0;max-width:52em}
+.form{display:flex;gap:10px;padding:16px clamp(16px,3vw,30px) 8px}
+.form input{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--field);padding:10px 16px;font-size:20px;font-weight:600}
+.form input:focus{border-color:var(--ink);outline:none}
+.form .btn{min-width:110px}
+.fb{min-height:28px;padding:0 clamp(16px,3vw,30px) 4px;font-weight:600;font-size:15px}
+.fb.bad{color:var(--red)}
+.under{display:flex;align-items:center;gap:12px;padding:4px clamp(16px,3vw,30px) 18px;color:var(--mut);font-size:14px}
+.under .secs{font:700 26px "Chakra Petch",sans-serif;color:var(--ink);margin-left:auto}
+.under .secs.low{color:var(--red)}
+.link{background:none;border:0;padding:10px 0;color:var(--mut);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.shake{animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+/* reveal */
+.res{padding:clamp(18px,3vw,30px)}
+.tierbig{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:8px 16px;color:#fff;font:700 24px "Chakra Petch",sans-serif;background:var(--c)}
+.badge.miss{background:var(--miss);color:var(--ink)}
+.pts{font:700 44px "Chakra Petch",sans-serif}
+.said{font-size:18px;margin:10px 0 2px}
+.said b{font-size:22px}
+.rank{color:var(--mut);font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.col{background:var(--card);border-radius:16px;padding:12px 14px}
+.col h3{font:700 14px Figtree,sans-serif;color:var(--mut);margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.col p{margin:0;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.tsym{font-style:normal}
+details.all{margin-top:14px;border-top:2px solid var(--line);padding-top:8px}
+details.all summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.alllist h4{margin:14px 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}
+.alllist p{margin:0;color:var(--mut);font-size:15px;line-height:1.7}
+.alllist mark{background:var(--t4);color:#111;border-radius:4px;padding:0 3px}
+.next{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* results */
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(18px,4vw,40px);align-items:start}
+.big{font:700 clamp(56px,10vw,96px)/1 "Chakra Petch",sans-serif}
+.big small{font-size:.32em;color:var(--mut)}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px}
+.row .dot{width:18px;height:18px}
+.row p{margin:0;font-size:14px;color:var(--mut)}
+.row b{display:block;font-size:16px}
+.row em{font:700 20px "Chakra Petch",sans-serif;font-style:normal}
+.share{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toast{font-weight:700;color:var(--t1)}
+
+/* dialogs */
+dialog{border:0;border-radius:22px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,10,12,.55)}
+.dh{background:var(--house);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.dh h2{font-size:22px}
+.dh .x{margin-left:auto;background:none;border:2px solid rgba(255,255,255,.55);color:#fff;border-radius:10px;min-width:44px;min-height:44px;font-weight:800;font-size:18px}
+.db{padding:16px 18px 20px;max-height:min(70vh,680px);overflow:auto}
+.db p{margin:0 0 10px}
+.opt h3{font:700 15px Figtree,sans-serif;margin:14px 0 8px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.tg{border:2px solid var(--line);background:var(--bg);border-radius:99px;min-height:44px;padding:6px 14px;font-weight:700;font-size:15px}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.statgrid div{background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.statgrid b{display:block;font:700 26px "Chakra Petch",sans-serif}
+.statgrid span{font-size:13px;color:var(--mut)}
+.dist .rung{grid-template-columns:118px minmax(0,1fr) 44px}
+
+.loading{padding:40px 0;color:var(--mut);font-weight:600}
+
+@media (max-width:760px){
+  .hero,.sum{grid-template-columns:minmax(0,1fr)}
+  .how{grid-template-columns:minmax(0,1fr)}
+  .form .btn{min-width:0;padding:8px 16px}
+  .leds{display:none}
+  .pip{width:16px;height:16px}.pips{gap:5px}
+  .mode{order:3;flex-basis:100%;margin-top:-6px}
+  .lens{width:34px;height:34px}
+}
+@media (max-width:420px){.hb.wide{display:none}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.timer i{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="lens" aria-hidden="true"></span>
+    <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button class="logo" id="home-btn" aria-label="ditto.io home">ditto<b>.io</b></button>
+    <div class="hbtns">
+      <button class="hb wide" id="how-btn">How to play</button>
+      <button class="hb" id="stats-btn">Stats</button>
+    </div>
+  </div>
+</header>
+<div class="hinge" aria-hidden="true"></div>
+
+<main>
+  <!-- HOME -->
+  <section class="screen on" id="s-home">
+    <div class="hero">
+      <div>
+        <h1>Name the Pokémon answer nobody else thinks of.</h1>
+        <p class="lede">Every prompt has hundreds of right answers. Seven prompts, 25 seconds each, and the rarer your answer, the more it's worth.</p>
+        <div class="cta">
+          <button class="btn go" id="daily-btn" disabled>Loading Pokédex…</button>
+          <button class="btn" id="practice-btn" disabled>Practice</button>
+        </div>
+        <div id="daily-note"></div>
+        <div class="meta" id="home-meta"></div>
+      </div>
+      <div class="ladder" aria-label="Rarity tiers">
+        <h3>Five rarities, scored by how few people would say it</h3>
+        <div id="ladder"></div>
+      </div>
+    </div>
+    <div class="how">
+      <div><h3>One answer per prompt</h3><p>Type any answer that fits. Wrong guesses just cost time, so keep firing until the clock runs out.</p></div>
+      <div><h3>Rare beats right</h3><p>Pikachu is Common. Dig deeper — the single most obscure answer to each prompt is the Shiny, worth 100.</p></div>
+      <div><h3>Same run for everyone</h3><p>The daily run resets at midnight. Practice mode is unlimited, with category and generation filters.</p></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="s-play">
+    <div class="top">
+      <div class="pips" id="pips"></div>
+      <span class="mode" id="mode-label"></span>
+      <div class="score" id="score">0<small>pts</small></div>
+    </div>
+    <div class="card" id="play-card">
+      <div class="timer" id="timer"><i id="timer-fill"></i></div>
+      <div id="ask">
+        <div class="ptxt">
+          <span class="chip" id="p-cat"></span>
+          <h2 class="prompt" id="p-text"></h2>
+          <p class="hint" id="p-hint"></p>
+        </div>
+        <form class="form" id="guess-form" autocomplete="off">
+          <input id="guess" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type an answer…" aria-label="Your answer">
+          <button class="btn go" type="submit">Submit</button>
+        </form>
+        <div class="fb" id="fb" role="status" aria-live="polite"></div>
+        <div class="under">
+          <button class="link" id="pass-btn" type="button">Pass</button>
+          <span id="n-answers"></span>
+          <span class="secs" id="secs"></span>
+        </div>
+      </div>
+      <div id="reveal" class="res" hidden></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="s-done">
+    <div class="sum">
+      <div>
+        <span class="chip" id="d-label"></span>
+        <div class="big" id="d-score"></div>
+        <p class="lede" id="d-line"></p>
+        <div class="share">
+          <button class="btn go" id="share-btn">Copy result</button>
+          <button class="btn" id="again-btn">Practice</button>
+          <button class="btn" id="home2-btn">Home</button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+        <p class="rank" id="d-next"></p>
+      </div>
+      <div class="rows" id="d-rows"></div>
+    </div>
+  </section>
+  <div class="loading" id="loading">Loading 1,000+ prompts and their answer lists…</div>
+</main>
+
+<dialog id="dlg-practice" aria-labelledby="pr-title">
+  <div class="dh"><h2 id="pr-title">Practice</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="db opt">
+    <p>Unlimited prompts, no streaks on the line. Pick what to drill.</p>
+    <h3>Categories</h3><div class="toggles" id="pr-cats"></div>
+    <h3>Generation focus</h3><div class="toggles" id="pr-gens"></div>
+    <h3>Timer</h3><div class="toggles" id="pr-timer"></div>
+    <h3>Length</h3><div class="toggles" id="pr-len"></div>
+    <p class="rank" id="pr-count"></p>
+    <div class="next"><button class="btn go" id="pr-start">Start practice</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-how" aria-labelledby="how-title">
+  <div class="dh"><h2 id="how-title">How to play</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <p>Each prompt asks for something from the Pokémon world — a Pokémon, a move, an Ability, an item, a place or a person. Hundreds of answers fit every prompt.</p>
+    <p>You get <b>25 seconds</b> and <b>one scoring answer</b>. If your answer doesn't fit, or isn't recognized, you can keep trying until time runs out. Spelling slips are forgiven when the answer is clear.</p>
+    <p>Score depends on how obscure your answer is:</p>
+    <div id="how-ladder"></div>
+    <p>Every prompt has exactly one Shiny: the single most obscure answer. The best possible run is 700.</p>
+    <p>Rarity is our estimate of how often a typical fan would say each answer — the famous ones are Common, deep cuts are Legendary.</p>
+    <p class="rank">Pokémon data from Pokémon Showdown and PokeAPI. A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company.</p>
+  </div>
+</dialog>
+
+<dialog id="dlg-stats" aria-labelledby="st-title">
+  <div class="dh"><h2 id="st-title">Your stats</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <div class="statgrid" id="st-grid"></div>
+    <h3 style="font:700 15px Figtree,sans-serif;margin:6px 0">Answers by rarity</h3>
+    <div class="dist" id="st-dist"></div>
+    <p class="rank" id="st-note"></p>
+  </div>
+</dialog>
+
+<script>
+{
+// ---------------- constants ----------------
+const TIERS = [
+  { name: 'Common', pts: 10, c: 'var(--t0)', sym: '●', emo: '⚪' },
+  { name: 'Uncommon', pts: 30, c: 'var(--t1)', sym: '◆', emo: '🟢' },
+  { name: 'Rare', pts: 60, c: 'var(--t2)', sym: '★', emo: '🔵' },
+  { name: 'Legendary', pts: 85, c: 'var(--t3)', sym: '★★', emo: '🟣' },
+  { name: 'Shiny', pts: 100, c: 'var(--t4)', sym: '✦', emo: '✨' },
+];
+const CAT_LABEL = { types: 'Types', matchups: 'Matchups', learnsets: 'Learnsets', moves: 'Moves', stats: 'Stats & size', pokedex: 'Pokédex', names: 'Names', abilities: 'Abilities', items: 'Items', world: 'People & places' };
+const KIND_WORD = { p: 'a Pokémon', f: 'a Pokémon', m: 'a move', a: 'an Ability', i: 'an item', l: 'a place', c: 'a character' };
+const ROUND = 7, DAILY_SECS = 25;
+const EPOCH = new Date(2026, 11, 19); // #1 is Dec 20, 2026
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------------- storage ----------------
+const KEY = 'ditto.v1';
+let store = { daily: {}, tiers: [0, 0, 0, 0, 0, 0], practice: { played: 0, pts: 0 }, prefs: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) store = Object.assign(store, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+// ---------------- dates ----------------
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const dayNum = d => Math.round((d - EPOCH) / 864e5);
+
+// ---------------- data ----------------
+let DATA = null, ENT = [], PROMPTS = [], INDEX = new Map(), KEYS = [];
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/♀/g, 'f').replace(/♂/g, 'm').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+
+function boot() {
+  DATA = window.DITTO;
+  ENT = DATA.e.map(([k, n, al, base]) => ({ k, n, al: al ? al.split('|') : [], base }));
+  PROMPTS = DATA.p.map(([t, c, h, tags, ids, fam, ease], i) => ({ i, t, cat: DATA.cats[c], h, tags: tags ? tags.split(',') : [], raw: ids, fam, ease }));
+  ENT.forEach((e, i) => {
+    for (const s of [e.n, ...e.al]) {
+      const k = norm(s); if (!k) continue;
+      if (!INDEX.has(k)) INDEX.set(k, []);
+      const a = INDEX.get(k); if (!a.includes(i)) a.push(i);
+    }
+    // "Mega Charizard X" also typed as "Charizard X"? keep exact; forms get a base-name fallback below.
+  });
+  KEYS = [...INDEX.keys()];
+  $('loading').hidden = true;
+  $('daily-btn').disabled = false; $('practice-btn').disabled = false;
+  renderHome();
+  resume();
+}
+
+function ids(p) {
+  if (!p.ids) { p.ids = p.raw.split(',').map(x => parseInt(x, 36)); p.rank = new Map(p.ids.map((id, r) => [id, r])); p.formLevel = p.ids.some(id => ENT[id].k === 'f'); }
+  return p.ids;
+}
+
+// tier sizes: a few Common, exactly one Shiny, the rest split 20 / 35 / 45 by rank
+function tierOf(rank, n) {
+  const common = n >= 200 ? 3 : 2;
+  if (rank < common) return 0;
+  if (rank === n - 1) return 4;
+  const rest = n - common - 1, r = rank - common;
+  const u = Math.round(rest * 0.2), ra = Math.round(rest * 0.35);
+  return r < u ? 1 : r < u + ra ? 2 : 3;
+}
+function tierCounts(n) { const c = [0, 0, 0, 0, 0]; for (let r = 0; r < n; r++) c[tierOf(r, n)]++; return c; }
+
+// ---------------- matching ----------------
+function dist(a, b, max) {
+  // Damerau-Levenshtein (optimal string alignment) with early exit
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > max) return max + 1;
+  let p2 = null, p = Array.from({ length: lb + 1 }, (_, j) => j);
+  for (let i = 1; i <= la; i++) {
+    const c = [i]; let best = i;
+    for (let j = 1; j <= lb; j++) {
+      let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+      c.push(v); if (v < best) best = v;
+    }
+    if (best > max) return max + 1;
+    p2 = p; p = c;
+  }
+  return p[lb];
+}
+function candidates(text) {
+  const k = norm(text);
+  if (!k) return { exact: [], fuzzy: [] };
+  if (INDEX.has(k)) return { exact: INDEX.get(k), fuzzy: [] };
+  const max = k.length <= 4 ? 0 : k.length <= 7 ? 1 : 2;
+  if (!max) return { exact: [], fuzzy: [] };
+  let best = max + 1, out = [];
+  for (const key of KEYS) {
+    if (Math.abs(key.length - k.length) > max) continue;
+    const d = dist(k, key, Math.min(max, best));
+    if (d < best) { best = d; out = [...INDEX.get(key)]; }
+    else if (d === best && d <= max) for (const x of INDEX.get(key)) if (!out.includes(x)) out.push(x);
+  }
+  return { exact: [], fuzzy: best <= max ? out : [] };
+}
+// returns {ok, id, msg}
+function judge(text, p) {
+  ids(p);
+  const { exact, fuzzy } = candidates(text);
+  const pool = exact.length ? exact : fuzzy;
+  if (!pool.length) return { ok: false, msg: 'Not in our Pokédex — check the spelling.' };
+  const inSet = id => p.rank.has(id);
+  // species-level prompts: a form counts as its species
+  const lift = id => (!p.formLevel && ENT[id].k === 'f' && ENT[id].base != null) ? ENT[id].base : id;
+  for (const id of pool) { const x = lift(id); if (inSet(x)) return { ok: true, id: x, fuzzy: !exact.length }; }
+  const id = pool[0], e = ENT[id];
+  const want = kindWanted(p);
+  if (want && !want.includes(e.k)) return { ok: false, msg: e.n + ' is ' + KIND_WORD[e.k] + ' — this one wants ' + KIND_WORD[want[0]] + '.' };
+  if (p.formLevel && e.k === 'p' && ENT.some((x, i) => x.k === 'f' && x.base === id && inSet(i)))
+    return { ok: false, msg: 'Regular ' + e.n + ' doesn\'t fit, but one of its forms does — name the form.' };
+  return { ok: false, msg: e.n + ' doesn\'t fit this one.' };
+}
+function kindWanted(p) {
+  const ks = new Set(); for (const id of ids(p).slice(0, 40)) ks.add(ENT[id].k);
+  if (ks.has('p')) ks.add('f'); if (ks.has('f')) ks.add('p');
+  return [...ks];
+}
+
+// ---------------- RNG / daily ----------------
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffled(arr, seed) { const r = mulberry(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const SLOTS = [['types'], ['matchups'], ['learnsets'], ['pokedex'], ['stats'], ['moves', 'abilities', 'items'], ['names', 'world', 'learnsets', 'pokedex']];
+function dailyPrompts(n) {
+  const used = new Set(), famUsed = new Set(), out = [];
+  SLOTS.forEach((cats, s) => {
+    const bucket = shuffled(PROMPTS.filter(p => cats.includes(p.cat) && p.ease >= 88).map(p => p.i), 9001 + s * 7919);
+    for (let k = 0; k < bucket.length; k++) {
+      const p = PROMPTS[bucket[(n * (3 + s * 2) + k) % bucket.length]];
+      if (used.has(p.i) || famUsed.has(p.fam)) continue;
+      used.add(p.i); famUsed.add(p.fam); out.push(p.i); break;
+    }
+  });
+  // warm up: friendliest prompt first
+  return out.sort((a, b) => PROMPTS[b].ease - PROMPTS[a].ease);
+}
+
+// ---------------- game state ----------------
+let G = null; // {mode, date, num, list:[pi], at, results:[{pi, id, tier, pts}], secs, left, phase:'ask'|'reveal', endless}
+let tick = null, deadline = 0;
+
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id); window.scrollTo(0, 0); }
+
+function startDaily() {
+  const d = today(), k = dkey(d), rec = store.daily[k];
+  if (rec && rec.done) { G = { mode: 'daily', date: k, num: dayNum(d), list: rec.list, results: rec.results, secs: DAILY_SECS }; return finish(); }
+  if (rec && rec.list) G = { mode: 'daily', date: k, num: dayNum(d), list: rec.list, at: rec.results.length, results: rec.results, secs: DAILY_SECS };
+  else G = { mode: 'daily', date: k, num: dayNum(d), list: dailyPrompts(dayNum(d)), at: 0, results: [], secs: DAILY_SECS };
+  store.daily[k] = { list: G.list, results: G.results, done: false }; save();
+  show('s-play'); ask();
+}
+
+function startPractice(cfg) {
+  let pool = PROMPTS.filter(p => cfg.cats.includes(p.cat));
+  if (cfg.gen) pool = pool.filter(p => p.tags.includes('g' + cfg.gen));
+  const recent = new Set(store.practice.recent || []);
+  let fresh = pool.filter(p => !recent.has(p.i));
+  if (fresh.length < 7) fresh = pool;
+  const list = shuffled(fresh.map(p => p.i), (Math.random() * 1e9) | 0);
+  G = { mode: 'practice', list, at: 0, results: [], secs: cfg.timer, endless: cfg.len === 0, len: cfg.len || Infinity };
+  show('s-play'); ask();
+}
+
+function pips() {
+  const total = G.endless ? Math.min(G.results.length + 1, 12) : Math.min(G.list.length, G.len || ROUND);
+  const start = G.endless ? Math.max(0, G.results.length + 1 - 12) : 0;
+  let h = '';
+  for (let k = start; k < start + total; k++) {
+    const r = G.results[k];
+    h += '<span class="pip ' + (r ? (r.tier < 0 ? 'tm' : 't' + r.tier) : k === G.at ? 'now' : '') + '"></span>';
+  }
+  $('pips').innerHTML = h;
+  const pts = G.results.reduce((a, r) => a + r.pts, 0);
+  $('score').innerHTML = pts + '<small>' + (G.endless ? 'pts' : '/ ' + (Math.min(G.list.length, G.len || ROUND) * 100)) + '</small>';
+  $('mode-label').textContent = G.mode === 'daily' ? 'Daily #' + G.num + ' · ' + (G.at + 1) + ' of ' + ROUND : 'Practice · ' + (G.at + 1) + (G.endless ? '' : ' of ' + Math.min(G.list.length, G.len));
+}
+
+function ask() {
+  const p = PROMPTS[G.list[G.at]];
+  ids(p);
+  G.phase = 'ask';
+  $('ask').hidden = false; $('reveal').hidden = true;
+  $('p-cat').textContent = CAT_LABEL[p.cat] || p.cat;
+  $('p-text').textContent = p.t;
+  $('p-text').classList.toggle('long', p.t.length > 70);
+  $('p-hint').textContent = p.h;
+  $('n-answers').textContent = p.ids.length + ' answers fit';
+  $('fb').textContent = ''; $('fb').className = 'fb';
+  const inp = $('guess'); inp.value = ''; inp.disabled = false;
+  pips();
+  clearInterval(tick);
+  if (G.secs) {
+    const left = G.left != null ? G.left : G.secs;
+    G.left = null;
+    deadline = performance.now() + left * 1000;
+    $('timer').hidden = false; $('secs').hidden = false;
+    run();
+    tick = setInterval(run, 100);
+  } else { $('timer').hidden = true; $('secs').hidden = true; }
+  setTimeout(() => inp.focus(), 30);
+  snap();
+}
+function run() {
+  const left = Math.max(0, deadline - performance.now()) / 1000;
+  const f = left / G.secs;
+  $('timer-fill').style.transform = 'scaleX(' + f + ')';
+  $('timer').classList.toggle('low', left <= 5);
+  $('secs').textContent = Math.ceil(left);
+  $('secs').classList.toggle('low', left <= 5);
+  if (left <= 0) { clearInterval(tick); resolve(null, true); }
+}
+
+function submit(e) {
+  e.preventDefault();
+  if (!G || G.phase !== 'ask') return;
+  const text = $('guess').value.trim();
+  if (!text) return;
+  const p = PROMPTS[G.list[G.at]];
+  const j = judge(text, p);
+  if (j.ok) return resolve(j.id, false, text);
+  const fb = $('fb'); fb.textContent = j.msg; fb.className = 'fb bad';
+  const card = $('play-card'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  $('guess').select();
+}
+
+function resolve(id, timeout, typed) {
+  clearInterval(tick);
+  const p = PROMPTS[G.list[G.at]];
+  let tier = -1, pts = 0;
+  if (id != null) { tier = tierOf(p.rank.get(id), p.ids.length); pts = TIERS[tier].pts; store.tiers[tier]++; }
+  else store.tiers[5]++;
+  G.results.push({ pi: p.i, id, tier, pts, timeout: !!timeout });
+  if (G.mode === 'daily') { store.daily[G.date].results = G.results; }
+  else { store.practice.played++; store.practice.pts += pts; const r = store.practice.recent || []; r.push(p.i); store.practice.recent = r.slice(-300); }
+  save();
+  reveal(p, G.results[G.results.length - 1], typed);
+}
+
+function chipList(p, from, to, mine) {
+  return p.ids.slice(from, to).map(id => id === mine ? '<mark>' + esc(ENT[id].n) + '</mark>' : esc(ENT[id].n)).join(', ');
+}
+
+function reveal(p, r, typed) {
+  G.phase = 'reveal';
+  $('ask').hidden = true;
+  const n = p.ids.length, counts = tierCounts(n);
+  const T = r.tier >= 0 ? TIERS[r.tier] : null;
+  let h = '<div class="tierbig">';
+  h += T ? '<span class="badge" style="--c:' + T.c + '">' + T.sym + ' ' + T.name + '</span><span class="pts">+' + T.pts + '</span>'
+    : '<span class="badge miss">' + (r.timeout ? 'Time\'s up' : 'Passed') + '</span><span class="pts">+0</span>';
+  h += '</div>';
+  h += '<p class="said">' + esc(p.t) + '</p>';
+  if (r.id != null) {
+    const rank = p.rank.get(r.id) + 1;
+    h += '<p class="said">You said <b>' + esc(ENT[r.id].n) + '</b>' + (typed && norm(typed) !== norm(ENT[r.id].n) && !ENT[r.id].al.some(a => norm(a) === norm(typed)) ? ' <span class="rank">(from “' + esc(typed) + '”)</span>' : '') + '</p>';
+    h += '<p class="rank">Rarity rank ' + rank + ' of ' + n + ' · ' + (rank === 1 ? 'the most common answer' : (rank - 1) + ' answers are more common') + '</p>';
+  }
+  // columns: most common, your tier mates, the shiny
+  const c0 = counts[0];
+  h += '<div class="cols">';
+  h += '<div class="col"><h3><span class="dot" style="--c:var(--t0)"></span>Most common</h3><p>' + chipList(p, 0, c0, r.id) + '</p></div>';
+  const mid = r.tier >= 1 && r.tier <= 3 ? r.tier : 2;
+  const start = counts.slice(0, mid).reduce((a, b) => a + b, 0);
+  const pick = p.ids.slice(start, start + counts[mid]).filter(id => id !== r.id);
+  const sample = shuffled(pick, n * 31 + G.at).slice(0, 5).sort((a, b) => p.rank.get(a) - p.rank.get(b));
+  h += '<div class="col"><h3><span class="dot" style="--c:' + TIERS[mid].c + '"></span>' + (r.tier === mid ? 'Also ' + TIERS[mid].name : TIERS[mid].name + ' picks') + '</h3><p>' + sample.map(id => esc(ENT[id].n)).join(', ') + '</p></div>';
+  h += '<div class="col"><h3><span class="dot" style="--c:var(--t4)"></span>The Shiny (worth 100)</h3><p>' + (r.tier === 4 ? '<mark>' + esc(ENT[p.ids[n - 1]].n) + '</mark> — you found it' : esc(ENT[p.ids[n - 1]].n)) + '</p></div>';
+  h += '</div>';
+  h += '<details class="all" id="all"><summary>See all ' + n + ' answers</summary><div class="alllist" id="alllist"></div></details>';
+  const last = !G.endless && G.at + 1 >= Math.min(G.list.length, G.len || ROUND);
+  h += '<div class="next"><button class="btn go" id="next-btn">' + (last ? 'See results' : 'Next prompt') + '</button>' + (G.mode === 'practice' ? '<button class="btn" id="stop-btn">' + (G.endless ? 'End practice' : 'Quit') + '</button>' : '') + '</div>';
+  const rv = $('reveal'); rv.innerHTML = h; rv.hidden = false;
+  $('all').addEventListener('toggle', () => { if ($('all').open && !$('alllist').innerHTML) $('alllist').innerHTML = allList(p, r.id); });
+  $('next-btn').addEventListener('click', next);
+  if ($('stop-btn')) $('stop-btn').addEventListener('click', finish);
+  pips();
+  $('timer-fill').style.transform = 'scaleX(0)';
+  setTimeout(() => $('next-btn').focus(), 30);
+  snap();
+}
+function allList(p, mine) {
+  const n = p.ids.length; let r = 0, h = '';
+  tierCounts(n).forEach((c, t) => {
+    if (!c) return;
+    h += '<h4><span class="dot" style="--c:' + TIERS[t].c + '"></span>' + TIERS[t].name + ' · ' + TIERS[t].pts + ' pts · ' + c + '</h4><p>' + chipList(p, r, r + c, mine) + '</p>';
+    r += c;
+  });
+  return h;
+}
+
+function next() {
+  G.at++;
+  const end = !G.endless && G.at >= Math.min(G.list.length, G.len || ROUND);
+  if (end || G.at >= G.list.length) return finish();
+  ask();
+}
+
+function finish() {
+  clearInterval(tick);
+  G.phase = 'done';
+  const res = G.results, total = res.reduce((a, r) => a + r.pts, 0);
+  if (G.mode === 'daily') {
+    const rec = store.daily[G.date];
+    if (!rec.done) { rec.done = true; rec.score = total; save(); }
+    $('d-label').textContent = 'Daily #' + G.num + ' · ' + G.date;
+    $('d-next').textContent = 'A new run unlocks at midnight.';
+    $('share-btn').hidden = false;
+  } else {
+    $('d-label').textContent = 'Practice · ' + res.length + ' prompt' + (res.length === 1 ? '' : 's');
+    $('d-next').textContent = '';
+    $('share-btn').hidden = true;
+  }
+  const max = res.length * 100;
+  $('d-score').innerHTML = total + '<small> / ' + max + '</small>';
+  const avg = res.length ? total / res.length : 0;
+  $('d-line').textContent = avg >= 80 ? 'Professor-level deep cuts.' : avg >= 60 ? 'A seasoned trainer\'s run.' : avg >= 35 ? 'Solid — now dig past the obvious ones.' : 'Plenty of Common picks. Go weirder next time.';
+  $('d-rows').innerHTML = res.map(r => {
+    const p = PROMPTS[r.pi]; ids(p);
+    const T = r.tier >= 0 ? TIERS[r.tier] : null;
+    return '<div class="row"><span class="dot" style="--c:' + (T ? T.c : 'var(--miss)') + '"></span><div><p>' + esc(p.t) + '</p><b>' + (r.id != null ? esc(ENT[r.id].n) + ' · ' + T.name : (r.timeout ? 'Time ran out' : 'Passed')) + '</b></div><em>+' + r.pts + '</em></div>';
+  }).join('');
+  show('s-done');
+  renderHome();
+  snap();
+}
+
+function shareText() {
+  const res = G.results, total = res.reduce((a, r) => a + r.pts, 0);
+  return 'ditto.io #' + G.num + ' · ' + total + '/700\n' + res.map(r => r.tier >= 0 ? TIERS[r.tier].emo : '⬛').join('') + '\n' +
+    res.map(r => r.tier >= 0 ? TIERS[r.tier].name : '—').join(' · ');
+}
+
+// ---------------- home / stats ----------------
+function streaks() {
+  let cur = 0, best = 0, run = 0;
+  const d = today();
+  const keys = Object.keys(store.daily).filter(k => store.daily[k].done).sort();
+  let prev = null;
+  for (const k of keys) {
+    const [y, m, dd] = k.split('-').map(Number); const t = new Date(y, m - 1, dd);
+    run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1;
+    best = Math.max(best, run); prev = t;
+  }
+  if (prev) { const gap = Math.round((d - prev) / 864e5); cur = gap <= 1 ? run : 0; }
+  return { cur, best, played: keys.length, scores: keys.map(k => store.daily[k].score || 0) };
+}
+function ladderHTML(counts) {
+  const notes = ['The first answers everyone thinks of', 'Well-known picks', 'Solid fan knowledge', 'Deep cuts', 'The single rarest answer'];
+  return TIERS.map((t, i) => '<div class="rung"><span>' + t.sym + ' ' + t.name + '</span><i class="' + (i === 4 ? 'shinybar' : '') + '" style="--c:' + t.c + ';width:' + (24 + i * 19) + '%"></i><em>' + t.pts + '</em><small>' + (counts ? counts[i] + ' answers' : notes[i]) + '</small></div>').join('');
+}
+function renderHome() {
+  $('ladder').innerHTML = ladderHTML();
+  $('how-ladder').innerHTML = ladderHTML();
+  const d = today(), k = dkey(d), rec = store.daily[k], st = streaks();
+  const btn = $('daily-btn');
+  if (rec && rec.done) { btn.textContent = 'See today\'s result (#' + dayNum(d) + ')'; $('daily-note').innerHTML = '<div class="done-note">You scored <b>' + rec.score + '</b> on today\'s run. Next run at midnight — practice in the meantime.</div>'; }
+  else if (rec && rec.results && rec.results.length) { btn.textContent = 'Resume today\'s run (' + rec.results.length + '/7)'; $('daily-note').innerHTML = ''; }
+  else { btn.textContent = 'Play today\'s run #' + dayNum(d); $('daily-note').innerHTML = ''; }
+  $('home-meta').innerHTML = '<span><b>' + st.cur + '</b>day streak</span><span><b>' + (st.scores.length ? Math.max(...st.scores) : 0) + '</b>best run</span><span><b>' + PROMPTS.length.toLocaleString() + '</b>prompts</span>';
+}
+function renderStats() {
+  const st = streaks();
+  const avg = st.scores.length ? Math.round(st.scores.reduce((a, b) => a + b, 0) / st.scores.length) : 0;
+  $('st-grid').innerHTML = [[st.played, 'Daily runs'], [avg, 'Average'], [st.cur, 'Streak'], [st.best, 'Best streak']].map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('');
+  const t = store.tiers, total = t.reduce((a, b) => a + b, 0) || 1, max = Math.max(...t, 1);
+  $('st-dist').innerHTML = TIERS.map((x, i) => '<div class="rung"><span>' + x.sym + ' ' + x.name + '</span><i style="--c:' + x.c + ';width:' + Math.max(2, t[i] / max * 100) + '%"></i><em>' + t[i] + '</em></div>').join('') +
+    '<div class="rung"><span>Missed</span><i style="--c:var(--miss);width:' + Math.max(2, t[5] / max * 100) + '%"></i><em>' + t[5] + '</em></div>';
+  $('st-note').textContent = 'Counts include practice answers (' + store.practice.played + ' practice prompts played). Stats live in this browser only.';
+}
+
+// ---------------- practice dialog ----------------
+const prefs = Object.assign({ cats: Object.keys(CAT_LABEL), gen: 0, timer: 25, len: 7 }, store.prefs.practice || {});
+function renderPractice() {
+  $('pr-cats').innerHTML = Object.entries(CAT_LABEL).map(([k, v]) => '<button class="tg" data-cat="' + k + '" aria-pressed="' + prefs.cats.includes(k) + '">' + v + '</button>').join('');
+  $('pr-gens').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(g => '<button class="tg" data-gen="' + g + '" aria-pressed="' + (prefs.gen === g) + '">' + (g ? 'Gen ' + g : 'Any') + '</button>').join('');
+  $('pr-timer').innerHTML = [[25, '25 s'], [45, '45 s'], [0, 'No timer']].map(([v, l]) => '<button class="tg" data-timer="' + v + '" aria-pressed="' + (prefs.timer === v) + '">' + l + '</button>').join('');
+  $('pr-len').innerHTML = [[7, '7 prompts'], [15, '15 prompts'], [0, 'Endless']].map(([v, l]) => '<button class="tg" data-len="' + v + '" aria-pressed="' + (prefs.len === v) + '">' + l + '</button>').join('');
+  let pool = PROMPTS.filter(p => prefs.cats.includes(p.cat)); if (prefs.gen) pool = pool.filter(p => p.tags.includes('g' + prefs.gen));
+  $('pr-count').textContent = pool.length + ' prompts match' + (prefs.gen ? ' (generation focus uses prompts tied to that generation: debuts, regional Pokédexes and game rosters)' : '') + '.';
+  $('pr-start').disabled = pool.length === 0;
+}
+$('dlg-practice').addEventListener('click', e => {
+  const b = e.target.closest('.tg'); if (!b) return;
+  if (b.dataset.cat) { const c = b.dataset.cat; prefs.cats = prefs.cats.includes(c) ? prefs.cats.filter(x => x !== c) : [...prefs.cats, c]; }
+  if (b.dataset.gen) prefs.gen = +b.dataset.gen;
+  if (b.dataset.timer) prefs.timer = +b.dataset.timer;
+  if (b.dataset.len) prefs.len = +b.dataset.len;
+  store.prefs.practice = prefs; save();
+  renderPractice();
+});
+$('pr-start').addEventListener('click', () => { $('dlg-practice').close(); startPractice(prefs); });
+
+// ---------------- wiring ----------------
+const openDlg = id => { const d = $(id); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+$('daily-btn').addEventListener('click', startDaily);
+$('practice-btn').addEventListener('click', () => { renderPractice(); openDlg('dlg-practice'); });
+$('again-btn').addEventListener('click', () => { renderPractice(); openDlg('dlg-practice'); });
+$('how-btn').addEventListener('click', () => openDlg('dlg-how'));
+$('home2-btn').addEventListener('click', () => { show('s-home'); renderHome(); });
+$('stats-btn').addEventListener('click', () => { renderStats(); openDlg('dlg-stats'); });
+$('home-btn').addEventListener('click', () => {
+  if (G && G.phase === 'ask' && G.mode === 'practice') clearInterval(tick);
+  if (G && G.phase === 'ask' && G.mode === 'daily') { /* leaving mid-prompt: the clock keeps running in the background */ }
+  show('s-home'); renderHome();
+});
+$('guess-form').addEventListener('submit', submit);
+$('pass-btn').addEventListener('click', () => { if (G && G.phase === 'ask') resolve(null, false); });
+$('share-btn').addEventListener('click', async () => {
+  const t = shareText();
+  try { await navigator.clipboard.writeText(t); $('toast').textContent = 'Copied!'; }
+  catch (e) { $('toast').textContent = ''; prompt2(t); }
+  setTimeout(() => { $('toast').textContent = ''; }, 2500);
+});
+function prompt2(t) {
+  // clipboard refused: show the text so it can be copied by hand
+  const pre = document.createElement('textarea'); pre.value = t; pre.rows = 4; pre.style.cssText = 'width:100%;margin-top:10px;font:15px Figtree,sans-serif;padding:8px;border-radius:10px';
+  $('toast').after(pre); pre.select();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && G && G.phase === 'reveal' && document.activeElement && document.activeElement.tagName !== 'SUMMARY' && !e.target.closest('dialog')) { e.preventDefault(); next(); }
+});
+
+// ---------------- reload-safe state ----------------
+function snap() {
+  const h = window.claude && window.claude.hot; if (!h || !G) return;
+  h.snapshot(() => ({ G: G && Object.assign({}, G, { left: G.phase === 'ask' && G.secs ? Math.max(0, (deadline - performance.now()) / 1000) : null }) }));
+}
+let saved = null;
+function resume() {
+  if (!saved || !saved.G) return;
+  G = saved.G; saved = null;
+  if (G.phase === 'ask') { show('s-play'); ask(); }
+  else if (G.phase === 'reveal') { show('s-play'); const p = PROMPTS[G.list[G.at]]; ids(p); reveal(p, G.results[G.results.length - 1]); }
+  else if (G.phase === 'done') finish();
+}
+const startUp = d => { saved = d && d.G ? d : null; load(); };
+function load() {
+  if (window.DITTO) return boot();
+  const s = document.createElement('script'); s.src = 'data.js';
+  s.onload = boot;
+  s.onerror = () => { $('loading').textContent = 'Could not load the answer lists (data.js). Reload to try again.'; };
+  document.body.appendChild(s);
+}
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(startUp); else startUp(window.claude && window.claude.hot && window.claude.hot.data || {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "ditto-build",
+  "private": true,
+  "description": "Builds the ditto.io prompt and answer data from Pokemon Showdown and PokeAPI data.",
+  "scripts": {
+    "fetch": "node fetch-pokeapi.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "pokemon-showdown": "0.11.11"
+  }
+}
