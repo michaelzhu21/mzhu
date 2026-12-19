@@ -58,10 +58,10 @@ fam('typing-targets', () => {
     const good = TYPES.filter(a => mult(a, s.types) > 1);
     if (good.length) out.push({ cat: 'matchups', text: 'Name a Pokémon with a type that\'s super effective against ' + s.name, hint: s.name + ' is ' + s.types.join('/') + '. Your Pokémon needs a ' + listOr(good) + ' typing.',
       ids: FL.filter(x => x.types.some(a => good.includes(a))).map(x => x.i), score: pop });
-    out.push({ cat: 'matchups', text: 'Name a Pokémon that ' + s.name + '\'s ' + s.types.join('/') + ' typing hits super effectively', hint: 'Your Pokémon must be weak to ' + (s.types.length > 1 ? 'at least one of those types' : 'that type') + ' (typing only, abilities ignored).',
+    out.push({ cat: 'matchups', text: s.types.length > 1 ? 'Name a Pokémon that ' + s.name + '\'s ' + s.types.join('/') + ' typing hits super effectively' : 'Name a Pokémon weak to ' + s.types[0] + ' attacks (' + s.name + '\'s type)', hint: 'Your Pokémon must be weak to ' + (s.types.length > 1 ? 'at least one of those types' : 'that type') + ' (typing only, abilities ignored).',
       ids: FL.filter(x => s.types.some(a => mult(a, x.types) > 1)).map(x => x.i), score: pop });
     const res = FL.filter(x => s.types.every(a => mult(a, x.types) < 1));
-    out.push({ cat: 'matchups', text: 'Name a Pokémon that resists (or is immune to) every type ' + s.name + ' has', hint: s.name + ' is ' + s.types.join('/') + '. Typing only.',
+    out.push({ cat: 'matchups', text: s.types.length > 1 ? 'Name a Pokémon that resists (or is immune to) both of ' + s.name + '\'s types' : 'Name a Pokémon that resists or is immune to ' + s.types[0] + ' attacks (' + s.name + '\'s type)', hint: s.name + ' is ' + s.types.join('/') + '. Typing only.',
       ids: res.map(x => x.i), score: pop });
   }
   return out;

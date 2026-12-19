@@ -345,6 +345,7 @@ function boot() {
     // "Mega Charizard X" also typed as "Charizard X"? keep exact; forms get a base-name fallback below.
   });
   KEYS = [...INDEX.keys()];
+  window.dittoPeek = n => dailyPrompts(n).map(i => PROMPTS[i].t + ' [' + PROMPTS[i].ease + ']');
   $('loading').hidden = true;
   $('daily-btn').disabled = false; $('practice-btn').disabled = false;
   renderHome();
@@ -427,12 +428,30 @@ function kindWanted(p) {
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffled(arr, seed) { const r = mulberry(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const SLOTS = [['types'], ['matchups'], ['learnsets'], ['pokedex'], ['stats'], ['moves', 'abilities', 'items'], ['names', 'world', 'learnsets', 'pokedex']];
+const DAILY_SKIP = new Set(['shape', 'type-shape', 'dexnum']);
+const slotOrder = [];
+// Each slot walks its own fixed shuffle, one step per day, so a prompt doesn't come back until
+// the whole slot has been used. The shuffle deals families round-robin so formats rotate.
+function slotList(s) {
+  if (slotOrder[s]) return slotOrder[s];
+  const fams = new Map();
+  for (const p of PROMPTS) {
+    if (!SLOTS[s].includes(p.cat) || p.ease < 10 || DAILY_SKIP.has(DATA.fams[p.fam])) continue;
+    if (!fams.has(p.fam)) fams.set(p.fam, []);
+    fams.get(p.fam).push(p.i);
+  }
+  const decks = shuffled([...fams.values()].map((a, k) => shuffled(a, 7001 + s * 131 + k)), 4242 + s);
+  const out = [];
+  for (let r = 0; out.length < [...fams.values()].reduce((a, b) => a + b.length, 0); r++)
+    for (const d of decks) if (r < d.length) out.push(d[r]);
+  return (slotOrder[s] = out);
+}
 function dailyPrompts(n) {
   const used = new Set(), famUsed = new Set(), out = [];
   SLOTS.forEach((cats, s) => {
-    const bucket = shuffled(PROMPTS.filter(p => cats.includes(p.cat) && p.ease >= 88).map(p => p.i), 9001 + s * 7919);
-    for (let k = 0; k < bucket.length; k++) {
-      const p = PROMPTS[bucket[(n * (3 + s * 2) + k) % bucket.length]];
+    const list = slotList(s);
+    for (let k = 0; k < list.length; k++) {
+      const p = PROMPTS[list[(n + k) % list.length]];
       if (used.has(p.i) || famUsed.has(p.fam)) continue;
       used.add(p.i); famUsed.add(p.fam); out.push(p.i); break;
     }

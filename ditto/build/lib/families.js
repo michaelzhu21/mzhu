@@ -88,8 +88,8 @@ family('weak-to', () => TYPES.map(t => ({ cat: 'matchups', text: 'Name a Pokémo
   ids: FL.filter(x => mult(t, x.types) > 1).map(x => x.i), score: i => pop(i) + (mult(t, FLi.get(i).types) === 4 ? 3 : 0) })));
 
 family('resists', () => TYPES.map(t => ({ cat: 'matchups', text: 'Name a Pokémon that resists ' + t + '-type attacks',
-  hint: 'Typing only: ' + t + ' moves must be not very effective (immunities don\'t count).',
-  ids: FL.filter(x => { const m = mult(t, x.types); return m > 0 && m < 1; }).map(x => x.i), score: pop })));
+  hint: 'Typing only: ' + t + ' moves must be not very effective against it. Immunities count too.',
+  ids: FL.filter(x => mult(t, x.types) < 1).map(x => x.i), score: pop })));
 
 family('hits-type', () => TYPES.map(t => {
   const good = TYPES.filter(a => mult(a, [t]) > 1);
@@ -130,7 +130,7 @@ family('walls-famous', () => {
   for (const n of FAMOUS_TARGETS) {
     const s = D.speciesByName[n]; if (!s) continue;
     const key = s.types.slice().sort().join('/'); if (seen.has(key)) continue; seen.add(key);
-    out.push({ cat: 'matchups', text: 'Name a Pokémon that takes super-effective damage from ' + n + '\'s type' + (s.types.length > 1 ? 's' : ''),
+    out.push({ cat: 'matchups', text: 'Name a Pokémon weak to ' + s.types.join(' or ') + ' attacks (' + n + '\'s type' + (s.types.length > 1 ? 's' : '') + ')',
       hint: n + ' is ' + s.types.join('/') + '. Your Pokémon must be weak to ' + (s.types.length > 1 ? 'at least one of those types' : 'that type') + ' (typing only).',
       ids: FL.filter(x => s.types.some(a => mult(a, x.types) > 1)).map(x => x.i), score: pop });
   }
@@ -539,7 +539,7 @@ family('shape', () => {
   const out = [];
   const keys = Object.keys(SHAPES);
   for (let a = 0; a < keys.length; a++) for (let b = a + 1; b < keys.length; b++) {
-    out.push(dexPrompt('Name a Pokémon with a ' + SHAPES[keys[a]] + ' or ' + SHAPES[keys[b]] + ' body shape', 'The official Pokédex body-shape categories (search by shape).', s => s.shape === keys[a] || s.shape === keys[b]));
+    out.push(dexPrompt('Name a Pokémon whose Pokédex body shape is ' + SHAPES[keys[a]] + ' or ' + SHAPES[keys[b]], 'The official Pokédex body-shape categories (search by shape).', s => s.shape === keys[a] || s.shape === keys[b]));
   }
   return out;
 });

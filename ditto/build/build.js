@@ -19,6 +19,8 @@ for (const fam of families) {
   for (const c of got) { c.fam = fam.name; cands.push(c); }
 }
 
+function hash(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
+
 // ---------- filter + rank ----------
 const famStats = {};
 const kept = [];
@@ -29,8 +31,13 @@ for (const c of cands) {
   if (ids.length < MIN) { st.small++; continue; }
   if (ids.length > (c.max || MAX)) { st.big++; continue; }
   const sc = new Map(ids.map(i => [i, c.score(i)]));
-  ids.sort((a, b) => (sc.get(b) - sc.get(a)) || (E.list[b].pop - E.list[a].pop) || (E.list[a].n < E.list[b].n ? -1 : 1));
-  kept.push({ ...c, ids });
+  const cmp = (a, b) => (sc.get(b) - sc.get(a)) || (E.list[b].pop - E.list[a].pop) || (E.list[a].n < E.list[b].n ? -1 : 1);
+  ids.sort(cmp);
+  // Below the top few, nudge scores by a small per-prompt amount so the middle tiers
+  // aren't the same order for every prompt.
+  for (const i of ids.slice(3)) sc.set(i, sc.get(i) + (hash(c.text + '|' + i) % 7) - 3);
+  const head = ids.slice(0, 3), tail = ids.slice(3).sort(cmp);
+  kept.push({ ...c, ids: head.concat(tail) });
 }
 
 // ---------- de-duplicate near-identical answer sets ----------
@@ -60,6 +67,27 @@ for (const c of kept) {
   famStats[c.fam].kept++;
 }
 
+// ---------- pick each prompt's Shiny ----------
+// The Shiny is one of the rarest answers, spread out so no single deep cut is the
+// Shiny everywhere. Prompts with the fewest rare candidates choose first.
+const shinyCount = new Map();
+const order = final.map((c, k) => k).sort((a, b) => final[a].ids.length - final[b].ids.length || hash(final[a].text) - hash(final[b].text));
+for (const k of order) {
+  const c = final[k], n = c.ids.length;
+  const K = Math.max(12, Math.round(n * 0.08));
+  // prefer a real species/move/etc. from the bottom quarter over an alternate form
+  const plain = c.ids.slice(Math.floor(n * 0.75)).filter(i => E.list[i].k !== 'f');
+  const pool = plain.length ? plain.slice(-K) : c.ids.slice(n - K);
+  let best = null, bestKey = Infinity;
+  for (const id of pool) {
+    const key = (shinyCount.get(id) || 0) * 1e10 + hash(c.text + '#' + id);
+    if (key < bestKey) { bestKey = key; best = id; }
+  }
+  c.ids = c.ids.filter(i => i !== best).concat(best);
+  shinyCount.set(best, (shinyCount.get(best) || 0) + 1);
+}
+console.log('distinct shinies', shinyCount.size, 'max reuse', Math.max(...shinyCount.values()));
+
 // ---------- output ----------
 const used = new Set(); for (const c of final) for (const i of c.ids) used.add(i);
 // Every entity stays in the lexicon so typed answers are always recognized, even when wrong.
@@ -71,9 +99,8 @@ const ents = E.list.map(e => {
 const CATS = ['types', 'matchups', 'learnsets', 'moves', 'stats', 'pokedex', 'names', 'abilities', 'items', 'world'];
 const FAMS = [...new Set(final.map(c => c.fam))];
 const prompts = final.map(c => {
-  // ease: how well-known the dozen most common answers are (higher = friendlier prompt)
-  const top = c.ids.slice(0, 12).map(i => E.list[i].pop);
-  const ease = Math.round(top.reduce((a, b) => a + b, 0) / top.length);
+  // ease: how many answers are household names (higher = friendlier prompt), capped at 99
+  const ease = Math.min(99, c.ids.filter(i => E.list[i].pop >= 83).length);
   // ids as base-36, comma separated
   return [c.text, CATS.indexOf(c.cat), c.hint || '', (c.tags || []).join(','), c.ids.map(i => i.toString(36)).join(','), FAMS.indexOf(c.fam), ease];
 });
