@@ -65,9 +65,9 @@ main{max-width:880px;margin:auto;padding:28px max(16px,env(safe-area-inset-left)
 .mode.daily.done .ms{color:var(--mut)}
 .minis{display:inline-flex;gap:3px;vertical-align:-3px;margin-right:8px}
 .minis .ball{font-size:16px}
-.row-links{display:flex;justify-content:flex-end;margin-top:-6px}
+.row-links{display:flex;justify-content:flex-end;margin:-8px 0 -4px}
 .link{background:none;border:0;color:var(--mut);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px}
-.legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px;padding-top:18px;border-top:2px solid var(--line)}
+.legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px;padding-top:16px;border-top:2px solid var(--line)}
 .legend div{text-align:center;font-size:13px;color:var(--mut);font-weight:600;line-height:1.25}
 .legend .ball{font-size:30px;display:block;margin:0 auto 6px}
 .legend b{display:block;color:var(--ink);font:700 17px "Chakra Petch",sans-serif}
@@ -248,7 +248,7 @@ dialog::backdrop{background:rgba(10,10,12,.5)}
   <section class="screen on" id="s-home">
     <div class="home">
       <h1>Name the answer nobody else would.</h1>
-      <p class="sub">Pokémon trivia with hundreds of right answers per prompt. The rarer yours, the better the catch.</p>
+      <p class="sub">Hundreds of right answers per prompt. The rarer yours, the better the catch.</p>
       <button class="mode daily" id="daily-btn" disabled>
         <span id="daily-icon"></span>
         <span><span class="mt">Daily Encounter</span><span class="ms" id="daily-sub">Loading…</span></span>
@@ -261,7 +261,7 @@ dialog::backdrop{background:rgba(10,10,12,.5)}
       </button>
       <div class="row-links"><button class="link" id="filters-btn">Safari filters</button></div>
       <div class="legend" id="legend"></div>
-      <p class="legend-note">One answer per prompt, before the timer runs out. Every prompt hides exactly one Shiny.</p>
+      <p class="legend-note">Every prompt hides exactly one Shiny.</p>
     </div>
   </section>
 
