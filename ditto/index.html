@@ -98,6 +98,7 @@ main{max-width:880px;margin:auto;padding:28px max(16px,env(safe-area-inset-left)
 .chip{display:inline-block;font-size:13px;font-weight:700;color:var(--mut);background:var(--soft);border-radius:99px;padding:3px 10px}
 .prompt{font-size:clamp(25px,4.3vw,36px);margin:12px 0 8px;text-wrap:balance}
 .prompt.long{font-size:clamp(21px,3.3vw,29px)}
+.prompt.xlong{font-size:clamp(18.5px,2.8vw,25px);line-height:1.22}
 .nw{white-space:nowrap}
 .hint{color:var(--mut);font-size:14.5px;margin:0;max-width:56em}
 .form{display:flex;gap:10px;margin-top:20px}
@@ -362,7 +363,7 @@ const TIERS = [
   { name: 'Shiny', pts: 100, c: 'var(--t3)', hex: '#ff6fd0', emo: '✨' },
 ];
 const CAT_LABEL = { types: 'Types', matchups: 'Matchups', learnsets: 'Learnsets', moves: 'Moves', stats: 'Stats & size', pokedex: 'Pokédex', names: 'Names', abilities: 'Abilities', items: 'Items', world: 'People & places' };
-const KIND_WORD = { p: 'a Pokémon', f: 'a Pokémon', m: 'a move', a: 'an Ability', i: 'an item', l: 'a place', c: 'a character' };
+const KIND_WORD = { p: 'a Pokémon', f: 'a Pokémon', m: 'a move', a: 'an Ability', i: 'an item', l: 'a place', c: 'a character', z: 'a Z-Move or Max Move' };
 const ROUND = 7, DAILY_SECS = 25;
 const EPOCH = new Date(2026, 11, 19);
 const $ = id => document.getElementById(id);
@@ -492,12 +493,13 @@ function judge(text, p) {
   ids(p);
   const { exact, fuzzy } = candidates(text);
   const pool = exact.length ? exact : fuzzy;
-  if (!pool.length) return { ok: false, msg: 'Not in our Pokédex. Check the spelling.' };
+  if (!pool.length) return { ok: false, msg: /^(sea)?route\d+$/.test(norm(text)) ? 'Numbered routes don\'t count.' : 'Not in our Pokédex. Check the spelling.' };
   const inSet = id => p.rank.has(id);
   const lift = id => (!p.formLevel && ENT[id].k === 'f' && ENT[id].base != null) ? ENT[id].base : id;
   for (const id of pool) { const x = lift(id); if (inSet(x)) return { ok: true, id: x, fuzzy: !exact.length }; }
   const id = pool[0], e = ENT[id];
   const want = kindWanted(p);
+  if (e.k === 'z') return { ok: false, msg: e.n + ' is a Z-Move or Max Move. Those don\'t count.' };
   if (!want.includes(e.k)) return { ok: false, msg: e.n + ' is ' + KIND_WORD[e.k] + '. This one wants ' + KIND_WORD[want[0]] + '.' };
   if (p.formLevel && e.k === 'p' && ENT.some((x, i) => x.k === 'f' && x.base === id && inSet(i)))
     return { ok: false, msg: 'Regular ' + e.n + ' doesn\'t fit, but one of its forms does.' };
@@ -622,7 +624,8 @@ function ask() {
   $('card').classList.remove('glow');
   $('p-cat').textContent = CAT_LABEL[p.cat] || p.cat;
   $('p-text').innerHTML = nobr(p.t);
-  $('p-text').classList.toggle('long', p.t.length > 70);
+  $('p-text').classList.toggle('long', p.t.length > 70 && p.t.length <= 120);
+  $('p-text').classList.toggle('xlong', p.t.length > 120);
   $('p-hint').textContent = p.h; $('p-hint').hidden = false;
   $('fb').textContent = '';
   $('res-ui').hidden = true; $('res-ui').innerHTML = '';

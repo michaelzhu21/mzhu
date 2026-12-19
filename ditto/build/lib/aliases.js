@@ -1,6 +1,14 @@
 // Extra ways players type answers: town names without "Town"/"City", Berries without "Berry",
 // and common battle shorthand. An alias is only added when no other answer already uses that spelling.
 const E = require('./entities');
+const { Dex } = require('./data');
+
+// Z-Moves and Max Moves are never answers, but players type them: keep them in the
+// lexicon as their own kind so the game can say why they don't count.
+for (const m of Dex.moves.all()) {
+  if (!(m.isZ || m.isMax) || m.isNonstandard === 'CAP' || E.has('m:' + m.id) || E.has('z:' + m.id)) continue;
+  E.add('z:' + m.id, 'z', m.name.normalize('NFC'), [], 0, null);
+}
 
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/♀/g, 'f').replace(/♂/g, 'm').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
@@ -18,6 +26,16 @@ E.list.forEach((e, i) => {
   if (e.k === 'l') { const m = e.n.match(/^(.+?) (Town|City|Village)$/); if (m) alias(i, m[1]); }
   if (e.k === 'i') { const m = e.n.match(/^(.+?) Berry$/); if (m) alias(i, m[1]); }
 });
+
+// Gigantamax and Eternamax forms aren't separate answers: their names point at the species.
+for (const f of Dex.species.all()) {
+  if (!/Gmax$|^Eternamax$/.test(f.forme || '')) continue;
+  const key = 'p:' + Dex.species.get(f.baseSpecies).id;
+  if (!E.has(key)) continue;
+  const n = f.baseSpecies.normalize('NFC'), i = E.id(key);
+  const pre = f.forme === 'Eternamax' ? ['Eternamax'] : ['Gigantamax', 'G-Max', 'Gmax'];
+  for (const w of pre) { alias(i, w + ' ' + n); alias(i, n + ' ' + w); }
+}
 
 const SHORT = {
   'm:earthquake': ['EQ'], 'm:thunderbolt': ['T-Bolt', 'TBolt'], 'm:dragondance': ['DD'], 'm:swordsdance': ['SD'], 'm:stealthrock': ['SR', 'Rocks'],
