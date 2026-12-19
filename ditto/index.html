@@ -63,6 +63,8 @@ main{max-width:880px;margin:auto;padding:28px max(16px,env(safe-area-inset-left)
 .mode.daily .go{opacity:.8}
 .mode.daily.done{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .mode.daily.done .ms{color:var(--mut)}
+.minis{display:inline-flex;gap:3px;vertical-align:-3px;margin-right:8px}
+.minis .ball{font-size:16px}
 .row-links{display:flex;justify-content:flex-end;margin-top:-6px}
 .link{background:none;border:0;color:var(--mut);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px}
 .legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px;padding-top:18px;border-top:2px solid var(--line)}
@@ -135,7 +137,7 @@ main{max-width:880px;margin:auto;padding:28px max(16px,env(safe-area-inset-left)
 .done{max-width:720px;margin:0 auto}
 .sumh{text-align:center;padding:6px 0 18px}
 .label{font-weight:700;color:var(--mut);font-size:15px}
-.big{font:700 clamp(64px,13vw,104px)/1 "Chakra Petch",sans-serif;margin:6px 0 2px}
+.big{font:700 clamp(64px,13vw,104px)/1 "Chakra Petch",sans-serif;margin:6px 0 2px;position:relative;display:inline-block}
 .big small{font-size:.3em;color:var(--mut)}
 .trail{display:flex;justify-content:center;gap:8px;margin:12px 0 6px}
 .trail .ball{font-size:30px;animation:pop .42s var(--ease) both}
@@ -780,7 +782,11 @@ function showResults(run, fresh) {
   }).join('');
   show('s-done');
   const sc = $('d-score'); sc.dataset.v = fresh ? 0 : score; sc.textContent = fresh ? 0 : score;
-  if (fresh) setTimeout(() => countTo(sc, score, 900), 150);
+  if (fresh) {
+    setTimeout(() => countTo(sc, score, 900), 150);
+    const top = Math.max(-1, ...res.map(r => r.tier));
+    if (run.best || top === 4) setTimeout(() => burst(sc.parentNode, run.best ? 4 : top), 1050);
+  }
 }
 $('d-rows').addEventListener('toggle', e => {
   const d = e.target; if (!d.classList.contains('pr') || !d.open || d.dataset.built) return;
@@ -849,11 +855,11 @@ function renderHome() {
   btn.classList.toggle('done', !!(rec && rec.done));
   $('daily-icon').innerHTML = ball(0);
   const streak = st.cur > 1 ? ' · ' + st.cur + '-day streak' : '';
-  $('daily-sub').textContent = rec && rec.done ? 'Caught today: ' + rec.score + ' pts' + streak
-    : rec && rec.texts ? 'Pick up where you left off' + streak : 'Today\'s set is ready' + streak;
+  if (rec && rec.done) $('daily-sub').innerHTML = '<span class="minis">' + rec.results.map(r => ball(r.tier)).join('') + '</span>' + rec.score + ' pts' + esc(streak);
+  else $('daily-sub').textContent = (rec && rec.texts ? 'Pick up where you left off' : 'Today\'s set is ready') + streak;
   const cur = store.practice.cur;
   $('safari-icon').innerHTML = ball('safari');
-  $('safari-sub').textContent = cur && cur.texts ? 'Pick up where you left off' : 'Endless practice, one set at a time';
+  $('safari-sub').textContent = cur && cur.texts ? 'Pick up where you left off' : store.practice.sets ? 'Best set: ' + store.practice.best + ' pts' : 'Endless practice, one set at a time';
   $('legend').innerHTML = TIERS.map((t, i) => '<div>' + ball(i) + '<b>' + t.pts + '</b>' + t.name + '</div>').join('');
 }
 setInterval(() => { if (DATA && view === 'home' && dkey(today()) !== homeDay) renderHome(); }, 30000);
