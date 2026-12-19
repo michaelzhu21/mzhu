@@ -168,6 +168,12 @@ form{display:flex;gap:8px}
 .badge{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3,transparent 60%),var(--c);color:#160b00;font-family:Graduate,Fredoka,serif;font-weight:400;font-size:15px;text-align:center;letter-spacing:-.03em;line-height:1;box-shadow:0 0 0 6px rgba(255,255,255,.06),0 0 40px var(--c)}
 .catch h3{font-size:30px}
 .badge.long{font-size:13px}
+.crest{display:inline-block;width:.95em;height:1.1em;vertical-align:-.22em;margin-right:.3em;flex:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.badge{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center}
+.badge .crest{width:30px;height:35px;margin:0}
+.tiers .crest{display:block;width:26px;height:30px;margin:0 auto 4px}
+.tr h4 .crest{width:18px;height:21px;margin-right:0;align-self:center}
+.hit .tg .crest,.sum .hd em .crest{width:15px;height:17px}
 .badge.two{font-size:11px;line-height:1.25}
 .catch .pts{font-family:Fredoka;font-size:22px;color:var(--c)}
 .new{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--t4);color:#2a1300;font-size:13px;font-weight:800;vertical-align:middle}
@@ -214,7 +220,7 @@ form{display:flex;gap:8px}
 #load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;background:#0b1024}
 #load .bar{width:220px;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px auto 6px}
 #load .bar i{display:block;height:100%;width:0;background:var(--t4)}
-@media(max-width:560px){.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;border-radius:20px}.catch h3{font-size:24px}.badge{width:76px;height:76px;font-size:13px}.badge.long{font-size:10.5px}.badge.two{font-size:9.5px}form{flex-direction:column}}
+@media(max-width:560px){.badge .crest{width:26px;height:30px}.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;border-radius:20px}.catch h3{font-size:24px}.badge{width:76px;height:76px;font-size:13px}.badge.long{font-size:10.5px}.badge.two{font-size:9.5px}form{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -279,6 +285,14 @@ const HEADS=new Set('the tree flower bird fish dog cat cheese mushroom river mou
 const PARTS=new Set('van von de da di du la le der den del ter dos das bin ibn al'.split(' '));
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH='M3 3h34v19c0 11-8 18-17 21C11 40 3 33 3 22z',SHT=(x,c,fs=15,y=27)=>`<text x="20" y="${y}" text-anchor="middle" font-family="Graduate,Fredoka,serif" font-size="${fs}" fill="${c}">${x}</text>`;
+const CRESTS=[
+ `<path d="${SH}" fill="#5fd39b"/><path d="M11 9.5q4.5-2 9 0q4.5-2 9 0v6q-4.5-2-9 0q-4.5-2-9 0z" fill="#0f3d2b"/><path d="M20 9.5v6" stroke="#5fd39b" stroke-width="1"/>${SHT('CC','#0f3d2b',13,32)}`,
+ `<path d="${SH}" fill="#0021a5"/><path d="M3 3h17v40C11 40 3 33 3 22z" fill="#fa4616"/>${SHT('UF','#fff')}`,
+ `<path d="${SH}" fill="#003057"/>${SHT('GT','#d8b968',14,22)}<path d="M8 35l12-8 12 8" fill="none" stroke="#d8b968" stroke-width="3.2" stroke-linejoin="round"/>`,
+ `<path d="${SH}" fill="#00539b"/><path d="M6.5 6.5h27V22c0 9-6.5 15-13.5 17.8C13 37 6.5 31 6.5 22z" fill="none" stroke="#fff" stroke-width="1.4"/>${SHT('D','#fff',19,28)}`,
+ `<path d="${SH}" fill="#121212"/><path d="M6.5 6.5h27V22c0 9-6.5 15-13.5 17.8C13 37 6.5 31 6.5 22z" fill="none" stroke="#ff8f00" stroke-width="1.6"/>${SHT('P','#ff8f00',19,28)}`];
+const crest=(i,cls='')=>`<svg class="crest ${cls}" viewBox="0 0 40 46" aria-hidden="true">${CRESTS[i]}<path d="${SH}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/></svg>`;
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hot=window.claude?.hot;
@@ -410,12 +424,13 @@ function scene(){
   for(let i=0;i<26;i++)h+=`<i class="plk" style="--l:${Math.random()*100}%;--t:${Math.random()*60}%;--s:${2+Math.random()*3}px;--c:${cols[i%5]};--dur:${3+Math.random()*5}s;--del:${-Math.random()*8}s;--dx:${(Math.random()-.5)*80}px;--dy:${(Math.random()-.5)*60}px"></i>`;
   a.innerHTML=h;$('sea').insertBefore(a,$('col'))}}
 function setDepth(m){const d=Math.min(1,Math.log10(1+m)/Math.log10(1501));document.documentElement.style.setProperty('--d',d.toFixed(3))}
+const avgTier=r=>{const n=r.hist.length;if(!n)return-1;const a=r.score/n;let t=-1;TIERS.forEach((x,i)=>{if(a>=x.p)t=i});return t},avgHTML=r=>{const t=avgTier(r);return(t>=0?crest(t):'')+esc(avgOf(r))+' average'};
 const avgOf=r=>{const n=r.hist.length;if(!n)return'';const a=r.score/n;let t=0;TIERS.forEach((x,i)=>{if(a>=x.p)t=i});return a<TIERS[0].p?'Below Community College':TIERS[t].n};
 
 /* ---------- home ---------- */
 function home(){
  show('home');setDepth(0);
- $('tierList').innerHTML=TIERS.map(t=>`<div style="--c:${t.c}"><b>${t.n}</b><small>+${t.p}</small></div>`).join('');
+ $('tierList').innerHTML=TIERS.map((t,i)=>`<div style="--c:${t.c}">${crest(i)}<b>${t.n}</b><small>+${t.p}</small></div>`).join('');
  $('kinds').innerHTML=KINDS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${S.kinds.includes(k)}">${n} <small>${PROMPTS.filter(p=>p.k===k).length}</small></button>`).join('');
  const st=S.stats;$('stats').innerHTML=[[fmt(st.best),'Best exam'],[st.dives,'Exams taken'],[Object.keys(S.seen).length,'Answers found'],[st.tiers[4],'Princetons']].map(([b,s])=>`<div class="stat"><b>${b}</b><small>${s}</small></div>`).join('');
  $('goDive').textContent=S.run&&!S.run.done&&S.run.mode==='dive'?'Resume Study Guide':'Study Guide · 7 questions';dailyHome()}
@@ -455,7 +470,7 @@ function nextPrompt(){const r=S.run;let p;if(r.mode==='daily'){if(r.list&&r.list
 function P(){return PROMPTS.find(p=>p.id===S.run.cur.id)}
 function play(){{const c=S.run&&S.run.cur;if(c&&(c.stage==='choose'||c.stage==='deeper')&&P()){if(c.stage==='deeper')c.deep=null;finish('caught');return}}if(S.run&&S.run.cur&&!P()){const r=S.run,k=pickKind(r.kind),p=draw(k);r.kind=k;r.cur={id:p.id,tried:[],c:null,stage:'ask',deep:null,pts:0};save()}
  show('play');const r=S.run,c=r.cur,p=P();
- setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>pts</small>';$('zone').textContent=r.hist.length?`${avgOf(r)} average`:'Name something rare';
+ setDepth(r.score);$('depth').innerHTML=fmt(r.score)+'<small>pts</small>';$('zone').innerHTML=r.hist.length?avgHTML(r):'Name something rare';
  $('pnum').textContent=r.mode==='daily'?`Daily Exam · question ${r.i} of ${NQ}`:`Study Guide · question ${r.i} of ${NQ}`;
  $('pinfo').textContent=`${KINDS.find(k=>k[0]===p.k)[1]} · ${fmt(p.n)} answers on the key`;
  if($('q').dataset.id!==p.id){$('q').dataset.id=p.id;let i=0;$('q').innerHTML=p.q.split(/(\s+)/).map(w=>/\s/.test(w)||!w?w:`<span class="w" style="--i:${i++}">${esc(w)}</span>`).join('')}
@@ -513,7 +528,7 @@ function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
  $('result').innerHTML=h;
  $('nextBtn')?.addEventListener('click',e=>{if(e.currentTarget.disabled)return;e.currentTarget.disabled=true;sfx.tick();const last=r.i>=NQ;leave(()=>last?endRun():morph(()=>{$('result').classList.remove('enter');nextPrompt();$('askArea').classList.remove('enter');void $('askArea').offsetWidth;$('askArea').classList.add('enter')}))});
  for(const b of document.querySelectorAll('.more[data-all]'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()})}
-const badge=t=>t.n.includes(' ')?`<div class="badge two">${t.n.replace(' ','<br>')}</div>`:`<div class="badge${t.n.length>6?' long':''}">${t.n}</div>`;
+const badge=t=>{const i=TIERS.indexOf(t);return t.n.includes(' ')?`<div class="badge two">${crest(i)}<span>${t.n.replace(' ','<br>')}</span></div>`:`<div class="badge${t.n.length>6?' long':''}">${crest(i)}<span>${t.n}</span></div>`};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const chips=(arr,me)=>arr.map(a=>`<span class="${nk(a)===me?'me':''}">${esc(cap(a))}</span>`).join('');
 function board(p,c){
@@ -524,7 +539,7 @@ function board(p,c){
  let h='<div class="board">';
  rows.forEach((arr,t)=>{if(!arr.length)return;const T=TIERS[t];const mine=arr.filter(a=>got.has(nk(a)));const meKey=mine[0]?nk(mine[0]):'';
   const LIM=t<2?40:30;let shown=arr.slice(0,LIM);if(mine.length&&!shown.some(a=>got.has(nk(a))))shown=[mine[0],...shown.slice(0,LIM-1)];
-  h+=`<div class="tr" style="--c:${T.c};--n:${t}"><h4>${T.n} <small>+${T.p} · ${fmt(arr.length)} answer${arr.length===1?'':'s'}</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>${arr.length>1500?`Show 1,500 of ${fmt(arr.length)}`:`Show all ${fmt(arr.length)}`}</button>`:''}</div>`});
+  h+=`<div class="tr" style="--c:${T.c};--n:${t}"><h4>${crest(t)}${T.n} <small>+${T.p} · ${fmt(arr.length)} answer${arr.length===1?'':'s'}</small></h4><div class="ans">${chips(shown,meKey)}</div>${arr.length>LIM?`<button class="more" data-me="${meKey}" data-all='${esc(JSON.stringify(arr.slice(0,1500)))}'>${arr.length>1500?`Show 1,500 of ${fmt(arr.length)}`:`Show all ${fmt(arr.length)}`}</button>`:''}</div>`});
  return h+'</div>'}
 function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=true;S.stats.dives++;best=r.score>S.stats.best;if(best)S.stats.best=r.score;
   if(r.mode==='daily'){S.daily={date:r.date,run:r,done:1,score:r.score};const k=S.dstreak||{n:0,best:0};k.n=k.last===yesterday(r.date)?k.n+1:k.last===r.date?k.n:1;k.last=r.date;k.best=Math.max(k.best||0,k.n);S.dstreak=k}
@@ -533,8 +548,8 @@ function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=t
  $('again').textContent=dly?'Open a Study Guide':'New Study Guide';
  show('end');setDepth(r.score);
  $('endDepth').textContent=fmt(r.score)+' pts';
- $('endZone').textContent=`${r.hist.length?`${avgOf(r)} average`:''}${best&&r.score>0?' · new personal best':''}`;
- $('sum').innerHTML=`<h3 class="revhd">Review your answers</h3>`+r.hist.map((h,i)=>{const T=h.t>=0?TIERS[h.t]:null;return`<div class="it" style="--c:${T?T.c:'#334'}"><button class="hd" type="button" data-i="${i}" aria-expanded="false"><i></i><span>${esc(h.q)}${h.a?`<small>You said ${esc(cap(h.a))}</small>`:''}</span><em>${T?T.n:h.t===-2?'No points':'No answer'}</em><b>${fmt(h.pts)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button></div>`}).join('');
+ $('endZone').innerHTML=`${r.hist.length?avgHTML(r):''}${best&&r.score>0?' · new personal best':''}`;
+ $('sum').innerHTML=`<h3 class="revhd">Review your answers</h3>`+r.hist.map((h,i)=>{const T=h.t>=0?TIERS[h.t]:null;return`<div class="it" style="--c:${T?T.c:'#334'}"><button class="hd" type="button" data-i="${i}" aria-expanded="false"><i></i><span>${esc(h.q)}${h.a?`<small>You said ${esc(cap(h.a))}</small>`:''}</span><em>${T?crest(h.t)+T.n:h.t===-2?'No points':'No answer'}</em><b>${fmt(h.pts)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button></div>`}).join('');
  for(const b of document.querySelectorAll('#sum .hd'))b.addEventListener('click',()=>review(b));
  $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(r.score/Math.max(1,r.hist.length)/25)))}
 // open one question of the review: a search box to check any other answer, then the whole key
@@ -546,7 +561,7 @@ function review(b){const it=b.parentElement,h=S.run.hist[+b.dataset.i],p=PROMPTS
  it.appendChild(rv);
  const inp=rv.querySelector('input'),out=rv.querySelector('.hit');let tm;
  const look=()=>{const v=inp.value.trim();if(!v){out.innerHTML='';return}const res=judge(p,v);
-  if(res.e){const T=TIERS[res.t];out.innerHTML=`<span class="tg" style="--c:${T.c}">${T.n} +${T.p}</span><span>${esc(cap(res.name))}</span>${res.interp?'<span class="no">(closest match)</span>':''}`}
+  if(res.e){const T=TIERS[res.t];out.innerHTML=`<span class="tg" style="--c:${T.c}">${crest(res.t)}${T.n} +${T.p}</span><span>${esc(cap(res.name))}</span>${res.interp?'<span class="no">(closest match)</span>':''}`}
   else if(res.amb)out.innerHTML=`<span class="no">Could be ${res.amb.map(x=>esc(cap(x))).join(', ')}. Be more specific.</span>`;
   else out.innerHTML=`<span class="no">${esc(res.miss==='empty'?'':res.miss)}</span>`};
  inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(look,180)});
@@ -554,7 +569,7 @@ function review(b){const it=b.parentElement,h=S.run.hist[+b.dataset.i],p=PROMPTS
 function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Institution${dly?' Daily Exam':' Study Guide'} · ${fmt(r.score)} pts · ${avgOf(r)} average\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
 function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
  $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)}</b><small>Best exam</small></div><div class="stat"><b>${st.catches}</b><small>Answers</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Answers found</small></div><div class="stat"><b>${st.tiers[4]}</b><small>Princetons</small></div></div>
- <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>`;
+ <div class="bars">${TIERS.map((t,i)=>`<div style="--c:${t.c}"><span>${crest(i)}${t.n}</span><span><i style="width:${st.tiers[i]/mx*100}%"></i></span><b>${st.tiers[i]}</b></div>`).join('')}</div>`;
  $('logOv').classList.add('on')}
 function sndBtns(){for(const b of document.querySelectorAll('.snd')){b.setAttribute('aria-label',S.mute?'Sound off':'Sound on');b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/>${S.mute?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>'}</svg>`}}
 function snap(){hot?.snapshot?.(()=>({run:S.run,screen:document.querySelector('.scr.on')?.id}))}

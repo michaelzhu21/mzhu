@@ -2,6 +2,7 @@
 
 A rarity quiz played in 7-question exams. Each prompt asks you to name something (a bird, a 1980s comedy, a Hollywood actor, a word that starts with "un", a classical composer…). Common answers barely score; rare ones rank higher, in five tiers named after colleges.
 
+- **Crests:** every tier name comes with a small shield in that school's colors and initials (original designs, not the schools' official logos).
 - **Tiers**, from most common to rarest: Community College +10, UF +30, GT +60, Duke +85, Princeton +100 (the same points as Krillion). Community College holds only the 3–5 most obvious answers to a question, and Princeton holds exactly one: the single rarest answer on the key. Everything else rare is Duke.
 - **Time:** you get 25 seconds per question and can guess as often as you like until time runs out. The clock never pauses, even if you leave or reload, but there is no limit on time between prompts. Small typos are autocorrected (1 letter off for short answers, 2 for 8+ letters, 3 for 13+). Capitalization never matters.
 - **Scoring:** your first real answer locks in and scores by its rarity tier. An exam's score is the sum. There are no streak bonuses or multipliers, and wrong guesses cost nothing but time.
