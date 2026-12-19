@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ditto.io</title>
-<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a pastel sky that shifts from dawn through deep blue, gold and violet to a prismatic glow as a run's score climbs, with a ball-catch animation and a colour flash after each answer. A rare-answer game in the vein of Krillion.">
+<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a live backdrop: during a run, drifting colour glows, slowly turning light rays and rising sparkles grow brighter and busier as the score climbs, moving from dawn pink through blue, gold, violet and aurora to a prismatic finish, and every catch sends a ring in the ball's colour across the screen. A rare-answer game in the vein of Krillion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,17 +33,12 @@ button:active:not(:disabled),summary:active{transform:scale(var(--press,.93));tr
 h1,h2,h3{font-family:var(--hf);line-height:1.06;margin:0;font-weight:700;letter-spacing:-.01em}
 .ball{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none;color:var(--bk)}
 
-/* sky: one layer per stage, cross-faded as the score climbs */
-.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
-.sky i{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;background:radial-gradient(90% 65% at 12% 0%,var(--a),transparent 70%),radial-gradient(80% 60% at 100% 22%,var(--b),transparent 70%),radial-gradient(110% 70% at 50% 110%,var(--c),transparent 72%),var(--d)}
-.sky i:nth-child(1){opacity:1;--a:light-dark(#ffdfe3,#3b1522);--b:light-dark(#dde4ff,#161d44);--c:light-dark(#efe6ff,#1d1238);--d:light-dark(#f7f5fc,#0c0b16)}
-.sky i:nth-child(2){--a:light-dark(#d6f1ff,#0f3150);--b:light-dark(#e6defe,#271a4a);--c:light-dark(#dff7f1,#0d2b2c);--d:light-dark(#f3f8fd,#0a0e1a)}
-.sky i:nth-child(3){--a:light-dark(#c4ddff,#0b3672);--b:light-dark(#c4f3e6,#0a4140);--c:light-dark(#d4e6ff,#13235a);--d:light-dark(#eef5fc,#08101e)}
-.sky i:nth-child(4){--a:light-dark(#ffe39c,#57400a);--b:light-dark(#ffcbbf,#561c22);--c:light-dark(#fff0c4,#3d2a08);--d:light-dark(#fff8ec,#150e08)}
-.sky i:nth-child(5){--a:light-dark(#e0caff,#43187e);--b:light-dark(#ffc4e6,#66174f);--c:light-dark(#d6d0ff,#2a1c6e);--d:light-dark(#f8f1ff,#130a22)}
-.sky i:nth-child(6){--a:light-dark(#c2f5df,#0d5241);--b:light-dark(#d0c4ff,#3a2389);--c:light-dark(#ffcfe9,#5c1850);--d:light-dark(#f3f6ff,#0c0a1c)}
-.sky i:nth-child(7){--a:light-dark(#ffe08a,#5f4508);--b:light-dark(#ffb8e4,#6e1458);--c:light-dark(#a8ecff,#0c4a66);--d:light-dark(#fff6fb,#120a1c)}
-.sky i.on{opacity:1}
+/* sky: one small canvas, stretched to the screen, draws the drifting glows, turning rays and catch rings; sparkles rise on top */
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pt{position:absolute;bottom:-30px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(closest-side,var(--pc),transparent);opacity:0;animation:float var(--d) linear var(--dl) infinite}
+.pt.st{border-radius:0;background:var(--pc);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+@keyframes float{0%{transform:translateY(0) rotate(0);opacity:0}12%,82%{opacity:var(--o)}100%{transform:translateY(-112vh) rotate(220deg);opacity:0}}
 .score.lvl{animation:lvl .55s var(--ease)}
 @keyframes lvl{40%{transform:scale(1.14)}}
 .flash{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(70% 55% at 50% 38%,var(--fc),transparent 70%)}
@@ -55,7 +50,7 @@ header{position:relative;z-index:5}
 .bar{max-width:880px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left))}
 .logo{--press:.96;display:flex;align-items:center;gap:9px;background:none;border:0;padding:6px 4px;min-height:44px;font:700 23px/1 var(--hf);letter-spacing:-.02em}
 .logo .ball{font-size:28px}
-.logo span b{color:var(--red);font-weight:700}
+.logo span b{color:light-dark(var(--red),#ff7d89);font-weight:700}
 .nav{margin-left:auto;display:flex;gap:4px}
 .nb{background:none;border:0;color:var(--ink);min-width:44px;min-height:44px;border-radius:14px;padding:0 10px;opacity:.75}
 .nb svg{width:22px;height:22px;vertical-align:middle}
@@ -293,7 +288,7 @@ dialog.closing::backdrop{animation:fade .17s ease reverse both}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="sky" id="sky" aria-hidden="true"><canvas id="skycv"></canvas></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 <header>
   <div class="bar">
@@ -687,13 +682,108 @@ function renderPips(popAt) {
   $('pips').innerHTML = h;
 }
 const total = res => res.reduce((a, r) => a + r.pts, 0);
-// the backdrop climbs through seven skies as a run's score rises
+// the backdrop climbs through seven skies as a run's score rises: [light, dark] x [top, bottom, glow, glow, glow]
 const SKY = [0, 40, 120, 220, 330, 450, 580];
-function setSky(pts) {
+const PAL = [
+  [['#ffe6ee', '#ece6ff', '#ff9fbd', '#b4a2ff', '#ffcf96'], ['#1c0f27', '#0e0c1d', '#7d1f49', '#3b2b92', '#80441a']],
+  [['#dcf1ff', '#e9e3ff', '#7ccfff', '#a796ff', '#86f0d6'], ['#0b1731', '#130e2b', '#1f62ad', '#4b33ab', '#11786a']],
+  [['#cfe5ff', '#d9fff5', '#57a6ff', '#3fe0bf', '#8c99ff'], ['#061a34', '#04202b', '#1d57db', '#0c918a', '#3c40bc']],
+  [['#fff1c9', '#ffe2d3', '#ffc83a', '#ff8d68', '#ffe25e'], ['#23160a', '#1f0d13', '#b47c0a', '#ad422b', '#916b10']],
+  [['#f1e2ff', '#ffe2f3', '#ae78ff', '#ff78c6', '#7a8bff'], ['#1b0b2f', '#250a23', '#6c2ad4', '#b5238d', '#3b40d4']],
+  [['#dcfff2', '#ebe2ff', '#47e2ad', '#8a68ff', '#ff86d6'], ['#071f1a', '#130c2d', '#0eab7a', '#5b2ad4', '#b5237c']],
+  [['#fff2d8', '#e2f5ff', '#ffcb33', '#ff69cf', '#55d4ff'], ['#1e1208', '#0a1425', '#cc930a', '#c72a92', '#1a92c5']],
+];
+const RAYS = [.3, .42, .52, .64, .76, .88, 1];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgba = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
+// glows: anchor x, y (share of the screen), radius (share of the long edge), colour slot, drift speeds, phase
+const GLOWS = [[.05, .02, .62, 2, .23, .19, 0], [.98, .3, .6, 3, .17, .21, 1.7], [.25, 1, .66, 4, .15, .13, 3.1], [.95, .95, .45, 2, .11, .16, 4.4]];
+const SK = { cv: $('skycv'), w: 2, h: 2, f: .5, cur: null, from: null, to: null, t0: 0, ray: 0, rayFrom: 0, rayTo: 0, clock: 0, last: 0, drawn: 0, raf: 0, waves: [] };
+SK.cx = SK.cv.getContext('2d');
+let skyK = 0, calm = true;
+const dark = () => { const c = getComputedStyle(document.body).color.match(/[\d.]+/g); return !!c && +c[0] > 128; };
+function skySize() {
+  const W = innerWidth, H = innerHeight;
+  SK.f = Math.min(.5, 520 / Math.max(W, H, 1));
+  SK.w = SK.cv.width = Math.max(2, Math.round(W * SK.f)); SK.h = SK.cv.height = Math.max(2, Math.round(H * SK.f));
+}
+function paintSky() {
+  const d = dark(), to = PAL[skyK][d ? 1 : 0].map(hex), rayTo = calm ? 0 : RAYS[skyK] * (d ? .075 : .36);
+  if (!SK.cur || reduced) { SK.cur = to; SK.ray = rayTo; SK.from = null; }
+  else { SK.from = SK.cur.map(c => c.slice()); SK.rayFrom = SK.ray; SK.t0 = performance.now(); }
+  SK.to = to; SK.rayTo = rayTo;
+  const sky = $('sky'), n = calm || reduced ? 0 : 5 + skyK * 3;
+  sky.style.setProperty('--pc', d ? 'rgba(255,255,255,.9)' : '#ffffff');
+  sky.querySelectorAll('.pt').forEach((e, i) => { e.hidden = i >= n; });
+  SK.drawn = 0; kick();
+}
+const kick = () => { if (!SK.raf) SK.raf = requestAnimationFrame(skyFrame); };
+function skyFrame(now) {
+  SK.raf = 0;
+  const dt = SK.last ? Math.min(.1, (now - SK.last) / 1000) : 0; SK.last = now;
+  if (!calm && !reduced) SK.clock += dt;
+  let fading = false;
+  if (SK.from) {
+    const k = Math.min(1, (now - SK.t0) / 1500), e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
+    SK.cur = SK.from.map((c, i) => c.map((v, j) => v + (SK.to[i][j] - v) * e));
+    SK.ray = SK.rayFrom + (SK.rayTo - SK.rayFrom) * e;
+    if (k >= 1) SK.from = null; else fading = true;
+  }
+  if (now - SK.drawn > 30) { drawSky(now); SK.drawn = now; }   // about 30 frames a second is plenty for slow light
+  if (!reduced && (!calm || fading || SK.waves.length)) SK.raf = requestAnimationFrame(skyFrame);
+  else { SK.last = 0; if (now !== SK.drawn) drawSky(now); }
+}
+function drawSky(now) {
+  const { cx, w, h, cur } = SK, t = SK.clock, m = Math.max(w, h);
+  const g = cx.createLinearGradient(0, 0, w * .35, h);
+  g.addColorStop(0, rgba(cur[0], 1)); g.addColorStop(1, rgba(cur[1], 1));
+  cx.fillStyle = g; cx.fillRect(0, 0, w, h);
+  for (const [ax, ay, r, ci, sx, sy, ph] of GLOWS) {
+    const x = (ax + .16 * Math.sin(t * sx + ph)) * w, y = (ay + .12 * Math.cos(t * sy + ph * 1.3)) * h, R = r * m * (1 + .12 * Math.sin(t * (sx + sy) + ph));
+    const rg = cx.createRadialGradient(x, y, 0, x, y, R);
+    rg.addColorStop(0, rgba(cur[ci], .95)); rg.addColorStop(.55, rgba(cur[ci], .42)); rg.addColorStop(1, rgba(cur[ci], 0));
+    cx.fillStyle = rg; cx.fillRect(0, 0, w, h);
+  }
+  if (SK.ray > .002) {
+    cx.save(); cx.translate(w / 2, h * .24); cx.rotate(t * .06);
+    cx.fillStyle = 'rgba(255,255,255,' + SK.ray.toFixed(3) + ')';
+    cx.beginPath();
+    for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; cx.moveTo(0, 0); cx.arc(0, 0, m * 1.7, a, a + .09); cx.closePath(); }
+    cx.fill(); cx.restore();
+  }
+  SK.waves = SK.waves.filter(v => now - v.t0 < 1150);
+  for (const v of SK.waves) {
+    const a = (now - v.t0) / 1150; if (a < 0) continue;
+    const e = 1 - Math.pow(1 - a, 3);
+    cx.strokeStyle = rgba(v.c, (.95 * (1 - a)).toFixed(3)); cx.lineWidth = (2.5 + 8 * e) * SK.f;
+    cx.beginPath(); cx.arc(v.x * SK.f, v.y * SK.f, m * (.02 + .62 * e), 0, Math.PI * 2); cx.stroke();
+  }
+}
+// run: true while a run (or its results) is on screen; home and stats sit still on the first sky
+function setSky(pts, run) {
   let k = 0; while (k + 1 < SKY.length && pts >= SKY[k + 1]) k++;
   document.body.dataset.sky = k;
-  document.querySelectorAll('.sky i').forEach((l, n) => l.classList.toggle('on', n > 0 && n <= k));
+  if (k !== skyK || calm !== !run) { skyK = k; calm = !run; document.body.classList.toggle('calm', calm); paintSky(); }
   return k;
+}
+{
+  let h = '';
+  for (let i = 0; i < 23; i++) {
+    const st = i % 3 === 1, sz = st ? 9 + Math.random() * 9 : 5 + Math.random() * 10;
+    h += '<i class="pt' + (st ? ' st' : '') + '" hidden style="--x:' + (Math.random() * 100).toFixed(1) + '%;--s:' + sz.toFixed(1) + 'px;--d:' + (9 + Math.random() * 9).toFixed(1) + 's;--dl:' + (Math.random() * 4).toFixed(2) + 's;--o:' + (.55 + Math.random() * .4).toFixed(2) + '"></i>';
+  }
+  $('sky').insertAdjacentHTML('beforeend', h);
+  skySize(); paintSky();
+  addEventListener('resize', () => { skySize(); SK.drawn = 0; kick(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintSky);
+  new MutationObserver(paintSky).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+}
+// rings that spread from the ball across the whole backdrop
+function wave(host, cols, lag) {
+  if (reduced) return;
+  const r = host.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, now = performance.now();
+  cols.forEach((c, i) => SK.waves.push({ x, y, c: hex(c), t0: now + (lag || 0) + i * 140 }));
+  kick();
 }
 function flash(t) {
   if (reduced) return;
@@ -707,7 +797,7 @@ function ask() {
   const p = PROMPTS[G.list[G.at]];
   ids(p);
   G.phase = 'ask'; busy = false;
-  setSky(total(G.results));
+  setSky(total(G.results), true);
   $('card').classList.remove('glow');
   $('p-cat').textContent = CAT_LABEL[p.cat] || p.cat;
   $('p-text').innerHTML = nobr(p.t);
@@ -799,8 +889,12 @@ async function reveal(r) {
     if (r.tier >= 3 && !reduced) try { navigator.vibrate && navigator.vibrate(r.tier === 4 ? [30, 50, 30, 50, 90] : 40); } catch (e) {}
     const sc = $('score'); countTo(sc, total(G.results), 600);
     flash(r.tier);
-    const was = +document.body.dataset.sky || 0;
-    if (setSky(total(G.results)) > was && !reduced) { const b = $('score-box'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl'); }
+    wave(bw, r.tier === 4 ? ['#ffcf3d', '#ff6fd0', '#5fd6ff'] : r.tier === 3 ? [T.hex, T.hex] : [T.hex]);
+    const was = +document.body.dataset.sky || 0, k = setSky(total(G.results), true);
+    if (k > was && !reduced) {
+      const b = $('score-box'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl');
+      const p = PAL[k][dark() ? 1 : 0]; wave(b, [p[2], p[3], p[4]], 380);
+    }
     const plus = document.createElement('span'); plus.className = 'plus'; plus.style.setProperty('--c', r.tier === 4 ? TIERS[4].hex : T.hex); plus.textContent = '+' + T.pts;
     $('score-box').appendChild(plus); setTimeout(() => plus.remove(), 1000);
   }
@@ -885,7 +979,7 @@ function showResults(run, fresh) {
       (r.n ? esc(r.n) + ' · ' + T.name : r.timeout ? 'Time ran out' : 'Skipped') + '</p></div><em>+' + r.pts + '</em></summary><div class="pd"></div></details>';
   }).join('');
   show('s-done');
-  setSky(score);
+  setSky(score, true);
   const sc = $('d-score'); sc.dataset.v = fresh ? 0 : score; sc.textContent = fresh ? 0 : score;
   if (fresh) {
     setTimeout(() => countTo(sc, score, 900), 150);
