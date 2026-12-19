@@ -43,7 +43,7 @@ fam('type-levelup', () => TYPES.map(t => {
   const ids = [...set.keys()].filter(mid => D.moveById[mid]).map(mvI);
   const freq = new Map([...set].filter(([mid]) => D.moveById[mid]).map(([mid, n]) => [mvI(mid), n]));
   return { cat: 'learnsets', text: 'Name a move that at least one ' + t + '-type Pokémon learns by leveling up', hint: 'Any ' + t + '-type species (pure or dual), any game\'s level-up list. The move itself can be any type.',
-    ids, score: i => pop(i) + Math.min(8, Math.log2(freq.get(i) + 1) * 1.5) + (E.list[i].ref.type === t ? 4 : 0) };
+    ids, score: i => pop(i) + Math.min(8, Math.log2(freq.get(i) + 1) * 1.5) + (E.list[i].ref.type === t ? 10 : 0) };
 }));
 
 // ---------- every typing as a target ----------

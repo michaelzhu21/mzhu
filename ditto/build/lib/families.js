@@ -335,7 +335,9 @@ family('move-type', () => {
     const set = new Set(ts);
     const ids = moveSet(m => set.has(m.type));
     if (ids.length < 200 || ids.length > 330) continue;
-    out.push({ cat: 'moves', text: 'Name ' + an(ts.length === 1 ? ts[0] : ts.length === 2 ? ts[0] + '- or ' + ts[1] : ts[0] + '-, ' + ts[1] + '- or ' + ts[2]) + '-type move', hint: 'Any category: physical, special or status. Z-Moves and Max Moves don\'t count.', ids, score: pop });
+    out.push({ cat: 'moves', text: 'Name ' + an(ts.length === 1 ? ts[0] : ts.length === 2 ? ts[0] + '- or ' + ts[1] : ts[0] + '-, ' + ts[1] + '- or ' + ts[2]) + '-type move', hint: 'Any category: physical, special or status. Z-Moves and Max Moves don\'t count.', ids,
+      // Normal pads these prompts out; players reach for the other type first
+      score: i => pop(i) + (ts.length > 1 && ts.includes('Normal') && E.list[i].ref.type !== 'Normal' ? 7 : 0) });
   }
   return out;
 });
