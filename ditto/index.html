@@ -96,6 +96,7 @@ main{max-width:880px;margin:auto;padding:28px max(16px,env(safe-area-inset-left)
 .chip{display:inline-block;font-size:13px;font-weight:700;color:var(--mut);background:var(--soft);border-radius:99px;padding:3px 10px}
 .prompt{font-size:clamp(25px,4.3vw,36px);margin:12px 0 8px;text-wrap:balance}
 .prompt.long{font-size:clamp(21px,3.3vw,29px)}
+.nw{white-space:nowrap}
 .hint{color:var(--mut);font-size:14.5px;margin:0;max-width:56em}
 .form{display:flex;gap:10px;margin-top:20px}
 .form input{flex:1;min-height:58px;border-radius:16px;border:2px solid var(--line);background:var(--field);padding:10px 16px;font-size:20px;font-weight:600}
@@ -364,6 +365,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+const nobr = s => esc(s).replace(/[^\s(]+-[^\s,)]+/g, '<span class="nw">$&</span>');
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
 // ---------------- balls ----------------
@@ -612,7 +614,7 @@ function ask() {
   G.phase = 'ask'; busy = false;
   $('card').classList.remove('glow');
   $('p-cat').textContent = CAT_LABEL[p.cat] || p.cat;
-  $('p-text').textContent = p.t;
+  $('p-text').innerHTML = nobr(p.t);
   $('p-text').classList.toggle('long', p.t.length > 70);
   $('p-hint').textContent = p.h; $('p-hint').hidden = false;
   $('fb').textContent = '';
@@ -692,6 +694,7 @@ async function reveal(r) {
   if (T) {
     burst(bw, r.tier);
     if (r.tier === 4) $('card').classList.add('glow');
+    if (r.tier >= 3 && !reduced) try { navigator.vibrate && navigator.vibrate(r.tier === 4 ? [30, 50, 30, 50, 90] : 40); } catch (e) {}
     const sc = $('score'); countTo(sc, total(G.results), 600);
     const plus = document.createElement('span'); plus.className = 'plus'; plus.style.setProperty('--c', r.tier === 4 ? TIERS[4].hex : T.hex); plus.textContent = '+' + T.pts;
     $('score-box').appendChild(plus); setTimeout(() => plus.remove(), 1000);
@@ -772,7 +775,7 @@ function showResults(run, fresh) {
   $('toast').textContent = '';
   $('d-rows').innerHTML = res.map((r, k) => {
     const T = r.tier >= 0 ? TIERS[r.tier] : null;
-    return '<details class="pr in" style="animation-delay:' + (200 + k * 50) + 'ms" data-k="' + k + '"><summary>' + ball(r.tier) + '<div><p class="q">' + esc(r.t) + '</p><p class="a">' +
+    return '<details class="pr in" style="animation-delay:' + (200 + k * 50) + 'ms" data-k="' + k + '"><summary>' + ball(r.tier) + '<div><p class="q">' + nobr(r.t) + '</p><p class="a">' +
       (r.n ? esc(r.n) + ' · ' + T.name : r.timeout ? 'Time ran out' : 'Skipped') + '</p></div><em>+' + r.pts + '</em></summary><div class="pd"></div></details>';
   }).join('');
   show('s-done');

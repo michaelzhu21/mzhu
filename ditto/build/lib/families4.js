@@ -182,4 +182,22 @@ fam('people-roles', () => {
   ];
 });
 
+// ---------- Pokémon that learn a damaging move of a type by level-up ----------
+const LV_EX = { Grass: 'Vine Whip, Absorb, Razor Leaf', Fighting: 'Karate Chop, Double Kick, Low Kick', Flying: 'Gust, Peck, Wing Attack', Psychic: 'Confusion, Psybeam, Zen Headbutt',
+  Bug: 'Bug Bite, Fury Cutter, X-Scissor', Rock: 'Rock Throw, Rock Tomb, Ancient Power', Dark: 'Bite, Crunch, Thief', Water: 'Water Gun, Bubble, Water Pulse', Ghost: 'Lick, Astonish, Shadow Ball' };
+fam('levelup-type', () => Object.keys(LV_EX).map(t => {
+  const ids = D.species.filter(s => [...s.learn].some(([mid, c]) => { const m = D.moveById[mid]; return m && m.type === t && m.category !== 'Status' && [...c].some(x => /^\dL/.test(x)); })).map(sp);
+  return { cat: 'learnsets', text: 'Name a Pokémon that learns a damaging ' + t + '-type move by leveling up', hint: 'Any game\'s level-up list (Lv. 1 and evolution moves count). Think ' + LV_EX[t] + '. The Pokémon itself can be any type.',
+    ids, score: i => pop(i) + (E.list[i].ref.types.includes(t) ? 8 : 0) };
+}));
+
+// ---------- last letter of the name ----------
+fam('name-ends', () => {
+  const last = n => n.normalize('NFD').replace(/[^A-Za-z]/g, '').slice(-1).toUpperCase();
+  return ['EA', 'NRL', 'TSO', 'YMKHGD', 'ENR', 'AOS'].map(g => {
+    const set = new Set(g);
+    return { cat: 'names', text: 'Name a Pokémon whose name ends in ' + listOr([...g]), hint: 'The last letter of the species name, like Pikachu ending in U.', ids: D.species.filter(s => set.has(last(s.name))).map(sp), score: pop };
+  });
+});
+
 module.exports = {};
