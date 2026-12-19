@@ -2,12 +2,12 @@
 
 A rarity quiz played in 7-question exams. Each prompt asks you to name something (a bird, a 1980s comedy, a Hollywood actor, a word that starts with "un", a classical composer…). Common answers barely score; rare ones rank higher, in five tiers named after colleges.
 
-- **Tiers**, from most common to rarest: UCF +10, FSU +30, UF +60, Duke +85, Princeton +100 (the same points as Krillion). UCF holds only the 3–5 most obvious answers to a question, and Princeton holds exactly one: the single rarest answer on the key. Everything else rare is Duke.
+- **Tiers**, from most common to rarest: Community College +10, UF +30, GT +60, Duke +85, Princeton +100 (the same points as Krillion). Community College holds only the 3–5 most obvious answers to a question, and Princeton holds exactly one: the single rarest answer on the key. Everything else rare is Duke.
 - **Time:** you get 25 seconds per question and can guess as often as you like until time runs out. The clock never pauses, even if you leave or reload, but there is no limit on time between prompts. Small typos are autocorrected (1 letter off for short answers, 2 for 8+ letters, 3 for 13+). Capitalization never matters.
 - **Scoring:** your first real answer locks in and scores by its rarity tier. An exam's score is the sum. There are no streak bonuses or multipliers, and wrong guesses cost nothing but time.
 - **Review:** the answer key stays hidden during the exam. On the grade screen, tap any question to see every answer on its key, tier by tier, and search it to check what any other answer would have scored.
 - **Transitions:** after an answer the card eases to its new size and the result and Next button fade up in turn; Next question and See your grade fade the card out before the next screen comes in. There's no button to leave an exam midway; closing the page keeps it saved, and Resume picks it up.
-- **Animations:** each tier has its own, kept on the answer and the score: UCF a clean pop, FSU a ring, UF a small spark burst, Duke a double ring and a card glow, Princeton a badge shimmer and a confetti burst. The night campus behind the game drifts toward sunrise as your score climbs.
+- **Animations:** each tier has its own, kept on the answer and the score: Community College a clean pop, UF a ring, GT a small spark burst, Duke a double ring and a card glow, Princeton a badge shimmer and a confetti burst. The night campus behind the game drifts toward sunrise as your score climbs.
 - **Modes:** the **Daily Exam** (the same 7 questions for everyone each day, switching at midnight U.S. Eastern time; one try, with a daily streak and a shareable result) and the **Study Guide**, a 7-question practice exam you can take as many times as you like. Progress, answers you've found and a transcript of your tier counts are saved in the browser.
 
 ## Play
@@ -50,8 +50,8 @@ Every list runs from the best-known answer to the most obscure (`tools/rerank.py
 - **Things and words** (animals, foods, tools, sports terms, rhymes): word frequency from [wordfreq](https://github.com/rspeer/wordfreq) reorders each tier, and an answer moves up a tier only when it is clearly better known than the answers there. Everyday words that mean something else ("Round" as a cut of meat, "Citation" the racehorse) and WordNet's long tail don't get that boost.
 - **Countries, states and capitals:** the same, with the old order counting more, since names like Chad or Jordan are common for other reasons.
 - **People, songs, movies, books and cities:** titles and names are full of everyday words, so these keep their source order (chart runs, vote counts, name counts, population).
-- **Hand picks:** the UCF answers of 323 lists are picked by hand in `tools/picks.py` (e.g. Ice Ice Baby and Vogue for 1990, not chart-run leaders like Close To You). A pick the key was missing is added, so obvious answers like Billie Jean or Halloween count.
-- Tier sizes follow the list: 5 UCF, then about 6% FSU and 14% UF, and Duke for the rest. Twists cut their own matches the same way, so the best-known animal starting with U–Z (Zebra) is UCF there even if it isn't among the best-known animals overall.
+- **Hand picks:** the Community College answers of 323 lists are picked by hand in `tools/picks.py` (e.g. Ice Ice Baby and Vogue for 1990, not chart-run leaders like Close To You). A pick the key was missing is added, so obvious answers like Billie Jean or Halloween count.
+- Tier sizes follow the list: 5 Community College, then about 6% UF and 14% GT, and Duke for the rest. Twists cut their own matches the same way, so the best-known animal starting with U–Z (Zebra) is Community College there even if it isn't among the best-known animals overall.
 
 ### Letter twists
 
@@ -68,7 +68,7 @@ Word prompts ("starts with un", "13 or more letters"...) accept any word in one 
 - SCOWL up to size 70, the spell-check list behind most open-source spell checkers (npm `wordlist-english`).
 - A hand list of recent additions to Merriam-Webster and Dictionary.com, such as rizz, delulu, doomscroll and situationship.
 
-Proper nouns and slurs are left out. Words are ranked by how often people actually use them (wordfreq), so an obscure Webster's word like "unascertainableness" scores as a Duke. Each word question's one Princeton is its own chosen rarest word, and its UCFs are the 3–5 most common words that fit.
+Proper nouns and slurs are left out. Words are ranked by how often people actually use them (wordfreq), so an obscure Webster's word like "unascertainableness" scores as a Duke. Each word question's one Princeton is its own chosen rarest word, and its Community Colleges are the 3–5 most common words that fit.
 
 Webster's 1934 also keeps old spellings that read as typos today, such as "untill" and "begining". With codespell's misspelling list as a fifth argument, `bigdict.py` takes those 313 words out of the dictionary and the game autocorrects them to the modern word.
 
