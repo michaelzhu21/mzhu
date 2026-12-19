@@ -60,7 +60,7 @@ family('type-triangle', () => {
     ['Ice', 'Water', 'Steel'], ['Rock', 'Fighting', 'Ground'], ['Poison', 'Dark', 'Ghost'], ['Electric', 'Steel', 'Psychic'], ['Fairy', 'Psychic', 'Normal']];
   return sets.map(ts => {
     const set = new Set(ts);
-    return { cat: 'types', text: 'Name a ' + ts[0] + '-, ' + ts[1] + '- or ' + ts[2] + '-type Pokémon', hint: 'Any of the three types counts.',
+    return { cat: 'types', text: 'Name ' + (/^[AEIOU]/.test(ts[0]) ? 'an ' : 'a ') + ts[0] + '-, ' + ts[1] + '- or ' + ts[2] + '-type Pokémon', hint: 'Any of the three types counts.',
       ids: FL.filter(x => x.types.some(t => set.has(t))).map(x => x.i), score: i => pop(i) + (set.has(FLi.get(i).types[0]) ? 3 : 0) };
   });
 });
