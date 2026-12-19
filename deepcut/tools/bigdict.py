@@ -9,7 +9,11 @@ biggest open lists that track them:
 New words are tiered by everyday frequency (wordfreq), like the old ones, so obscure
 dictionary words land in the Abyss. Every word prompt's answer count is recomputed.
 
-usage: python3 bigdict.py ../data.json web2 enable1.txt wordlist-english/package
+Webster's 1934 also keeps old spellings that read as typos today ("untill", "begining"). Given
+codespell's misspelling list, those words leave the dictionary and go into meta['fix'], which
+the game uses to autocorrect them to the modern spelling.
+
+usage: python3 bigdict.py ../data.json web2 enable1.txt wordlist-english/package [codespell dictionary.txt]
 """
 import glob, json, re, sys
 from wordfreq import zipf_frequency as zf
@@ -39,6 +43,13 @@ flex flexed flexing ratio ratioed mid stanning sksksk skibidi gyat aura fanum si
 """.split()
 
 
+def modern_words(enable, scowl):
+    words = set(open(enable).read().split()) | set(MODERN)
+    for f in glob.glob(scowl + '/english-words-*.json') + glob.glob(scowl + '/american-words-*.json'):
+        words |= set(json.load(open(f)))
+    return words
+
+
 def load(paths):
     web2, enable, scowl = paths
     words = set(open(web2).read().split()) | set(open(enable).read().split())
@@ -53,6 +64,21 @@ def load(paths):
     return out
 
 
+# real words or names that codespell flags but that aren't old misspellings of a common word
+NOT_TYPOS = {'handel', 'handels', 'pont', 'impot', 'termine', 'hask'}
+
+
+def old_spellings(codespell, words, modern):
+    """{old spelling: modern word} for dictionary words outside the modern lists that codespell calls typos"""
+    fix = {}
+    for line in open(codespell):
+        a, _, b = line.strip().partition('->')
+        if ',' in b or not re.fullmatch('[a-z]+', a) or not re.fullmatch('[a-z]+', b): continue
+        if a in words and b in words and a not in modern and a not in NOT_TYPOS and zf(b, 'en') - zf(a, 'en') >= 1.5:
+            fix[a] = b
+    return fix
+
+
 def tier(w):
     z = zf(w, 'en')
     for i, t in enumerate(ZT):
@@ -60,13 +86,18 @@ def tier(w):
     return 4
 
 
-def main(path, *srcs):
+def main(path, web2, enable, scowl, codespell=None):
     D = json.load(open(path))
     meta = D[0]
     tiers = [t.split(' ') for t in meta['dict']]
-    have = {w for t in tiers for w in t}
-    new = sorted(load(srcs) - have)
+    have = {w for t in tiers for w in t} | set(meta.get('fix', {}))
+    new = sorted(load((web2, enable, scowl)) - have)
     for w in new: tiers[tier(w)].append(w)
+    if codespell:
+        fix = old_spellings(codespell, {w for t in tiers for w in t}, modern_words(enable, scowl))
+        tiers = [[w for w in t if w not in fix] for t in tiers]
+        meta['fix'] = dict(sorted({**meta.get('fix', {}), **fix}.items()))
+        print(len(meta['fix']), 'old spellings now autocorrect, e.g.', list(fix.items())[:5])
     meta['dict'] = [' '.join(t) for t in tiers]
     allw = [w for t in tiers for w in t]
     for p in D[1:]:
