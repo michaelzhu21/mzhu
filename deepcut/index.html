@@ -154,7 +154,7 @@ form{display:flex;gap:8px}
 /* catch */
 /* transitions: the card eases to its new height, new parts fade up in turn, old ones fade out first */
 @keyframes fadeup{from{opacity:0;transform:translateY(12px)}}
-#result.enter .row{animation:fadeup .35s .1s both}
+#result.enter .row,#result.enter .reviewhint{animation:fadeup .35s .1s both}
 #result.enter .board .tr{animation:fadeup .4s both;animation-delay:calc(.2s + var(--n,0)*.06s)}
 #askArea.enter{animation:fadeup .35s .12s both}
 #pcard.out .q,#pcard.out #askArea,#pcard.out #result,#pcard.out .meta{opacity:0;transform:translateY(-8px);transition:opacity .18s ease-in,transform .18s ease-in}
@@ -184,11 +184,25 @@ form{display:flex;gap:8px}
 #end h2{font-size:clamp(40px,9vw,64px);text-align:center;margin-top:4vh}
 .zonebig{text-align:center;font-family:Fredoka;font-size:22px;color:var(--t4);margin:8px 0 18px}
 .sum{display:grid;gap:8px}
-.sum div{display:flex;gap:10px;align-items:center;background:var(--glass);border-radius:14px;padding:10px 14px;border:1px solid var(--line)}
-.sum i{flex:none;width:14px;height:14px;border-radius:4px;background:var(--c)}
-.sum span{flex:1;font-weight:700}
-.sum em{font-style:normal;color:var(--mute);font-size:14px}
-.sum b{font-family:Fredoka}
+.sum .it{background:var(--glass);border-radius:14px;border:1px solid var(--line)}
+.sum .hd{display:flex;gap:10px;align-items:center;width:100%;padding:10px 14px;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:48px}
+.sum .hd small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+.sum .hd svg{flex:none;width:18px;height:18px;color:var(--mute);transition:transform .25s}
+.sum .it.open .hd svg{transform:rotate(180deg)}
+.rv{padding:0 14px 12px;animation:fadeup .3s both}
+.srch{display:flex;gap:8px;margin-top:2px}
+.srch input{flex:1;min-height:46px;font-size:16px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.35);outline:none}
+.srch input:focus{border-color:var(--t4)}
+.hit{min-height:30px;margin:10px 2px 0;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hit .tg{padding:3px 10px;border-radius:9px;background:var(--c);color:#160b00;font:600 14px Fredoka}
+.hit .no{color:var(--mute);font-weight:600}
+.reviewhint{color:var(--mute);font-size:14px;text-align:center;margin:12px 0 4px}
+.revhd{font-family:Fredoka;font-size:20px;margin:6px 2px 2px}
+.sum .hd i{flex:none;width:14px;height:14px;border-radius:4px;background:var(--c)}
+.sum .hd span{flex:1;font-weight:700}
+.sum .hd em{font-style:normal;color:var(--mute);font-size:14px}
+.sum .hd b{font-family:Fredoka}
+.rv .board .tr{animation:fadeup .35s both;animation-delay:calc(var(--n,0)*.05s)}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(6,8,20,.86)}
 .ov.on{display:flex}
@@ -288,7 +302,8 @@ const isPeople=p=>(p.k==='people'||(p.k==='sports'&&/player|athlete|Hall of Fame
 /* letter-twist prompts: {d:parent prompt, r:pattern on the folded primary name}; answers and rarity come from the parent */
 let PQM=null;const PQ=()=>PQM||(PQM=new Map(PROMPTS.map(x=>[x.q,x])));
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const capsN=n=>{const r=Math.round,c=(v,a,b)=>Math.min(Math.max(a,r(n*v)),b);return[5,c(.07,10,40),c(.15,15,100)]};
+// a twist's tiers count within its own answers: 5 UCFs (fewer on a short list), then about 10% FSU and 18% UF
+const capsN=n=>{const r=Math.round,c=(v,a,b)=>Math.min(Math.max(a,r(n*v)),b);return[n>=10?5:Math.max(1,r(n*.4)),c(.1,1,40),c(.18,1,100)]};
 // the entry with its fitting name first, or null; an alternate name counts only if it extends the main one
 function fits(e,rx){const ns=e.split('/'),p0=fold(ns[0]);for(let i=0;i<ns.length;i++){const f=fold(ns[i]);if((i===0||f.includes(p0)||p0.includes(f))&&rx.test(f))return[ns[i],...ns.slice(0,i),...ns.slice(i+1)].join('/')}return null}
 function derive(p){if(p.t)return p;const par=PQ().get(p.d),rx=new RegExp(p.r),m=[],L=new Set(p.l.split('/'));
@@ -296,10 +311,8 @@ function derive(p){if(p.t)return p;const par=PQ().get(p.d),rx=new RegExp(p.r),m=
  par.t.forEach((s,ti)=>{if(s)for(const e of s.split('|')){if(isL(e))continue;const f=fits(e,rx);if(f)m.push([f,Math.min(ti,3)])}});
  {const f=!isL(par.l)&&fits(par.l,rx);if(f)m.push([f,3])}
  const T=[[],[],[],[],[]];
- if(m.length<120){for(const [e,ti] of m)T[ti].push(e);
-  // a twist keeps at least 3 UCFs: the best-known answers that fit it (each tier lists its best-known first)
-  for(const k of [1,2,3])while(T[0].length<3&&T[k].length)T[0].push(T[k].shift())}
- else{const c=capsN(m.length),cut=[c[0],c[0]+c[1],c[0]+c[1]+c[2]];m.forEach(([e],i)=>{let k=0;while(k<3&&i>=cut[k])k++;T[k].push(e)})}
+ // the parent lists its answers best-known first, so the twist keeps that order and cuts it into tiers
+ {const c=capsN(m.length),cut=[c[0],c[0]+c[1],c[0]+c[1]+c[2]];m.forEach(([e],i)=>{let k=0;while(k<3&&i>=cut[k])k++;T[k].push(e)})}
  p.t=T.map(a=>a.join('|'));return p}
 function index(p){
  if(p._m)return p;
@@ -477,7 +490,7 @@ function submit(ev){ev.preventDefault();const r=S.run,c=r.cur,p=P(),raw=$('ans')
  sfx.catch(res.t);if(res.t>=2)sfx.ping();buzz(res.t>=4?[30,40,30]:30);finish('caught');catchFx(res.t,pts)}
 function bank(p,res){const k=p.id+':'+nk(res.name);res.isNew=!S.seen[k];S.seen[k]=1;S.stats.catches++;S.stats.tiers[res.t]++;}
 function finish(how){const r=S.run,c=r.cur,p=P();c.stage='done';c.how=how;c.end=null;c.rem=null;
- r.hist.push({q:p.q,t:how==='drown'?-1:(c.deep&&!c.deep.fail?c.deep.t:(how==='lost'?-2:c.c?c.c.t:-1)),pts:c.pts});
+ r.hist.push({q:p.q,id:p.id,a:c.deep&&!c.deep.fail?c.deep.name:c.c?c.c.name:'',t:how==='drown'?-1:(c.deep&&!c.deep.fail?c.deep.t:(how==='lost'?-2:c.c?c.c.t:-1)),pts:c.pts});
  if(how==='drown')r.streak=0;
  if(how==='deep'){sfx.catch(c.deep.t);bubbles($('pcard'),20)}
  save();$('result').classList.add('enter');morph(play);countUp()}
@@ -495,7 +508,7 @@ function renderResult(){const r=S.run,c=r.cur,p=P();let h='';
  if(c.deep){if(c.deep.fail)h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Lost it</div><div><h3>${esc(cap(c.deep.name))}</h3><div class="pts">${c.deep.timeout?'Time ran out.':'Not on the answer key.'} No points for this question.</div></div></div>`;
   else{const t=TIERS[c.deep.t];h+=`<div class="catch" style="--c:${t.c}"><div class="badge${t.n.length>6?' long':''}">${t.n}</div><div><h3>${esc(cap(c.deep.name))}${c.deep.isNew?'<span class="new">New find</span>':''}</h3><div class="pts">+${fmt(t.p)}</div>${c.deep.interp?`<div class="interp">Autocorrected from “${esc(c.deep.from||'')}”</div>`:''}</div></div>`}}
  if(c.how==='drown')h+=`<div class="catch" style="--c:var(--t1)"><div class="badge">Time’s up</div><div><h3>${c.gaveUp?'Skipped':'Time ran out'}</h3><div class="pts">No points for this question.</div></div></div>`;
- if(c.stage==='done'){const last=r.i>=NQ;h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your grade':'Next question'}</button></div>`+board(p,c)}
+ if(c.stage==='done'){const last=r.i>=NQ;h+=`<div class="row"><button class="btn" id="nextBtn">${last?'See your grade':'Next question'}</button></div><p class="reviewhint">You'll see every answer on the key after the exam.</p>`}
  $('result').innerHTML=h;
  $('nextBtn')?.addEventListener('click',e=>{if(e.currentTarget.disabled)return;e.currentTarget.disabled=true;sfx.tick();const last=r.i>=NQ;leave(()=>last?endRun():morph(()=>{$('result').classList.remove('enter');nextPrompt();$('askArea').classList.remove('enter');void $('askArea').offsetWidth;$('askArea').classList.add('enter')}))});
  for(const b of document.querySelectorAll('.more[data-all]'))b.addEventListener('click',()=>{b.parentElement.querySelector('.ans').innerHTML=chips(JSON.parse(b.dataset.all),b.dataset.me);b.remove()})}
@@ -519,8 +532,23 @@ function endRun(rec=true){const r=S.run;let best=false;if(rec&&!r.done){r.done=t
  show('end');setDepth(r.score);
  $('endDepth').textContent=fmt(r.score)+' pts';
  $('endZone').textContent=`${r.hist.length?`${avgOf(r)} average`:''}${best&&r.score>0?' · new personal best':''}`;
- $('sum').innerHTML=r.hist.map(h=>{const T=h.t>=0?TIERS[h.t]:null;return`<div style="--c:${T?T.c:'#334'}"><i></i><span>${esc(h.q)}</span><em>${T?T.n:h.t===-2?'No points':'No answer'}</em><b>${fmt(h.pts)}</b></div>`}).join('');
+ $('sum').innerHTML=`<h3 class="revhd">Review your answers</h3>`+r.hist.map((h,i)=>{const T=h.t>=0?TIERS[h.t]:null;return`<div class="it" style="--c:${T?T.c:'#334'}"><button class="hd" type="button" data-i="${i}" aria-expanded="false"><i></i><span>${esc(h.q)}${h.a?`<small>You said ${esc(cap(h.a))}</small>`:''}</span><em>${T?T.n:h.t===-2?'No points':'No answer'}</em><b>${fmt(h.pts)}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button></div>`}).join('');
+ for(const b of document.querySelectorAll('#sum .hd'))b.addEventListener('click',()=>review(b));
  $('shareMsg').textContent='';sfx.catch(Math.min(4,Math.floor(r.score/Math.max(1,r.hist.length)/25)))}
+// open one question of the review: a search box to check any other answer, then the whole key
+function review(b){const it=b.parentElement,h=S.run.hist[+b.dataset.i],p=PROMPTS.find(x=>x.id===h.id)||PROMPTS.find(x=>x.q===h.q);if(!p)return;
+ const open=!it.classList.contains('open');it.classList.toggle('open',open);b.setAttribute('aria-expanded',open);
+ if(!open){it.querySelector('.rv')?.remove();return}
+ const rv=document.createElement('div');rv.className='rv';
+ rv.innerHTML=`<form class="srch" autocomplete="off"><input placeholder="Search the answer key" aria-label="Search the answer key for this question" autocapitalize="off" spellcheck="false"></form><div class="hit" aria-live="polite"></div>`+board(p,{c:h.a?{name:h.a}:null});
+ it.appendChild(rv);
+ const inp=rv.querySelector('input'),out=rv.querySelector('.hit');let tm;
+ const look=()=>{const v=inp.value.trim();if(!v){out.innerHTML='';return}const res=judge(p,v);
+  if(res.e){const T=TIERS[res.t];out.innerHTML=`<span class="tg" style="--c:${T.c}">${T.n} +${T.p}</span><span>${esc(cap(res.name))}</span>${res.interp?'<span class="no">(closest match)</span>':''}`}
+  else if(res.amb)out.innerHTML=`<span class="no">Could be ${res.amb.map(x=>esc(cap(x))).join(', ')}. Be more specific.</span>`;
+  else out.innerHTML=`<span class="no">${esc(res.miss==='empty'?'':res.miss)}</span>`};
+ inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(look,180)});
+ rv.querySelector('form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tm);look()})}
 function shareText(){const r=S.run,dly=r.mode==='daily',sk=streakNow();return`Institution${dly?' Daily Exam':' Study Guide'} · ${fmt(r.score)} pts · ${avgOf(r)} average\n${r.hist.map(h=>h.t>=0?TIERS[h.t].e:'⬛').join('')}${dly&&sk>1?`\n${sk}-day streak`:''}`}
 function logbook(){const st=S.stats,mx=Math.max(1,...st.tiers);
  $('logBody').innerHTML=`<div class="stats" style="margin:12px 0"><div class="stat"><b>${fmt(st.best)}</b><small>Best exam</small></div><div class="stat"><b>${st.catches}</b><small>Answers</small></div><div class="stat"><b>${Object.keys(S.seen).length}</b><small>Answers found</small></div><div class="stat"><b>${st.tiers[4]}</b><small>Princetons</small></div></div>
