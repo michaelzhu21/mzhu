@@ -108,4 +108,16 @@ fam('gender', () => {
   }];
 });
 
+// ---------- rare type combinations ----------
+fam('rare-typing', () => {
+  const key = x => [...x.types].sort().join('/');
+  const lines = new Map();
+  for (const x of FL) { const k = key(x); if (!lines.has(k)) lines.set(k, new Set()); lines.get(k).add(D.familyRoot(x.s.name)); }
+  return [{
+    cat: 'types', text: 'Name a Pokémon with a rare type combination (one that at most two evolution lines have)',
+    hint: 'Pure types count too. Forms and Megas count under their own names: Heatran (Fire/Steel), Shedinja (Bug/Ghost), Sableye and Spiritomb (Dark/Ghost)…',
+    ids: FL.filter(x => lines.get(key(x)).size <= 2).map(x => x.i), score: pop,
+  }];
+});
+
 module.exports = {};

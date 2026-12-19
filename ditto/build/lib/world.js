@@ -519,6 +519,8 @@ for (const l of D.locations) {
     if (/^(Sea )?Route|Unknown|Mystery|Faraway|Distant|Link trade|Day-Care|^\d|^Area \d/.test(name)) continue;
   }
   if (/^Route \d|^Sea Route|Paldean Sea$|^(Unova|Kanto|Johto|Hoenn|Sinnoh|Kalos|Alola|Galar|Paldea)$/.test(name)) continue;
+  // Encounter-table buckets, not places: "Roaming Kanto", "Random caves across the Isle of Armor"…
+  if (/^Roaming |\(Roaming\)|^Random |^Max Dens in |^Route Gate$/.test(name)) continue;
   const k = name.toLowerCase();
   if (placeSeen.has(k)) { placeSeen.get(k).regions.add(l.region); continue; }
   const pf = placeFame.has(name) ? placeFame.get(name) : (REGION_BASE[l.region] || 50) + (/(City|Town|Village)$/.test(name) ? 6 : 0) - (/(Area|Gate|House|Shop|Center|Hideout|Bldg|Lab|Station)$/i.test(name) ? 6 : 0);
