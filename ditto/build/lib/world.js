@@ -355,6 +355,134 @@ Riley|66|O
 Mira|58|O
 Buck|60|O
 Benga|56|O
+Daisy Oak|66|O|Daisy
+Copycat|58|O
+Mr. Stone|60|O|Joseph Stone,Mr Stone
+Professor Cozmo|58|P|Cozmo
+Eusine|64|O
+Yancy|54|O
+Curtis|54|O
+Gurkinn|56|O
+Ryuki|58|O
+Perrin|60|O
+Cyrano|58|O
+Mr. Snacksworth|56|O|Snacksworth
+Lisia|64|O
+Aarune|52|O
+Peonia|56|O
+Rood|54|V
+Giallo|52|V
+Gorm|52|V
+Bronius|52|V
+Ryoku|52|V
+Ginter|52|L
+Cogita|58|L
+Iscan|54|L
+Wes|64|O
+Rui|60|O
+Evice|54|V
+Nascour|54|V
+Gonzap|54|V
+Miror B.|60|V|Miror B,Mirror B
+Dakim|52|V
+Venus|52|V
+Ein|52|V
+Duking|50|O
+Michael|56|O
+Jovi|50|O
+Professor Krane|54|P|Krane
+Greevil|54|V
+Ardos|50|V
+Eldes|50|V
+Gorigan|50|V
+Snattle|50|V
+Lovrina|52|V
+Exol|50|V
+Lunick|54|O
+Solana|54|O
+Kellyn|52|O
+Kate|52|O
+Ben|50|O
+Summer|50|O
+Keith|50|O
+Rhythmi|50|O
+Professor Hastings|52|P|Hastings
+Kincaid|50|V
+Gordor|50|V
+Blanche|76|O
+Candela|76|O
+Spark|76|O
+Arlo|66|V
+Cliff|66|V
+Sierra|66|V
+Professor Mirror|58|P
+Rita|54|O
+Phil|54|O
+Tim Goodman|70|O|Tim
+Harry Goodman|64|O
+Lucy Stevens|58|A
+Howard Clifford|56|A
+Mark|54|O
+Ronald|54|O
+Dr. Mason|54|P|Doctor Mason,Mason
+Neroli|56|P|Professor Neroli
+Nobunaga|66|O|Oda Nobunaga
+Hideyoshi|56|O|Toyotomi Hideyoshi
+Ieyasu|56|O|Tokugawa Ieyasu
+Shingen|56|O|Takeda Shingen
+Kenshin|56|O|Uesugi Kenshin
+Masamune|56|O|Date Masamune
+Motochika|52|O|Chosokabe Motochika
+Motonari|52|O|Mori Motonari
+Yoshihiro|52|O|Shimazu Yoshihiro
+Yoshimoto|52|O|Imagawa Yoshimoto
+Ujiyasu|52|O|Hojo Ujiyasu
+Mitsuhide|54|O|Akechi Mitsuhide
+Oichi|54|O
+Nagamasa|52|O|Azai Nagamasa
+Ginchiyo|52|O|Tachibana Ginchiyo
+Muneshige|50|O|Tachibana Muneshige
+Hanbei|52|O|Takenaka Hanbei
+Kanbei|52|O|Kuroda Kanbei
+Kotaro|52|O|Fuma Kotaro
+Hanzo|54|O|Hattori Hanzo
+Keiji|52|O|Maeda Keiji
+Kanetsugu|50|O|Naoe Kanetsugu
+Mitsunari|52|O|Ishida Mitsunari
+Yukimura|54|O|Sanada Yukimura
+Ranmaru|52|O|Mori Ranmaru
+Tadakatsu|52|O|Honda Tadakatsu
+Magoichi|50|O|Saika Magoichi
+Okuni|50|O
+Gracia|50|O
+Professor Ivy|64|A|Ivy
+Rudy|58|A
+Cissy|58|A
+Danny|56|A
+Luana|56|A
+Melanie|58|A
+Samurai|60|A
+Lara Laramie|56|A
+Macy|56|A
+Morrison|58|A
+Tyson|58|A
+Solidad|58|A
+Nando|58|A
+Jessebelle|54|A
+Reggie|62|A
+Johanna|58|A
+Caroline|58|A
+Grace|58|A
+Cameron|58|A
+Virgil|56|A
+Burgundy|58|A
+Georgia|58|A
+Nini|54|A
+Aria|60|A
+Palermo|54|A
+Samson Oak|58|A|Samson
+Dr. Namba|52|AV|Doctor Namba
+Matori|56|AV
 `;
 
 const ROLE_NAME = { G: 'Gym Leader', E: 'Elite Four member', C: 'Champion', P: 'Professor', V: 'Villain', R: 'Rival or player character', A: 'Anime character', B: 'Battle facility boss', K: 'Trial captain or kahuna', L: 'Legends: Arceus character', O: 'Other character' };

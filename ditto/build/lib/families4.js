@@ -177,8 +177,8 @@ fam('people-roles', () => {
   const W = require('./world');
   const P = (text, hint, re) => ({ cat: 'world', text, hint, ids: W.people.filter(p => re(p.roles)).map(p => p.i), score: pop, max: 2000 });
   return [
-    P('Name a Gym Leader, Elite Four member, Champion, professor or villain', 'From any main-series game or its anime counterpart. Trial captains, kahunas, Frontier Brains and villain admins count too.', r => /[GECKBPV]/.test(r)),
-    P('Name a character from the main-series games (not an anime-only character)', 'Gym Leaders, rivals, professors, villains, player characters, side characters… anyone who appears in a game.', r => r !== 'A'),
+    P('Name a Gym Leader, Elite Four member, Champion, professor or villain', 'From any game or its anime counterpart. Trial captains, kahunas, Frontier Brains and villain admins count too.', r => /[GECKBPV]/.test(r)),
+    P('Name a character from the games (not an anime-only character)', 'Main series or spin-offs: Gym Leaders, rivals, professors, villains, player characters, side characters… anyone who appears in a game.', r => r !== 'A'),
   ];
 });
 
