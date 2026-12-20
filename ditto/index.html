@@ -549,7 +549,7 @@ const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 function boot() {
   DATA = window.DITTO;
   ENT = DATA.e.map(([k, n, al, base]) => ({ k, n, al: al ? al.split('|') : [], base, nk: norm(n) }));
-  PROMPTS = DATA.p.map(([t, c, h, tags, ids, fam, ease], i) => ({ i, t, cat: DATA.cats[c], h, tags: tags ? tags.split(',') : [], raw: ids, fam, ease }));
+  PROMPTS = DATA.p.map(([t, c, h, tags, ids, fam, ease, poke], i) => ({ i, t, cat: DATA.cats[c], h, tags: tags ? tags.split(',') : [], raw: ids, fam, ease, poke: poke || 3 }));
   ENT.forEach((e, i) => {
     for (const s of [e.n, ...e.al]) {
       const k = norm(s); if (!k) continue;
@@ -571,15 +571,16 @@ function ids(p) {
   if (!p.ids) { p.ids = p.raw.split(',').map(x => parseInt(x, 36)); p.rank = new Map(p.ids.map((id, r) => [id, r])); p.formLevel = p.ids.some(id => ENT[id].k === 'f'); }
   return p.ids;
 }
-// tiers: the top 3 are Poké Ball, exactly one Shiny, the rest split 20 / 35 / 45 by rank
-function tierOf(rank, n) {
-  if (rank < 3) return 0;
+// tiers: the prompt's most common answers are Poké Ball (how many is set per prompt, usually
+// 2 to 9), exactly one Shiny, the rest split 20 / 35 / 45 by rank
+function tierOf(rank, n, k) {
+  if (rank < k) return 0;
   if (rank === n - 1) return 4;
-  const rest = n - 4, r = rank - 3;
+  const rest = n - k - 1, r = rank - k;
   const u = Math.round(rest * 0.2), ra = Math.round(rest * 0.35);
   return r < u ? 1 : r < u + ra ? 2 : 3;
 }
-function tierCounts(n) { const c = [0, 0, 0, 0, 0]; for (let r = 0; r < n; r++) c[tierOf(r, n)]++; return c; }
+function tierCounts(n, k) { const c = [0, 0, 0, 0, 0]; for (let r = 0; r < n; r++) c[tierOf(r, n, k)]++; return c; }
 
 // ---------------- matching ----------------
 function dist(a, b, max) {
@@ -961,7 +962,7 @@ function resolve(id, timeout) {
   $('timer').classList.add('spent');
   G.phase = 'reveal'; busy = true;
   const p = PROMPTS[G.list[G.at]];
-  const tier = id != null ? tierOf(p.rank.get(id), p.ids.length) : -1;
+  const tier = id != null ? tierOf(p.rank.get(id), p.ids.length, p.poke) : -1;
   const r = { t: p.t, n: id != null ? ENT[id].n : null, k: id != null ? ENT[id].k : null, tier, pts: tier >= 0 ? TIERS[tier].pts : 0, timeout: !!timeout };
   G.results.push(r);
   if (G.mode === 'safari') {
@@ -1100,7 +1101,7 @@ $('d-rows').addEventListener('toggle', e => {
   const pd = d.querySelector('.pd');
   if (!p) { pd.innerHTML = '<p class="rk">This prompt has changed since you played it.</p>'; return; }
   ids(p);
-  const n = p.ids.length, counts = tierCounts(n);
+  const n = p.ids.length, counts = tierCounts(n, p.poke);
   const id = r.n ? BYNAME.get(r.k + '|' + r.n) : null;
   const rank = id != null && p.rank.has(id) ? p.rank.get(id) + 1 : null;
   const rk = rank == null ? n + ' answers fit.' : rank === 1 ? 'The most common of ' + n + ' answers.' : rank === n ? 'The single rarest of ' + n + ' answers.' : 'The ' + ord(rank) + ' most common of ' + n + ' answers.';
@@ -1124,7 +1125,7 @@ function searchHTML(p, q) {
   if (j.ok) hits.push(j.id);
   for (const id of p.ids) { if (hits.length >= 8) break; if (!hits.includes(id) && ENT[id].nk.startsWith(k)) hits.push(id); }
   for (const id of p.ids) { if (hits.length >= 8) break; if (!hits.includes(id) && ENT[id].nk.includes(k)) hits.push(id); }
-  const li = hits.map(id => { const t = tierOf(p.rank.get(id), n); return '<li>' + ball(t) + '<b>' + esc(ENT[id].n) + '</b><span>' + TIERS[t].name + ' · ' + TIERS[t].pts + '</span></li>'; }).join('');
+  const li = hits.map(id => { const t = tierOf(p.rank.get(id), n, p.poke); return '<li>' + ball(t) + '<b>' + esc(ENT[id].n) + '</b><span>' + TIERS[t].name + ' · ' + TIERS[t].pts + '</span></li>'; }).join('');
   return li || '<li class="msg">' + esc(j.msg) + '</li>';
 }
 function shareText(run) {

@@ -27,6 +27,20 @@ for (const fam of families) {
 function hash(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 // ---------- filter + rank ----------
+// Poké Ball answers: the household names at the head of the prompt's own ranking (its
+// score includes how iconic the answer is for this prompt, so Scizor counts for U-turn),
+// at least 2 and at most 9. If the head breaks off sharply from the rest (a drop of 5+
+// points), the tier ends at that break. One answer alone only when it towers over the next.
+const HOUSEHOLD = { p: 91, f: 90, m: 93, a: 92, i: 94, c: 92, l: 86 };
+function pokeCount(ids, sc) {
+  const s = ids.slice(0, 10).map(i => sc.get(i));
+  let big = 0;
+  while (big < 9 && big < ids.length && s[big] >= (HOUSEHOLD[E.list[ids[big]].k] || 999)) big++;
+  if (big <= 1 && s[0] - s[1] >= 8) return 1;
+  for (let j = 2; j < big; j++) if (s[j - 1] - s[j] >= 5) return j;
+  return Math.max(2, big);
+}
+
 const famStats = {};
 const kept = [];
 for (const c of cands) {
@@ -38,11 +52,12 @@ for (const c of cands) {
   const sc = new Map(ids.map(i => [i, c.score(i)]));
   const cmp = (a, b) => (sc.get(b) - sc.get(a)) || (E.list[b].pop - E.list[a].pop) || (E.list[a].n < E.list[b].n ? -1 : 1);
   ids.sort(cmp);
-  // Below the top few, nudge scores by a small per-prompt amount so the middle tiers
-  // aren't the same order for every prompt.
-  for (const i of ids.slice(3)) sc.set(i, sc.get(i) + (hash(c.text + '|' + i) % 7) - 3);
-  const head = ids.slice(0, 3), tail = ids.slice(3).sort(cmp);
-  kept.push({ ...c, ids: head.concat(tail) });
+  const poke = pokeCount(ids, sc);
+  // Below the Poké Ball answers, nudge scores by a small per-prompt amount so the middle
+  // tiers aren't the same order for every prompt.
+  for (const i of ids.slice(poke)) sc.set(i, sc.get(i) + (hash(c.text + '|' + i) % 7) - 3);
+  const head = ids.slice(0, poke), tail = ids.slice(poke).sort(cmp);
+  kept.push({ ...c, ids: head.concat(tail), poke });
 }
 
 // ---------- de-duplicate near-identical answer sets ----------
@@ -142,7 +157,7 @@ const prompts = final.map(c => {
   // ease: how many answers are household names (higher = friendlier prompt), capped at 99
   const ease = Math.min(99, c.ids.filter(i => E.list[i].pop >= 81).length);
   // ids as base-36, comma separated
-  return [c.text, CATS.indexOf(c.cat), c.hint || '', genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), c.ids.map(i => i.toString(36)).join(','), FAMS.indexOf(c.fam), ease];
+  return [c.text, CATS.indexOf(c.cat), c.hint || '', genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), c.ids.map(i => i.toString(36)).join(','), FAMS.indexOf(c.fam), ease, c.poke];
 });
 for (const p of prompts) if (p[1] < 0) throw new Error('bad category for ' + p[0]);
 const out = 'window.DITTO=' + JSON.stringify({ v: 1, built: new Date().toISOString().slice(0, 10), cats: CATS, fams: FAMS, e: ents, p: prompts }) + ';\n';
@@ -151,6 +166,7 @@ fs.writeFileSync(path.join(__dirname, '..', 'data.js'), out);
 console.log('candidates', cands.length, 'kept', final.length, 'dupes', dupes, 'entities', ents.length, 'bytes', out.length);
 console.table(famStats);
 const byCat = {}; for (const c of final) byCat[c.cat] = (byCat[c.cat] || 0) + 1; console.log(byCat);
+const pokeHist = {}; for (const c of final) pokeHist[c.poke] = (pokeHist[c.poke] || 0) + 1; console.log('Poké Ball sizes', pokeHist);
 const sizes = final.map(c => c.ids.length).sort((a, b) => a - b);
 console.log('answers: min', sizes[0], 'median', sizes[sizes.length >> 1], 'max', sizes[sizes.length - 1], 'total', sizes.reduce((a, b) => a + b, 0));
 if (REPORT) {

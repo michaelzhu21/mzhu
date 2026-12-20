@@ -15,7 +15,7 @@ Each prompt's answers are ranked from most to least likely for a typical fan to 
 
 | Catch | Points | Share of answers |
 | --- | --- | --- |
-| Poké Ball | 10 | The top 3 |
+| Poké Ball | 10 | The household names at the top: usually 2 to 9, set per prompt |
 | Great Ball | 30 | Next 20% |
 | Ultra Ball | 60 | Next 35% |
 | Master Ball | 85 | The rest, bar one |
