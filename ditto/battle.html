@@ -200,7 +200,7 @@ a.logo{color:inherit;text-decoration:none}
         <p class="sub" style="margin-top:10px">Up to 8 trainers, one prompt. Take turns naming an answer nobody has said. Run out the clock and lose a life. Lose them all and you're caught.</p>
       </div>
       <label class="fld"><span>Your name</span><input class="txt" id="name" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Trainer"></label>
-      <button class="mode daily make" id="create-btn" disabled>
+      <button class="mode daily make" id="create-btn">
         <span id="create-icon"></span>
         <span><span class="mt">Create a room</span><span class="ms">Get a code to share. You set the rules.</span></span>
         <span class="go" aria-hidden="true">›</span>
@@ -209,7 +209,7 @@ a.logo{color:inherit;text-decoration:none}
         <div><div class="mt">Join a room</div><p class="ms">Enter the code your host shared.</p></div>
         <div class="joinrow">
           <input class="codein" id="code-in" maxlength="4" inputmode="text" enterkeyhint="go" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Room code">
-          <button class="btn go" id="join-btn" type="submit" disabled>Join</button>
+          <button class="btn go" id="join-btn" type="submit">Join</button>
         </div>
       </form>
       <p class="fb" id="entry-fb" role="status"></p>
@@ -938,8 +938,16 @@ function renderOver(fresh) {
 // ---------------- entry & wiring ----------------
 const codeIn = $('code-in');
 codeIn.addEventListener('input', () => { const c = cleanCode(codeIn.value); if (codeIn.value !== c) codeIn.value = c; });
-$('join-form').addEventListener('submit', e => { e.preventDefault(); join(codeIn.value); });
-$('create-btn').addEventListener('click', create);
+// Create or Join tapped while the Pokédex is still loading (a first visit from an invite link, say)
+// goes ahead as soon as it arrives.
+let afterData = null;
+const whenReady = go => {
+  if (DATA) return go();
+  if (!cleanName($('name').value)) { $('name').focus(); return entryFb('Pick a name first.'); }
+  afterData = go; entryFb('Opening…', true);
+};
+$('join-form').addEventListener('submit', e => { e.preventDefault(); whenReady(() => join(codeIn.value)); });
+$('create-btn').addEventListener('click', () => whenReady(create));
 $('name').addEventListener('change', () => localStorage.setItem(NAME_KEY, cleanName($('name').value)));
 $('copy-btn').addEventListener('click', async () => {
   const u = new URL(location.href); u.search = ''; u.searchParams.set('r', S.code);
@@ -969,6 +977,7 @@ async function resume() {
   let sess = null; try { sess = JSON.parse(sessionStorage.getItem(SESS) || 'null'); } catch (e) {}
   const want = cleanCode(params.get('r'));
   if (sess && sess.code === want) {
+    afterData = null; // rejoining on its own
     entryFb('Rejoining room ' + sess.code + '…', true);
     if (sess.role === 'host') {
       try { H = JSON.parse(sessionStorage.getItem('br.H') || 'null'); } catch (e) {}
@@ -988,8 +997,9 @@ async function resume() {
 }
 loadData(() => {
   sessionStorage.removeItem('br.dv'); // used once, to fetch the room's newer data past a stale cache
-  $('create-btn').disabled = false; $('join-btn').disabled = false;
+  document.body.dataset.ready = '1';
   resume();
+  if (afterData && !role) { const go = afterData; afterData = null; entryFb(''); go(); }
 }, () => entryFb('Couldn\'t load the Pokédex. Reload to try again.'), sessionStorage.getItem('br.dv') ? 'data.js?v=' + sessionStorage.getItem('br.dv') : undefined);
 }
 </script>
