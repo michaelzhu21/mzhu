@@ -938,6 +938,7 @@ function renderOver(fresh) {
 
 // ---------------- entry & wiring ----------------
 const codeIn = $('code-in');
+codeIn.value = cleanCode(params.get('r')); // an invite link's code shows at once, before the Pokédex loads
 codeIn.addEventListener('input', () => { const c = cleanCode(codeIn.value); if (codeIn.value !== c) codeIn.value = c; });
 // Create or Join tapped while the Pokédex is still loading (a first visit from an invite link, say)
 // goes ahead as soon as it arrives.
