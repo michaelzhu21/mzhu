@@ -130,8 +130,18 @@ const ITEM_ALIASES = { 'Poké Ball': ['Pokeball', 'Poke Ball'], 'Exp. Share': ['
   'Never-Melt Ice': ['Nevermeltice', 'Never Melt Ice'], 'Up-Grade': ['Upgrade'], 'Heavy-Duty Boots': ['Heavy Duty Boots', 'HDB', 'Boots'],
   'Twisted Spoon': ['TwistedSpoon'], 'Black Glasses': ['BlackGlasses'], 'Silver Powder': ['SilverPowder'], 'Bright Powder': ['BrightPowder'],
   'Poké Doll': ['Poke Doll'], 'Poké Flute': ['Poke Flute'], 'Vs. Seeker': ['VS Seeker'] };
+// Unlisted items start from how well known their kind is.
+const ITEM_CAT_POP = { 'held-items': 68, 'type-enhancement': 70, 'species-specific': 68, 'in-a-pinch': 68, 'type-protection': 64, 'picky-healing': 62,
+  'effort-drop': 60, 'other': 60, 'baking-only': 52, 'plates': 66, 'jewels': 64, 'memories': 60, 'z-crystals': 64, 'nature-mints': 68, 'tera-shard': 64,
+  'vitamins': 62, 'stat-boosts': 72, 'status-cures': 66, 'healing': 68, 'revival': 68, 'dex-completion': 68, 'loot': 60, 'collectibles': 62, 'flutes': 62,
+  'spelunking': 64, 'mulch': 50, 'catching-bonus': 56, 'scarves': 50, 'effort-training': 62, 'training': 60, 'bad-held-items': 62, 'evolution': 64 };
 function itemPop(name, o) {
   if (F.ITEMS.has(name)) return F.ITEMS.get(name);
+  const g0 = o.sd ? o.sd.gen : 6;
+  let floor = 0;
+  for (const c of o.cats) floor = Math.max(floor, ITEM_CAT_POP[c] || 0);
+  if (o.cats.has('mega-stones') || (o.sd && o.sd.megaStone)) floor = Math.max(floor, g0 >= 9 ? 62 : 72);
+  if (floor) return floor + ({ 1: 3, 2: 3, 3: 2, 4: 1 }[g0] || 0);
   let p = 52;
   const g = o.sd ? o.sd.gen : 6;
   p += { 1: 12, 2: 9, 3: 7, 4: 6, 5: 3, 6: 3, 7: 2, 8: 2, 9: 3 }[g] || 2;

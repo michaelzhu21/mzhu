@@ -84,7 +84,8 @@ try {
   for (const p of box.DITTO.p) { const ids = p[4].split(','); const e = box.DITTO.e[parseInt(ids[ids.length - 1], 36)]; prevShiny.set(p[0], e[0] + '|' + e[1]); }
 } catch (e) { /* first build */ }
 const entByKey = new Map(E.list.map((e, i) => [e.k + '|' + e.n, i]));
-const pinnedShiny = c => { const id = entByKey.get(prevShiny.get(c.text)); return id != null && c.ids.includes(id) ? id : null; };
+// Only while it's still one of the rarest answers (bottom quarter); otherwise pick again.
+const pinnedShiny = c => { const id = entByKey.get(prevShiny.get(c.text)); const r = id == null ? -1 : c.ids.indexOf(id); return r >= Math.floor(c.ids.length * 0.75) ? id : null; };
 const shinyCount = new Map();
 const order = final.map((c, k) => k).sort((a, b) => final[a].ids.length - final[b].ids.length || hash(final[a].text) - hash(final[b].text));
 order.sort((a, b) => (pinnedShiny(final[a]) == null) - (pinnedShiny(final[b]) == null));
