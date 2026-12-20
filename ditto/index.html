@@ -326,7 +326,12 @@ function run() {
   $('timer').classList.toggle('low', left <= 5);
   if (secs.textContent !== n) secs.textContent = n;
   secs.classList.toggle('low', left <= 5 && left > 0);
-  if (left <= 0) { clearInterval(tick); resolve(null, true); }
+  if (left <= 0) {
+    clearInterval(tick);
+    // an answer typed in time counts even if Enter came too late
+    const text = $('guess').value.trim(), j = text ? judge(text, PROMPTS[G.list[G.at]]) : null;
+    resolve(j && j.ok ? j.id : null, !(j && j.ok));
+  }
 }
 function submit(e) {
   e.preventDefault();
