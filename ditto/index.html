@@ -625,7 +625,11 @@ function judge(text, p) {
   const id = pool[0], e = ENT[id];
   const want = kindWanted(p);
   if (e.k === 'z') return { ok: false, msg: e.n + ' is a Z-Move or Max Move. Those don\'t count.' };
-  if (!want.includes(e.k)) return { ok: false, msg: e.n + ' is ' + KIND_WORD[e.k] + '. This one wants ' + KIND_WORD[want[0]] + '.' };
+  if (!want.includes(e.k)) {
+    const words = [...new Set('pfmailc'.split('').filter(k => want.includes(k)).map(k => KIND_WORD[k]))];
+    const list = words.length > 1 ? words.slice(0, -1).join(', ') + ' or ' + words[words.length - 1] : words[0];
+    return { ok: false, msg: e.n + ' is ' + KIND_WORD[e.k] + '. This one wants ' + list + '.' };
+  }
   if (p.formLevel && e.k === 'p' && ENT.some((x, i) => x.k === 'f' && x.base === id && inSet(i)))
     return { ok: false, msg: 'Regular ' + e.n + ' doesn\'t fit, but one of its forms does.' };
   return { ok: false, msg: e.n + ' doesn\'t fit.' };

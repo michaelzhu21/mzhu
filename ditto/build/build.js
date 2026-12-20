@@ -10,6 +10,7 @@ require('./lib/families4');
 require('./lib/families5');
 require('./lib/families6');
 require('./lib/families7');
+require('./lib/families8');
 require('./lib/aliases');
 const { families } = require('./lib/families');
 
