@@ -8,6 +8,7 @@ require('./lib/families2');
 require('./lib/families3');
 require('./lib/families4');
 require('./lib/families5');
+require('./lib/families6');
 require('./lib/aliases');
 const { families } = require('./lib/families');
 
@@ -73,10 +74,28 @@ for (const c of kept) {
 // ---------- pick each prompt's Shiny ----------
 // The Shiny is one of the rarest answers, spread out so no single deep cut is the
 // Shiny everywhere. Prompts with the fewest rare candidates choose first.
+// A prompt that was in the last build keeps its Shiny (when that answer is still in it),
+// so adding prompts doesn't reshuffle answers players have already seen.
+const prevShiny = new Map();
+try {
+  const box = {};
+  new Function('window', fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8'))(box);
+  for (const p of box.DITTO.p) { const ids = p[4].split(','); const e = box.DITTO.e[parseInt(ids[ids.length - 1], 36)]; prevShiny.set(p[0], e[0] + '|' + e[1]); }
+} catch (e) { /* first build */ }
+const entByKey = new Map(E.list.map((e, i) => [e.k + '|' + e.n, i]));
+const pinnedShiny = c => { const id = entByKey.get(prevShiny.get(c.text)); return id != null && c.ids.includes(id) ? id : null; };
 const shinyCount = new Map();
 const order = final.map((c, k) => k).sort((a, b) => final[a].ids.length - final[b].ids.length || hash(final[a].text) - hash(final[b].text));
+order.sort((a, b) => (pinnedShiny(final[a]) == null) - (pinnedShiny(final[b]) == null));
+let pinnedN = 0;
 for (const k of order) {
   const c = final[k], n = c.ids.length;
+  const pin = pinnedShiny(c);
+  if (pin != null) {
+    c.ids = c.ids.filter(i => i !== pin).concat(pin);
+    shinyCount.set(pin, (shinyCount.get(pin) || 0) + 1); pinnedN++;
+    continue;
+  }
   const K = Math.max(12, Math.round(n * 0.08));
   // prefer a real species/move/etc. from the bottom quarter over an alternate form
   const plain = c.ids.slice(Math.floor(n * 0.75)).filter(i => E.list[i].k !== 'f');
@@ -89,7 +108,7 @@ for (const k of order) {
   c.ids = c.ids.filter(i => i !== best).concat(best);
   shinyCount.set(best, (shinyCount.get(best) || 0) + 1);
 }
-console.log('distinct shinies', shinyCount.size, 'max reuse', Math.max(...shinyCount.values()));
+console.log('kept Shiny', pinnedN, 'distinct shinies', shinyCount.size, 'max reuse', Math.max(...shinyCount.values()));
 
 // ---------- output ----------
 const used = new Set(); for (const c of final) for (const i of c.ids) used.add(i);

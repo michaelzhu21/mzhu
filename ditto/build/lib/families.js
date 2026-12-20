@@ -624,4 +624,4 @@ family('ability-holders', () => {
   });
 });
 
-module.exports = { families, mult, FL, FAMOUS_TARGETS };
+module.exports = { families, mult, FL, FAMOUS_TARGETS, learnScore, learners, moveByName, listOr, LEARN_HINT };

@@ -23,7 +23,7 @@ Each prompt's answers are ranked from most to least likely for a typical fan to 
 
 ## Prompts
 
-1,119 prompts, each with 200 to 942 accepted answers (about 360,000 in all), across types, matchups, learnsets, moves, stats and size, Pokédex facts, names, Abilities, items, and places and characters. Spelling slips are forgiven when the answer is clear, and forms like "Alolan Raichu" or "Mega Charizard X" are recognized.
+1,149 prompts, each with 200 to 942 accepted answers (about 370,000 in all), across types, matchups, learnsets, moves, stats and size, Pokédex facts, names, Abilities, items, and places and characters. Spelling slips are forgiven when the answer is clear, and forms like "Alolan Raichu" or "Mega Charizard X" are recognized.
 
 ## Play
 
