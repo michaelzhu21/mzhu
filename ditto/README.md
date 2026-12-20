@@ -65,6 +65,6 @@ Then stamp the pages, so browsers fetch the changed files instead of cached ones
 node stamp.js
 ```
 
-The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families8.js is the newest batch) and `build/lib/world.js`.
+The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families9.js is the newest batch) and `build/lib/world.js`.
 
 A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company.
