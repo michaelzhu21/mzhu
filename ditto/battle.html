@@ -644,13 +644,14 @@ async function stepDown(msg) {
   stepping = false;
 }
 function outOfRoom(why, reload) {
+  const code = room && room.code;
   if (room) { room.onmsg = null; room.onstatus = null; room.close(role === 'guest' ? { t: 'bye' } : { t: 'closed' }); }
   room = null; role = null; S = null; H = null;
   sessionStorage.removeItem(SESS); sessionStorage.removeItem('br.H');
-  setUrl(null); banner(''); show('s-entry'); scene(0, false);
+  setUrl(reload ? code : null); banner(''); show('s-entry'); scene(0, false); // after a reload, the code is filled in again
   entryFb(why || '');
   if (reload) { $('entry-fb').innerHTML = esc(why) + ' <button class="link" id="reload-btn">Reload</button>'; $('reload-btn').onclick = () => location.reload(); }
-  if (history.state && history.state.room) history.back();
+  if (!reload && history.state && history.state.room) history.back();
 }
 // In a room, a back gesture (easy to make by accident on a phone) only warns; a second one within
 // a few seconds leaves the room and the page.
@@ -946,7 +947,7 @@ const whenReady = go => {
   if (!cleanName($('name').value)) { $('name').focus(); return entryFb('Pick a name first.'); }
   afterData = go; entryFb('Opening…', true);
 };
-$('join-form').addEventListener('submit', e => { e.preventDefault(); whenReady(() => join(codeIn.value)); });
+$('join-form').addEventListener('submit', e => { e.preventDefault(); const c = codeIn.value; whenReady(() => join(c)); });
 $('create-btn').addEventListener('click', () => whenReady(create));
 $('name').addEventListener('change', () => localStorage.setItem(NAME_KEY, cleanName($('name').value)));
 $('copy-btn').addEventListener('click', async () => {
