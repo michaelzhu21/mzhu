@@ -100,7 +100,7 @@ const prevShiny = new Map();
 try {
   const box = {};
   new Function('window', fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8'))(box);
-  for (const p of box.DITTO.p) { const ids = IDS.decode(p[4], box.DITTO.v); const e = box.DITTO.e[ids[ids.length - 1]]; prevShiny.set(p[0], e[0] + '|' + e[1]); }
+  for (const p of box.DITTO.p) { const ids = IDS.decode(p[4], box.DITTO.v, p[7]); const e = box.DITTO.e[ids[ids.length - 1]]; prevShiny.set(p[0], e[0] + '|' + e[1]); }
 } catch (e) { /* first build */ }
 const entByKey = new Map(E.list.map((e, i) => [e.k + '|' + e.n, i]));
 // Only while it's still one of the rarest answers (bottom quarter); otherwise pick again.
@@ -160,13 +160,15 @@ const FAMS = [...new Set(final.map(c => c.fam))];
 const prompts = final.map(c => {
   // ease: how many answers are household names (higher = friendlier prompt), capped at 99
   const ease = Math.min(99, c.ids.filter(i => E.list[i].pop >= 81).length);
-  // ids in rank order, two characters each (lib/ids.js)
-  return [c.text, CATS.indexOf(c.cat), c.hint || '', genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), IDS.encode(c.ids), FAMS.indexOf(c.fam), ease, c.poke];
+  // the answers by tier (lib/ids.js)
+  return [c.text, CATS.indexOf(c.cat), c.hint || '', genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), IDS.encodeTiers(c.ids, c.poke), FAMS.indexOf(c.fam), ease, c.poke];
 });
 for (const p of prompts) if (p[1] < 0) throw new Error('bad category for ' + p[0]);
 // built: the day plus a short hash of the content, so two builds on one day still differ
 const built = new Date().toISOString().slice(0, 10) + '.' + crypto.createHash('sha1').update(JSON.stringify([ents, prompts])).digest('hex').slice(0, 6);
-const out = 'window.DITTO=' + JSON.stringify({ v: 2, built, cats: CATS, fams: FAMS, e: ents, p: prompts }) + ';\n';
+// o: every entity id, most famous first; the game lists the answers inside a tier in this order
+const fame = E.list.map((e, i) => i).sort((a, b) => E.list[b].pop - E.list[a].pop || (E.list[a].n < E.list[b].n ? -1 : E.list[a].n > E.list[b].n ? 1 : a - b));
+const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), p: prompts }) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'data.js'), out);
 
 console.log('candidates', cands.length, 'kept', final.length, 'dupes', dupes, 'entities', ents.length, 'bytes', out.length);

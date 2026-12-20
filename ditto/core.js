@@ -82,12 +82,28 @@ function loadData(done, fail, src) {
   document.body.appendChild(s);
 }
 
-// answers are stored two characters per id (build/lib/ids.js); the first data format used base 36
+// How answers are stored is in build/lib/ids.js. v3: the Poké Ball ids in order, then the Great,
+// Ultra and Master Ball sets as gaps between sorted ids (listed here most famous first, by DATA.o),
+// then the Shiny. v2 was every id in rank order, two characters each; v1 was base 36.
 const ID_AT = new Int16Array(128).fill(-1); { let k = 0; for (let c = 33; c < 127; c++) if (c !== 34 && c !== 92) ID_AT[c] = k++; }
+let FAME = null;
+const id2 = (r, i) => ID_AT[r.charCodeAt(i)] * 92 + ID_AT[r.charCodeAt(i + 1)];
 function ids(p) {
   if (!p.ids) {
     const r = p.raw;
-    if (DATA.v >= 2) { p.ids = new Array(r.length >> 1); for (let i = 0; i < r.length; i += 2) p.ids[i >> 1] = ID_AT[r.charCodeAt(i)] * 92 + ID_AT[r.charCodeAt(i + 1)]; }
+    if (DATA.v >= 3) {
+      if (!FAME) { const o = DATA.o; FAME = new Int32Array(ENT.length); for (let i = 0; i < o.length; i += 2) FAME[id2(o, i)] = i >> 1; }
+      const out = []; let i = 0;
+      for (; i < 2 * p.poke; i += 2) out.push(id2(r, i));
+      for (let t = 0; t < 3; t++, i++) {
+        const set = []; let prev = -1, hi = 0;
+        for (; r.charCodeAt(i) !== 32; i++) { const d = ID_AT[r.charCodeAt(i)]; if (d >= 46) hi = hi * 46 + d - 46; else { prev += hi * 46 + d + 1; set.push(prev); hi = 0; } }
+        set.sort((a, b) => FAME[a] - FAME[b]);
+        for (const id of set) out.push(id);
+      }
+      out.push(id2(r, i));
+      p.ids = out;
+    } else if (DATA.v >= 2) { p.ids = new Array(r.length >> 1); for (let i = 0; i < r.length; i += 2) p.ids[i >> 1] = id2(r, i); }
     else p.ids = r.split(',').map(x => parseInt(x, 36));
     p.rank = new Map(p.ids.map((id, r) => [id, r])); p.formLevel = p.ids.some(id => ENT[id].k === 'f');
   }
