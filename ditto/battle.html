@@ -70,6 +70,11 @@ a.logo{color:inherit;text-decoration:none}
 .opts .tg{min-width:52px;padding:6px 12px}
 .opts .tg:disabled{cursor:default}
 .ro .opts .tg[aria-pressed=false]{opacity:.45}
+.rsum{margin:6px 0 0}
+.rsum div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.rsum div:first-child{border-top:0}
+.rsum dt{color:var(--mut);font-weight:600}
+.rsum dd{margin:0;font-weight:700}
 .wait{color:var(--mut);text-align:center;font-weight:600;margin:4px 0}
 .wide{min-height:60px;font-size:19px;width:100%}
 /* the host's Start stays in reach while they scroll the rules */
@@ -685,14 +690,22 @@ function renderLobby() {
   $('lob-wait').hidden = me; $('lob-wait').textContent = 'Waiting for ' + nameOf(S.host) + ' to start the battle.';
 }
 function renderSettings(me, n) {
-  const s = S.set;
+  const s = S.set, el = $('set-rows');
+  let html;
+  if (!me) { // guests can't change the rules, so they get a short summary instead of the controls
+    html = '<dl class="rsum">' + [['Room size', s.max + ' trainers'], ['Time per turn', s.secs + ' seconds'], ['Lives', s.lives], ['Earn a life every', s.bonus ? s.bonus + ' points' : 'Off']]
+      .map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') + '</dl>';
+    if (el._h !== html) { el._h = html; el.innerHTML = html; }
+    return;
+  }
   const row = (key, label, note, opts, fmt) => '<div class="set' + (me ? '' : ' ro') + '"><div class="lbl">' + label + (note ? '<small>' + note + '</small>' : '') + '</div><div class="opts" role="group" aria-label="' + label + '">' +
     opts.map(v => '<button class="tg" data-set="' + key + '" data-v="' + v + '" aria-pressed="' + (s[key] === v) + '"' + (me ? '' : ' disabled') + (key === 'max' && v < n ? ' disabled' : '') + '>' + fmt(v) + '</button>').join('') + '</div></div>';
-  $('set-rows').innerHTML =
+  html =
     row('max', 'Room size', 'Most trainers who can join', [2, 3, 4, 5, 6, 7, 8], v => v) +
     row('secs', 'Time per turn', 'Seconds to give an answer', OPT.secs, v => v + 's') +
     row('lives', 'Lives', 'Misses before you\'re caught', OPT.lives, v => v) +
     row('bonus', 'Earn a life every', 'Points from your answers', OPT.bonus, v => v ? v + ' pts' : 'Off');
+  if (el._h !== html) { el._h = html; el.innerHTML = html; }
 }
 $('set-rows').addEventListener('click', e => {
   const b = e.target.closest('[data-set]'); if (!b || role !== 'host' || H.phase !== 'lobby') return;
