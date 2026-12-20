@@ -953,9 +953,14 @@ async function resume() {
     } else { const name = $('name').value; if (cleanName(name)) return join(sess.code); }
     entryFb('');
   }
-  if (want) { codeIn.value = want; entryFb(cleanName($('name').value) ? 'Tap Join to enter room ' + want + '.' : 'Pick a name, then tap Join to enter room ' + want + '.', true); }
+  if (want) {
+    codeIn.value = want; const named = !!cleanName($('name').value);
+    entryFb(named ? 'Tap Join to enter room ' + want + '.' : 'Pick a name, then tap Join to enter room ' + want + '.', true);
+    if (named) $('join-btn').focus({ preventScroll: true });
+  }
 }
 loadData(() => {
+  sessionStorage.removeItem('br.dv'); // used once, to fetch the room's newer data past a stale cache
   $('create-btn').disabled = false; $('join-btn').disabled = false;
   resume();
 }, () => entryFb('Couldn\'t load the Pokédex. Reload to try again.'), sessionStorage.getItem('br.dv') ? 'data.js?v=' + sessionStorage.getItem('br.dv') : undefined);
