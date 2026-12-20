@@ -239,7 +239,7 @@ main{position:relative;max-width:880px;margin:auto;padding:18px max(16px,env(saf
 .toast:not(:empty){animation:rise .3s var(--ease) backwards}
 .toast.bye{opacity:0}
 .prs{display:grid;gap:10px;margin-top:14px}
-.pr{border-radius:24px;background:var(--card);box-shadow:var(--shadow);transition:box-shadow .2s}
+.pr{border-radius:24px;background:var(--solid);box-shadow:var(--shadow);transition:box-shadow .2s}
 .pr[open]{box-shadow:0 0 0 1.5px var(--line),var(--shadow)}
 .pr>summary{--press:.985;list-style:none;border-radius:24px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:13px 16px;cursor:pointer;min-height:44px}
 .pr>summary::-webkit-details-marker{display:none}
@@ -250,7 +250,7 @@ main{position:relative;max-width:880px;margin:auto;padding:18px max(16px,env(saf
 .a{margin:2px 0 0;font-weight:700}
 .pr em{font:600 20px var(--hf);font-style:normal}
 .pd{padding:0 16px 16px;border-top:1px solid var(--line)}
-.pr[open] .pd,details.all[open] .alllist{animation:rise .3s var(--ease) backwards}
+.pr[open] .pd{animation:rise .3s var(--ease) backwards}
 .pr>summary em{transition:transform .3s var(--spring)}
 .pr[open]>summary em{transform:scale(1.08)}
 .rk{margin:12px 0 10px;font-size:15px}
@@ -263,16 +263,25 @@ main{position:relative;max-width:880px;margin:auto;padding:18px max(16px,env(saf
 .srch input{width:100%;min-height:48px;border-radius:18px;border:1.5px solid var(--line);background:var(--field);padding:8px 14px 8px 42px;font-size:16px}
 .srch input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,51,66,.14);outline:none}
 .srch svg{position:absolute;left:14px;top:15px;width:18px;height:18px;color:var(--mut)}
-.sres{list-style:none;margin:6px 0 0;padding:0}
-.sres li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);animation:rise .2s var(--ease) both}
-.sres li .ball{font-size:22px}
-.sres li span{margin-left:auto;color:var(--mut);font-size:14px;font-weight:600;white-space:nowrap}
-.sres .msg{color:var(--mut)}
-details.all{margin-top:10px}
-details.all>summary{--press:.97;cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--mut)}
-.alllist h5{margin:12px 0 3px;font-size:14px;display:flex;align-items:center;gap:6px}
-.alllist h5 .ball{font-size:18px}
-.alllist p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.7}
+.tf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0 0}
+.tf button{--press:.95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 2px;border:0;border-radius:14px;background:var(--soft);color:var(--mut);font-size:13px;font-weight:700;transition:background .2s,color .2s,box-shadow .2s}
+.tf button .ball{font-size:19px}
+.tf button .all{font-size:13px;line-height:19px}
+.tf button b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.tf button[aria-pressed=true]{background:var(--solid);color:var(--ink);box-shadow:0 0 0 2px var(--tc,var(--ink)),0 3px 10px rgba(30,20,70,.12)}
+.tf button:disabled{opacity:.45}
+.amsg{margin:10px 2px 6px;font-size:13.5px;color:var(--mut);min-height:18px}
+.alist{list-style:none;margin:0;padding:0;max-height:min(390px,55vh);overflow-y:auto;overscroll-behavior:contain;position:relative;border:1px solid var(--line);border-radius:16px;background:var(--field);scrollbar-width:thin}
+.alist li{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 12px 5px 8px;border-bottom:1px solid var(--line)}
+.alist li:last-child{border-bottom:0}
+.alist .n{color:var(--mut);font-size:12px;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+.alist .ball{font-size:20px}
+.alist .w{min-width:0;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.alist .k{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.alist .lb{margin-left:auto;padding-left:8px;font-size:12.5px;font-weight:700;color:var(--mut);white-space:nowrap;text-align:right}
+.alist .me{background:var(--soft)}
+.alist .you{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.alist .none{color:var(--mut);justify-content:center;font-size:14px}
 mark{background:#ffe27a;color:#1d1600;border-radius:4px;padding:0 3px}
 
 /* stats */
@@ -1110,27 +1119,71 @@ $('d-rows').addEventListener('toggle', e => {
   const rank = id != null && p.rank.has(id) ? p.rank.get(id) + 1 : null;
   const rk = rank == null ? n + ' answers fit.' : rank === 1 ? 'The most common of ' + n + ' answers.' : rank === n ? 'The single rarest of ' + n + ' answers.' : 'The ' + ord(rank) + ' most common of ' + n + ' answers.';
   pd.innerHTML = '<p class="rk">' + rk + '</p><div class="cols"><div class="col"><h4>' + ball(0) + 'Most common</h4><p>' + p.ids.slice(0, counts[0]).map(i => esc(ENT[i].n)).join(', ') + '</p></div>' +
-    '<div class="col"><h4>' + ball(4) + 'The Shiny</h4><p>' + esc(ENT[p.ids[n - 1]].n) + '</p></div></div>' +
-    '<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>' +
-    '<input type="search" placeholder="Check another answer" aria-label="Check another answer for this prompt" autocomplete="off" spellcheck="false"></div><ul class="sres"></ul>' +
-    '<details class="all"><summary>All ' + n + ' answers</summary><div class="alllist"></div></details>';
-  const inp = pd.querySelector('input'), out = pd.querySelector('.sres');
-  inp.addEventListener('input', () => { out.innerHTML = searchHTML(p, inp.value); });
-  pd.querySelector('details.all').addEventListener('toggle', ev => {
-    const box = pd.querySelector('.alllist'); if (!ev.target.open || box.innerHTML) return;
-    let at = 0; box.innerHTML = counts.map((c, t) => { const h = '<h5>' + ball(t) + TIERS[t].name + ' · ' + TIERS[t].pts + '</h5><p>' + p.ids.slice(at, at + c).map(i => i === id ? '<mark>' + esc(ENT[i].n) + '</mark>' : esc(ENT[i].n)).join(', ') + '</p>'; at += c; return h; }).join('');
-  });
+    '<div class="col"><h4>' + ball(4) + 'The Shiny</h4><p>' + esc(ENT[p.ids[n - 1]].n) + '</p></div></div>';
+  answerBrowser(pd, p, id);
 }, true);
-function searchHTML(p, q) {
-  const k = norm(q);
-  if (k.length < 2) return '';
-  const n = p.ids.length, hits = [];
-  const j = judge(q, p);
-  if (j.ok) hits.push(j.id);
-  for (const id of p.ids) { if (hits.length >= 8) break; if (!hits.includes(id) && ENT[id].nk.startsWith(k)) hits.push(id); }
-  for (const id of p.ids) { if (hits.length >= 8) break; if (!hits.includes(id) && ENT[id].nk.includes(k)) hits.push(id); }
-  const li = hits.map(id => { const t = tierOf(p.rank.get(id), n, p.poke); return '<li>' + ball(t) + '<b>' + esc(ENT[id].n) + '</b><span>' + TIERS[t].name + ' · ' + TIERS[t].pts + '</span></li>'; }).join('');
-  return li || '<li class="msg">' + esc(j.msg) + '</li>';
+// Every accepted answer, most common first, in a scrolling list: search it, or show one rarity.
+const KIND_TAG = { p: 'Pokémon', f: 'Pokémon', m: 'Move', a: 'Ability', i: 'Item', l: 'Place', c: 'Character' };
+const ICON = [];
+const icon = t => t === 4 ? ball(4) : (ICON[t] = ICON[t] || ball(t));
+function answerBrowser(pd, p, mine) {
+  const n = p.ids.length, counts = tierCounts(n, p.poke);
+  const all = p.ids.map((id, r) => ({ id, r, t: tierOf(r, n, p.poke) }));
+  const mixed = new Set(all.map(x => KIND_TAG[ENT[x.id].k])).size > 1;
+  pd.insertAdjacentHTML('beforeend',
+    '<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>' +
+    '<input type="search" placeholder="Search all ' + n + ' answers" aria-label="Search the answers for this prompt" autocomplete="off" spellcheck="false"></div>' +
+    '<div class="tf" role="group" aria-label="Show one rarity">' +
+    '<button type="button" aria-pressed="true" data-t="-1" aria-label="All rarities, ' + n + ' answers"><span class="all">All</span><b>' + n + '</b></button>' +
+    TIERS.map((T, t) => '<button type="button" aria-pressed="false" data-t="' + t + '" style="--tc:' + T.hex + '" title="' + T.name + '" aria-label="' + T.name + ', ' + counts[t] + (counts[t] === 1 ? ' answer' : ' answers') + '">' + icon(t) + '<b>' + counts[t] + '</b></button>').join('') +
+    '</div><p class="amsg" aria-live="polite"></p><ol class="alist" tabindex="0" aria-label="Accepted answers, most common first"></ol>');
+  const inp = pd.querySelector('.srch input'), tf = pd.querySelector('.tf'), msg = pd.querySelector('.amsg'), ol = pd.querySelector('.alist');
+  let tier = -1, shown = all, drawn = 0;
+  const row = x => '<li' + (x.id === mine ? ' class="me"' : '') + '><span class="n">' + (x.r + 1) + '</span>' + icon(x.t) +
+    '<span class="w">' + esc(ENT[x.id].n) + (x.id === mine ? '<span class="you">You</span>' : '') + (mixed ? '<span class="k">' + KIND_TAG[ENT[x.id].k] + '</span>' : '') + '</span>' +
+    '<span class="lb">' + TIERS[x.t].name + ' · ' + TIERS[x.t].pts + '</span></li>';
+  const draw = upTo => {
+    const end = Math.min(shown.length, upTo); let h = '';
+    for (let i = drawn; i < end; i++) h += row(shown[i]);
+    if (h) ol.insertAdjacentHTML('beforeend', h);
+    drawn = end;
+  };
+  ol.addEventListener('scroll', () => { if (drawn < shown.length && ol.scrollTop + ol.clientHeight > ol.scrollHeight - 600) draw(drawn + 150); }, { passive: true });
+  function update(keepScroll) {
+    const q = inp.value.trim(), k = norm(q);
+    let list = tier < 0 ? all : all.filter(x => x.t === tier), note;
+    if (k) {
+      const j = q.length >= 2 ? judge(q, p) : { ok: false };
+      const match = arr => {
+        const hit = [], pre = [], mid = [];
+        for (const x of arr) {
+          const nk = ENT[x.id].nk;
+          if (j.ok && x.id === j.id) hit.push(x); else if (nk.startsWith(k)) pre.push(x); else if (nk.includes(k)) mid.push(x);
+        }
+        return hit.concat(pre, mid);
+      };
+      list = match(list);
+      const other = !list.length && tier >= 0 ? match(all).length : 0;
+      if (list.length) note = list.length + (list.length === 1 ? ' match' : ' matches') + (tier < 0 ? '.' : ' among ' + TIERS[tier].name + ' answers.');
+      else if (other) note = 'No ' + TIERS[tier].name + ' answers match. ' + other + ' in other rarities: switch to All.';
+      else note = q.length >= 2 ? j.msg : 'No answers start that way.';
+    } else note = tier < 0 ? 'All ' + n + ' answers, most common first.' : list.length + ' ' + TIERS[tier].name + (list.length === 1 ? ' answer, ' + TIERS[tier].pts + ' points.' : ' answers, ' + TIERS[tier].pts + ' points each.');
+    msg.textContent = note;
+    shown = list; drawn = 0; ol.innerHTML = '';
+    if (!list.length) { ol.innerHTML = '<li class="none">Nothing here.</li>'; return; }
+    const at = mine != null && !k ? list.findIndex(x => x.id === mine) : -1;
+    draw(Math.max(150, at + 40));
+    if (!keepScroll) ol.scrollTop = 0;
+    if (at >= 0) { const me = ol.querySelector('.me'); if (me) ol.scrollTop = me.offsetTop - (ol.clientHeight - me.offsetHeight) / 2; }
+  }
+  inp.addEventListener('input', () => update());
+  tf.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    tier = +b.dataset.t;
+    for (const x of tf.children) x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    update();
+  });
+  update();
 }
 function shareText(run) {
   const res = run.results, d = new Date(run.date + 'T12:00');

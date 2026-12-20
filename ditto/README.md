@@ -6,7 +6,7 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 
 - **Daily Encounter:** 7 prompts, 25 seconds each (a few more for long prompts), the same for everyone on a given day; a new set arrives at local midnight. Type answers until one fits or the clock runs out. Wrong or unrecognized answers cost nothing but time. The best possible score is 700.
 - **Safari Zone:** endless practice in sets of 7. Optional filters for topic, generation and timer (25 s, 45 s or off).
-- After each answer you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Shiny, every accepted answer by tier, and a search box to check any other answer you had in mind.
+- After each answer you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Shiny, and a scrolling list of every accepted answer, each labelled with its ball. Search the list, or show one rarity at a time (each filter shows how many answers it holds).
 - Leaving mid-set keeps your place (the daily clock keeps running). **Stats** are kept separately for the Daily Encounter and the Safari Zone, in your browser only.
 
 ## Rarity
