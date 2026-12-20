@@ -45,6 +45,7 @@ Serve the folder from any static host (or open `index.html` directly). Files:
 - `battle.html`: Battle Royal. `net.js` holds its rooms and the relay client.
 - `core.js` and `site.css`: the answer judge, rarity tiers, biomes and styles both pages share.
 - `data.js`: every prompt and answer (generated, see below).
+- `404.html`: what GitHub Pages shows for an address that doesn't exist, with links back into the game.
 - `sw.js`: keeps the game on the device after the first visit, so it opens at once and works offline (Battle Royal still needs a connection).
 - `favicon.svg`, `icon-*.png` and `manifest.webmanifest`: the tab icon, and the icon and full-screen launch when someone adds the game to a phone's home screen.
 - `fonts/`: the Outfit and Figtree typefaces, served from the site itself (SIL Open Font License; the licence files are beside them).
