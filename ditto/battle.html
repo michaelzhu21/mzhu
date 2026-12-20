@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Battle Royal · ditto.io</title>
-<meta name="description" content="Battle Royal: a multiplayer Pokémon answer game for up to 8 players. Everyone gets the same prompt, takes turns naming an answer nobody has said yet, and loses a life when the clock runs out. Lose every life and you're caught. Last trainer standing wins.">
+<title>Elite 4 · ditto.io</title>
+<meta name="description" content="Elite 4: a multiplayer Pokémon answer game for up to 8 players. Everyone gets the same prompt, takes turns naming an answer nobody has said yet, and loses a life when the clock runs out. Lose every life and you're caught. Last trainer standing wins.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="ditto.io">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ditto.io">
-<meta property="og:title" content="Battle Royal · ditto.io">
-<meta property="og:description" content="Battle Royal: a multiplayer Pokémon answer game for up to 8 players. Everyone gets the same prompt, takes turns naming an answer nobody has said yet, and loses a life when the clock runs out. Lose every life and you're caught. Last trainer standing wins.">
+<meta property="og:title" content="Elite 4 · ditto.io">
+<meta property="og:description" content="Elite 4: a multiplayer Pokémon answer game for up to 8 players. Everyone gets the same prompt, takes turns naming an answer nobody has said yet, and loses a life when the clock runs out. Lose every life and you're caught. Last trainer standing wins.">
 <meta property="og:image" content="https://michaelzhu21.github.io/ditto.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/outfit-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=6fb73c0f">
+<link rel="stylesheet" href="site.css?v=ad343312">
 <link rel="preload" href="data.js?v=4f8fe6c8" as="script">
 <style>
 .wrap{max-width:560px;margin:0 auto;display:grid;gap:14px}
@@ -183,13 +183,14 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
 </script>
 <script type="speculationrules">{"prefetch":[{"urls":["./"],"eagerness":"moderate"}]}</script>
 </head>
-<body>
+<body data-view="entry">
 <div class="sky" id="sky" aria-hidden="true"></div>
 <header>
   <div class="bar">
     <a class="logo" href="./" aria-label="ditto.io home"><span id="logo-ball"></span><span>ditto<b>.io</b></span></a>
+    <nav class="pages" aria-label="Game modes"><a href="./">Solo</a><a href="battle.html" aria-current="page">Elite 4</a></nav>
     <nav class="nav">
-      <button class="nb" id="help-btn" aria-label="How Battle Royal works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.7 2.6c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
+      <button class="nb" id="help-btn" aria-label="How Elite 4 works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.7 2.6c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
     </nav>
   </div>
 </header>
@@ -199,7 +200,7 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
   <section class="screen on" id="s-entry">
     <div class="wrap">
       <div>
-        <h1>Battle Royal</h1>
+        <h1>Elite 4</h1>
         <p class="sub" style="margin-top:10px">Up to 8 trainers, one prompt. Take turns naming an answer nobody has said. Run out the clock and lose a life. Lose them all and you're caught.</p>
       </div>
       <label class="fld"><span>Your name</span><input class="txt" id="name" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Trainer"></label>
@@ -288,7 +289,7 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
 </main>
 
 <dialog id="dlg-help" aria-labelledby="help-title">
-  <div class="dh"><h2 id="help-title">Battle Royal</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="help-title">Elite 4</h2><button class="x" data-close aria-label="Close">✕</button></div>
   <div class="db">
     <ul class="rules">
       <li>One player creates a room and shares its 4-character code. Up to 8 trainers can join.</li>
@@ -326,7 +327,7 @@ $('help-tiers').innerHTML = TIERS.map((t, i) => '<div>' + ball(i) + t.name + '<s
 let screen = 's-entry';
 function show(id) {
   if (id === screen) return;
-  const was = $(screen), now = $(id); screen = id;
+  const was = $(screen), now = $(id); screen = id; document.body.dataset.view = id.slice(2);
   for (const s of document.querySelectorAll('.screen')) { s.classList.remove('after'); s.classList.toggle('on', s.id === id); }
   if (was && !reduced) { was.classList.add('off'); now.classList.add('after'); clearTimeout(was.offT); was.offT = setTimeout(() => was.classList.remove('off'), 220); }
   window.scrollTo(0, 0);
@@ -962,7 +963,7 @@ $('copy-btn').addEventListener('click', async () => {
 });
 if (navigator.share && coarse) {
   $('share-btn').hidden = false;
-  $('share-btn').addEventListener('click', () => { const u = new URL(location.href); u.search = '?r=' + S.code; navigator.share({ title: 'ditto.io Battle Royal', text: 'Join my Battle Royal room: ' + S.code, url: u.href }).catch(() => {}); });
+  $('share-btn').addEventListener('click', () => { const u = new URL(location.href); u.search = '?r=' + S.code; navigator.share({ title: 'ditto.io Elite 4', text: 'Join my Elite 4 room: ' + S.code, url: u.href }).catch(() => {}); });
 }
 const leaveRoom = btn => {
   if (role === 'host' && S && S.pl.filter(p => !p.left).length > 1 && btn.dataset.sure !== '1') {
@@ -974,6 +975,23 @@ const leaveRoom = btn => {
 };
 for (const id of ['leave-btn', 'leave2-btn', 'leave3-btn']) $(id).addEventListener('click', e => leaveRoom(e.currentTarget));
 window.addEventListener('pagehide', () => { if (room && role === 'guest') room.send({ t: 'drop' }); });
+// The Solo tab from inside a room: the first tap warns, a second within a few seconds leaves the room
+// (a host's closes for everyone) and goes.
+let soloAt = 0;
+document.querySelector('.pages a[aria-current]').addEventListener('click', e => e.preventDefault());
+document.querySelector('.pages a:not([aria-current])').addEventListener('click', e => {
+  if (!room) return;
+  e.preventDefault();
+  if (Date.now() - soloAt > 3000) {
+    soloAt = Date.now();
+    const msg = role === 'host' ? 'Tap Solo again to close the room.' : 'Tap Solo again to leave the room.';
+    banner(msg); setTimeout(() => { if ($('banner').textContent === msg) banner(''); }, 3000); return;
+  }
+  const to = e.currentTarget.href;
+  room.onmsg = null; room.onstatus = null; room.close(role === 'guest' ? { t: 'bye' } : { t: 'closed' });
+  room = null; sessionStorage.removeItem(SESS); sessionStorage.removeItem('br.H');
+  setTimeout(() => { location.href = to; }, 150); // a moment for the goodbye to reach the relay
+});
 $('help-btn').addEventListener('click', () => { const d = $('dlg-help'); if (!d.open) d.showModal(); });
 $('dlg-help').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === e.currentTarget) e.currentTarget.close(); });
 

@@ -115,8 +115,20 @@ a.logo{color:inherit;text-decoration:none}
 .nb{background:none;border:0;color:var(--ink);min-width:44px;min-height:44px;border-radius:14px;padding:0 10px;opacity:.75}
 .nb svg{width:22px;height:22px;vertical-align:middle}
 a.nb{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:700;font-size:15px}
-.br-link span{display:none}
-@media (min-width:440px){.br-link{background:var(--soft);border-radius:99px;padding:0 14px;opacity:.9}.br-link span{display:inline}}
+/* Solo | Elite 4: switches between the two pages. On narrow phones it takes its own row under the
+   logo, and steps aside mid-run and mid-match, where the screen is needed for the game. */
+.bar{flex-wrap:wrap}
+.pages{margin-left:auto;display:flex;padding:3px;gap:2px;border-radius:99px;background:var(--soft)}
+.pages a{display:flex;align-items:center;justify-content:center;min-height:38px;padding:0 15px;border-radius:99px;color:var(--mut);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.pages a[aria-current]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pages+.nav{margin-left:0}
+@media (hover:hover){.pages a:not([aria-current]):hover{color:var(--ink)}}
+@media (max-width:439px){
+  .pages{order:3;flex:1 0 100%;margin:2px 0 0}
+  .pages a{flex:1}
+  .pages+.nav{margin-left:auto}
+  body[data-view=play] .pages,body[data-view=match] .pages{display:none}
+}
 
 main{position:relative;max-width:880px;margin:auto;padding:18px max(16px,env(safe-area-inset-left)) 56px}
 .screen{display:none}
@@ -372,6 +384,6 @@ dialog.closing::backdrop{animation:fade .17s ease reverse both}
   .form .btn{padding:8px 14px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* moving between the home page and Battle Royal: a quick crossfade where the browser supports it */
+/* moving between the home page and Elite 4: a quick crossfade where the browser supports it */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}

@@ -20,7 +20,7 @@
 <meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a scenic backdrop: as a run's score climbs, the scene travels from a grassy route through a pine forest, the coast, a crystal cave, desert dunes, snowy peaks and a volcano to ruins above the clouds, each with a few small moving touches such as falling leaves, fireflies, gulls, snowflakes, embers and stars; each catch sends one soft glow out from the ball. A rare-answer game in the vein of Krillion.">
 <link rel="preload" href="fonts/outfit-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=6fb73c0f">
+<link rel="stylesheet" href="site.css?v=ad343312">
 <link rel="preload" href="data.js?v=4f8fe6c8" as="script">
 <script>
 // a crossfade between pages that the browser cuts short (a quick second tap or back) is fine: don't report it
@@ -28,13 +28,13 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
 </script>
 <script type="speculationrules">{"prefetch":[{"urls":["battle.html"],"eagerness":"moderate"}]}</script>
 </head>
-<body>
+<body data-view="home">
 <div class="sky" id="sky" aria-hidden="true"></div>
 <header>
   <div class="bar">
     <button class="logo" id="home-btn" aria-label="ditto.io home"><span id="logo-ball"></span><span>ditto<b>.io</b></span></button>
+    <nav class="pages" aria-label="Game modes"><a href="./" aria-current="page">Solo</a><a href="battle.html">Elite 4</a></nav>
     <nav class="nav">
-      <a class="nb br-link" href="battle.html" aria-label="Battle Royal: multiplayer rooms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 19.5c.6-3.4 3.1-5.4 6.2-5.4s5.6 2 6.2 5.4"/><path d="M15.6 4.9a3.3 3.3 0 0 1 0 6.3M17.6 14.4c2 .7 3.3 2.5 3.7 5.1"/></svg><span>Battle Royal</span></a>
       <button class="nb" id="stats-btn" aria-label="Stats"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4.5" height="9" rx="1.5"/><rect x="9.75" y="4" width="4.5" height="17" rx="1.5"/><rect x="16.5" y="8" width="4.5" height="13" rx="1.5"/></svg></button>
       <button class="nb" id="help-btn" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.7 2.6c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
     </nav>
@@ -135,7 +135,7 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
     <p>The rarer your answer, the better the catch:</p>
     <div id="help-tiers"></div>
     <p>Each prompt has exactly one Shiny: its single rarest answer. After a set you can look through every answer and check any other you were thinking of.</p>
-    <p><b>Daily Encounter</b> is one set a day, the same for everyone. <b>Safari Zone</b> is endless practice, one set at a time. <b>Battle Royal</b> is multiplayer: open a room, share its code, and take turns on one prompt until only one trainer is left.</p>
+    <p><b>Daily Encounter</b> is one set a day, the same for everyone. <b>Safari Zone</b> is endless practice, one set at a time. <b>Elite 4</b> is multiplayer: open a room, share its code, and take turns on one prompt until only one trainer is left.</p>
     <p class="fine">A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company. Data from Pokémon Showdown and PokeAPI.</p>
   </div>
 </dialog>
@@ -257,7 +257,7 @@ function safariSet() {
 let G = null, tick = null, deadline = 0, busy = false, view = 'home';
 
 function show(id) {
-  view = id.slice(2);
+  view = id.slice(2); document.body.dataset.view = view;
   if (id === 's-home' || id === 's-stats') setSky(0);
   const was = document.querySelector('.screen.on'), now = $(id);
   for (const s of document.querySelectorAll('.screen')) { s.classList.remove('after'); s.classList.toggle('on', s.id === id); }
@@ -273,6 +273,7 @@ function show(id) {
   snap();
 }
 addEventListener('popstate', () => { if (view !== 'home') goHome(); });
+document.querySelector('.pages a[aria-current]').addEventListener('click', e => { e.preventDefault(); if (view !== 'home') goHome(); });
 function relink(texts, spare) {
   const list = texts.map(t => BYTEXT.get(t));
   if (list.every(i => i != null)) return list;

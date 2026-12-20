@@ -9,7 +9,7 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 - After each answer you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Shiny, and a scrolling list of every accepted answer, each labelled with its ball. Search the list, or show one rarity at a time (each filter shows how many answers it holds).
 - Leaving mid-set keeps your place (the daily clock keeps running). **Stats** are kept separately for the Daily Encounter and the Safari Zone, in your browser only.
 
-## Battle Royal
+## Elite 4
 
 A multiplayer mode on its own page (`battle.html`, linked from the home header). Up to 8 trainers sit around one table and share one prompt.
 
@@ -42,11 +42,11 @@ Each prompt's answers are ranked from most to least likely for a typical fan to 
 Serve the folder from any static host (or open `index.html` directly). Files:
 
 - `index.html`: Daily Encounter and Safari Zone.
-- `battle.html`: Battle Royal. `net.js` holds its rooms and the relay client.
+- `battle.html`: Elite 4. `net.js` holds its rooms and the relay client.
 - `core.js` and `site.css`: the answer judge, rarity tiers, biomes and styles both pages share.
 - `data.js`: every prompt and answer (generated, see below).
 - `404.html`: what GitHub Pages shows for an address that doesn't exist, with links back into the game.
-- `sw.js`: keeps the game on the device after the first visit, so it opens at once and works offline (Battle Royal still needs a connection).
+- `sw.js`: keeps the game on the device after the first visit, so it opens at once and works offline (Elite 4 still needs a connection).
 - `favicon.svg`, `icon-*.png` and `manifest.webmanifest`: the tab icon, and the icon and full-screen launch when someone adds the game to a phone's home screen.
 - `fonts/`: the Outfit and Figtree typefaces, served from the site itself (SIL Open Font License; the licence files are beside them).
 - `og.png`: the picture shown when a link to the game is shared in a chat or post. Its address in the pages' `og:image` tags is absolute; change it if the site moves to its own domain.
