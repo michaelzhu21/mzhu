@@ -72,6 +72,8 @@ a.logo{color:inherit;text-decoration:none}
 .ro .opts .tg[aria-pressed=false]{opacity:.45}
 .wait{color:var(--mut);text-align:center;font-weight:600;margin:4px 0}
 .wide{min-height:60px;font-size:19px;width:100%}
+/* the host's Start stays in reach while they scroll the rules */
+.startbar:has(>#start-btn:not([hidden])){position:sticky;bottom:max(14px,env(safe-area-inset-bottom));z-index:5}
 #rematch-btn:not([hidden])+#again-btn{margin-top:10px}
 .watchers{color:var(--mut);font-size:14px;text-align:center;margin:0}
 /* avatars */
@@ -225,7 +227,7 @@ a.logo{color:inherit;text-decoration:none}
         <h2>Rules <small id="rules-note"></small></h2>
         <div id="set-rows"></div>
       </div>
-      <div>
+      <div class="startbar">
         <button class="btn go wide" id="start-btn" hidden>Start the battle</button>
         <p class="wait" id="lob-wait" hidden></p>
       </div>
