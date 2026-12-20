@@ -4,11 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ditto.io</title>
+<meta name="description" content="Pokémon trivia where every prompt has hundreds of right answers. The rarer yours, the better the catch: Poké Ball up to Master Ball, and one Shiny per prompt.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="ditto.io">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ditto.io">
+<meta property="og:title" content="ditto.io">
+<meta property="og:description" content="Pokémon trivia where every prompt has hundreds of right answers. The rarer yours, the better the catch: Poké Ball up to Master Ball, and one Shiny per prompt.">
+<meta property="og:image" content="https://michaelzhu21.github.io/ditto.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a scenic backdrop: as a run's score climbs, the scene travels from a grassy route through a pine forest, the coast, a crystal cave, desert dunes, snowy peaks and a volcano to ruins above the clouds, each with a few small moving touches such as falling leaves, fireflies, gulls, snowflakes, embers and stars; each catch sends one soft glow out from the ball. A rare-answer game in the vein of Krillion.">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=55019efa">
+<link rel="stylesheet" href="site.css?v=813b393b">
 <link rel="preload" href="data.js?v=f0d9ffd1" as="script">
 </head>
 <body>
@@ -524,14 +537,15 @@ $('d-rows').addEventListener('toggle', e => {
 function shareText(run) {
   const res = run.results, d = new Date(run.date + 'T12:00');
   return 'ditto.io Daily Encounter · ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '\n' +
-    res.map(r => r.tier >= 0 ? TIERS[r.tier].emo : '⚫').join('') + '  ' + total(res) + '/700';
+    res.map(r => r.tier >= 0 ? TIERS[r.tier].emo : '⚫').join('') + '  ' + total(res) + '/700\n' +
+    location.origin + location.pathname.replace(/index\.html$/, '');
 }
 $('primary-btn').addEventListener('click', async () => {
   if (shownRun.mode !== 'daily') { G = null; primeKeyboard(); return startSafari(); }
   const t = $('toast'); clearTimeout(t.byeT); t.classList.remove('bye'); t.textContent = '';
-  try { await navigator.clipboard.writeText(shareText(shownRun)); t.textContent = 'Copied'; }
-  catch (e) { t.textContent = shareText(shownRun); }
-  t.byeT = setTimeout(() => { t.classList.add('bye'); t.byeT = setTimeout(() => { t.textContent = ''; t.classList.remove('bye'); }, 220); }, 2600);
+  try { await navigator.clipboard.writeText(shareText(shownRun)); t.classList.remove('long'); t.textContent = 'Copied'; }
+  catch (e) { t.classList.add('long'); t.textContent = shareText(shownRun); } // no clipboard: show the text to copy by hand
+  if (!t.classList.contains('long')) t.byeT = setTimeout(() => { t.classList.add('bye'); t.byeT = setTimeout(() => { t.textContent = ''; t.classList.remove('bye'); }, 220); }, 2600);
 });
 
 // ---------------- home ----------------
