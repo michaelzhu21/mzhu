@@ -146,7 +146,7 @@
   </div>
 </dialog>
 
-<script src="core.js?v=69a5e724"></script>
+<script src="core.js?v=7b5210f4"></script>
 <script>
 {
 // ---------------- run constants ----------------
@@ -658,7 +658,8 @@ $('logo-ball').innerHTML = ball(0);
 $('help-tiers').innerHTML = TIERS.map((t, i) => '<div class="trow">' + ball(i) + t.name + '<span>' + t.pts + '</span></div>').join('');
 // a tap before the Pokédex has loaded is kept and acted on once it arrives
 let pending = null;
-const wait4data = (mode, sub) => { pending = mode; primeKeyboard(); $(sub).textContent = 'Opening…'; };
+let retryLoad = () => {};
+const wait4data = (mode, sub) => { pending = mode; primeKeyboard(); $(sub).textContent = 'Opening…'; retryLoad(); };
 $('daily-btn').addEventListener('click', () => { if (!DATA) return wait4data('daily', 'daily-sub'); const r = store.daily[dkey(today())]; if (!(r && r.done)) primeKeyboard(); startDaily(); });
 $('safari-btn').addEventListener('click', () => { if (!DATA) return wait4data('safari', 'safari-sub'); primeKeyboard(); startSafari(); });
 $('filters-btn').addEventListener('click', () => openDlg('dlg-filters'));
@@ -695,10 +696,7 @@ function restoreView() {
 }
 function load() {
   if (window.DITTO) return boot();
-  const s = document.createElement('script'); s.src = DATA_SRC;
-  s.onload = boot;
-  s.onerror = () => { $('loading').textContent = 'Couldn\'t load the Pokédex. Reload to try again.'; };
-  document.body.appendChild(s);
+  retryLoad = addScript(DATA_SRC, boot, () => { pending = null; renderHome(); $('loading').textContent = 'Couldn\'t load the Pokédex. Check your connection.'; });
 }
 const startUp = d => {
   if (d && d.store && !Object.keys(store.daily).length && !store.practice.sets) { adopt(d.store); Object.assign(prefs, store.prefs.safari || {}); }

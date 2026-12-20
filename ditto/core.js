@@ -77,12 +77,24 @@ function indexData() {
 }
 // each page names its data file in a preload link, so the download starts with the page
 const DATA_SRC = (document.querySelector('link[rel=preload][as=script]') || { href: 'data.js' }).href;
+// A dropped connection gets two more tries before the page says so, and another when the device
+// comes back online. The function returned tries once more at once, after a failure.
+function addScript(src, done, fail) {
+  let tries = 0, s = null, failed = false;
+  const go = () => {
+    failed = false; removeEventListener('online', go);
+    if (s) s.remove();
+    s = document.createElement('script'); s.src = src;
+    s.onload = done;
+    s.onerror = () => { if (++tries < 3) return setTimeout(go, tries * 1500); failed = true; addEventListener('online', go); fail && fail(); };
+    document.body.appendChild(s);
+  };
+  go();
+  return () => { if (failed) { tries = 2; go(); } };
+}
 function loadData(done, fail, src) {
-  if (window.DITTO) { indexData(); return done(); }
-  const s = document.createElement('script'); s.src = src || DATA_SRC;
-  s.onload = () => { indexData(); done(); };
-  s.onerror = () => fail && fail();
-  document.body.appendChild(s);
+  if (window.DITTO) { indexData(); done(); return () => {}; }
+  return addScript(src || DATA_SRC, () => { indexData(); done(); }, fail);
 }
 
 // How answers are stored is in build/lib/ids.js. v3: the Poké Ball ids in order, then the Great,

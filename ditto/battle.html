@@ -304,7 +304,7 @@ a.logo{color:inherit;text-decoration:none}
 <div class="banner" id="banner" role="status" hidden></div>
 <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
 
-<script src="core.js?v=69a5e724"></script>
+<script src="core.js?v=7b5210f4"></script>
 <script src="net.js?v=e1a8bef3"></script>
 <script>
 {
@@ -942,11 +942,11 @@ codeIn.value = cleanCode(params.get('r')); // an invite link's code shows at onc
 codeIn.addEventListener('input', () => { const c = cleanCode(codeIn.value); if (codeIn.value !== c) codeIn.value = c; });
 // Create or Join tapped while the Pokédex is still loading (a first visit from an invite link, say)
 // goes ahead as soon as it arrives.
-let afterData = null;
+let afterData = null, failedLoad = false, retryLoad = () => {};
 const whenReady = go => {
   if (DATA) return go();
   if (!cleanName($('name').value)) { $('name').focus(); return entryFb('Pick a name first.'); }
-  afterData = go; entryFb('Opening…', true);
+  afterData = go; entryFb('Opening…', true); retryLoad();
 };
 $('join-form').addEventListener('submit', e => { e.preventDefault(); const c = codeIn.value; whenReady(() => join(c)); });
 $('create-btn').addEventListener('click', () => whenReady(create));
@@ -997,12 +997,13 @@ async function resume() {
     if (named) $('join-btn').focus({ preventScroll: true });
   }
 }
-loadData(() => {
+retryLoad = loadData(() => {
   sessionStorage.removeItem('br.dv'); // used once, to fetch the room's newer data past a stale cache
   document.body.dataset.ready = '1';
+  if (failedLoad) entryFb(''); // loaded on a later try
   resume();
   if (afterData && !role) { const go = afterData; afterData = null; entryFb(''); go(); }
-}, () => entryFb('Couldn\'t load the Pokédex. Reload to try again.'), sessionStorage.getItem('br.dv') ? 'data.js?v=' + sessionStorage.getItem('br.dv') : undefined);
+}, () => { failedLoad = true; afterData = null; entryFb('Couldn\'t load the Pokédex. Check your connection.'); }, sessionStorage.getItem('br.dv') ? 'data.js?v=' + sessionStorage.getItem('br.dv') : undefined);
 }
 </script>
 </body>
