@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=9ab07b34">
+<link rel="stylesheet" href="site.css?v=1bae170d">
 <link rel="preload" href="data.js?v=155c3540" as="script">
 </head>
 <body>
@@ -107,7 +107,7 @@
       <p class="fine">Stats are kept in this browser.</p>
     </div>
   </section>
-  <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
+  <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" enterkeyhint="next">
   <div class="loading" id="loading">Loading the Pokédex…</div>
 </main>
 
@@ -361,7 +361,8 @@ const wait = ms => G.hurry || reduced ? Promise.resolve() : new Promise(r => { c
 function hurry() { if (G && G.phase === 'reveal' && busy && !G.hurry) { G.hurry = true; if (skipWait) skipWait(); } }
 async function reveal(r) {
   G.hurry = false;
-  $('guess').blur();
+  // phones keep the keyboard up (its Next key moves on); elsewhere the answer box lets go of focus
+  if (coarse) primeKeyboard(); else $('guess').blur();
   $('ask-ui').classList.add('out'); $('p-hint').classList.add('out');
   await wait(140);
   $('ask-ui').classList.remove('out'); $('p-hint').classList.remove('out');
@@ -396,7 +397,9 @@ async function reveal(r) {
   skipWait = null;
   $('next-row').hidden = false; $('next-row').classList.add('in');
   $('next-btn').addEventListener('click', next);
-  $('next-btn').focus({ preventScroll: true });
+  // a tap on Next shouldn't take focus from the hidden field and drop the keyboard
+  $('next-btn').addEventListener('pointerdown', e => { if (coarse) e.preventDefault(); });
+  if (!coarse) $('next-btn').focus({ preventScroll: true });
   G.revealAt = performance.now();
   busy = false;
 }
@@ -444,6 +447,7 @@ let shownRun = null;
 const VERDICT = [[80, 'Professor-level deep cuts.'], [60, 'A seriously rare haul.'], [40, 'Solid catches. Dig a little deeper.'], [0, 'Lots of Poké Balls. Go weirder next time.']];
 function showResults(run, fresh) {
   shownRun = run;
+  if (coarse && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const res = run.results, score = total(res);
   $('d-label').textContent = run.mode === 'daily' ? 'Daily Encounter' : 'Safari Zone';
   $('d-trail').innerHTML = res.map((r, k) => ball(r.tier).replace('class="ball"', 'class="ball" style="animation-delay:' + (k * 90) + 'ms"')).join('');
@@ -609,6 +613,8 @@ $('home2-btn').addEventListener('click', goHome);
 $('guess-form').addEventListener('submit', submit);
 $('skip-btn').addEventListener('click', () => { if (G && G.phase === 'ask' && !busy) resolve(null, false); });
 $('card').addEventListener('pointerdown', () => { if (view === 'play') hurry(); });
+// on phones, tapping Submit or Skip shouldn't pull focus off the answer box (the keyboard would drop and come back)
+for (const b of [$('guess-form').querySelector('button'), $('skip-btn')]) b.addEventListener('pointerdown', e => { if (coarse) e.preventDefault(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && view === 'play' && G && G.phase === 'reveal' && busy && !e.repeat) { e.preventDefault(); return hurry(); }
   if (e.key === 'Enter' && view === 'play' && G && G.phase === 'reveal' && !busy && performance.now() - (G.revealAt || 0) > 350 && !e.target.closest('dialog')) { e.preventDefault(); next(); }
