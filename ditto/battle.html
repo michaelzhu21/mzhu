@@ -268,7 +268,7 @@ a.logo{color:inherit;text-decoration:none}
 <div class="banner" id="banner" role="status" hidden></div>
 <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
 
-<script src="core.js?v=3c3ab22f"></script>
+<script src="core.js?v=ea557b08"></script>
 <script src="net.js?v=3d751d95"></script>
 <script>
 {
@@ -296,6 +296,9 @@ function scene(k, live) {
   document.body.dataset.sky = k;
   document.body.classList.toggle('calm', !live);
   if (k !== skyK) showBiome(k);
+  // the next prompt's place, drawn ahead while idle
+  const n = (k + 1) % BIOMES.length;
+  if (live && !$('sky').querySelector('.b-' + BIOMES[n])) (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => biomeEl(n));
 }
 function banner(text) { const b = $('banner'); b.hidden = !text; if (text) b.textContent = text; }
 const avatar = (p, cls) => '<span class="av' + (cls ? ' ' + cls : '') + '" style="--pc:' + COLORS[p.c % COLORS.length] + '" aria-hidden="true">' + esc(Array.from(p.name)[0].toUpperCase()) + '</span>';

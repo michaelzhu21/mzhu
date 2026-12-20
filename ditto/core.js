@@ -301,6 +301,8 @@ function setSky(pts, run) {
   document.body.dataset.sky = k;
   document.body.classList.toggle('calm', !run);
   if (k !== skyK) showBiome(k);
+  // draw the next place ahead of time, while the page is idle, so reaching it costs no frame
+  if (run && k + 1 < BIOMES.length && !$('sky').querySelector('.b-' + BIOMES[k + 1])) (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => biomeEl(k + 1));
   return k;
 }
 setSky(0, false);

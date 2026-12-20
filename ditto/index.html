@@ -30,12 +30,12 @@
     <div class="home">
       <h1>Name the answer nobody else would.</h1>
       <p class="sub">Hundreds of right answers per prompt. The rarer yours, the better the catch.</p>
-      <button class="mode daily" id="daily-btn" disabled>
+      <button class="mode daily" id="daily-btn">
         <span id="daily-icon"></span>
         <span><span class="mt">Daily Encounter</span><span class="ms" id="daily-sub">Loading…</span></span>
         <span class="go" aria-hidden="true">›</span>
       </button>
-      <button class="mode" id="safari-btn" disabled>
+      <button class="mode" id="safari-btn">
         <span id="safari-icon"></span>
         <span><span class="mt">Safari Zone</span><span class="ms" id="safari-sub">Endless practice, one set at a time</span></span>
         <span class="go" aria-hidden="true">›</span>
@@ -133,7 +133,7 @@
   </div>
 </dialog>
 
-<script src="core.js?v=3c3ab22f"></script>
+<script src="core.js?v=ea557b08"></script>
 <script>
 {
 // ---------------- run constants ----------------
@@ -165,9 +165,11 @@ function boot() {
   indexData();
   window.dittoPeek = n => dailyPrompts(n).map(i => PROMPTS[i].t);
   $('loading').hidden = true;
-  $('daily-btn').disabled = false; $('safari-btn').disabled = false;
+  document.body.dataset.ready = '1';
   renderHome();
   restoreView();
+  // a mode tapped while the Pokédex was still loading starts now
+  if (pending) { const go = pending; pending = null; go === 'daily' ? startDaily() : startSafari(); }
 }
 
 // ---------------- prompt selection ----------------
@@ -573,7 +575,7 @@ function syncFilters() {
   for (const b of document.querySelectorAll('#dlg-filters .tg'))
     b.setAttribute('aria-pressed', b.dataset.cat ? prefs.cats.includes(b.dataset.cat) : b.dataset.gen ? prefs.gen === +b.dataset.gen : prefs.timer === +b.dataset.timer);
   const n = safariPool().length, note = $('f-note'), was = note.textContent;
-  note.textContent = n < ROUND ? (n ? 'Only a few prompts match these filters, so sets will be short.' : 'No prompts match these filters.') : 'Changes apply from your next set.';
+  note.textContent = !DATA ? 'Changes apply from your next set.' : n < ROUND ? (n ? 'Only a few prompts match these filters, so sets will be short.' : 'No prompts match these filters.') : 'Changes apply from your next set.';
   if (was && note.textContent !== was) { note.classList.remove('in'); void note.offsetWidth; note.classList.add('in'); }
 }
 $('dlg-filters').addEventListener('click', e => {
@@ -602,8 +604,11 @@ for (const d of document.querySelectorAll('dialog')) {
 document.addEventListener('touchstart', () => {}, { passive: true });
 $('logo-ball').innerHTML = ball(0);
 $('help-tiers').innerHTML = TIERS.map((t, i) => '<div class="trow">' + ball(i) + t.name + '<span>' + t.pts + '</span></div>').join('');
-$('daily-btn').addEventListener('click', () => { const r = store.daily[dkey(today())]; if (!(r && r.done)) primeKeyboard(); startDaily(); });
-$('safari-btn').addEventListener('click', () => { primeKeyboard(); startSafari(); });
+// a tap before the Pokédex has loaded is kept and acted on once it arrives
+let pending = null;
+const wait4data = (mode, sub) => { pending = mode; primeKeyboard(); $(sub).textContent = 'Opening…'; };
+$('daily-btn').addEventListener('click', () => { if (!DATA) return wait4data('daily', 'daily-sub'); const r = store.daily[dkey(today())]; if (!(r && r.done)) primeKeyboard(); startDaily(); });
+$('safari-btn').addEventListener('click', () => { if (!DATA) return wait4data('safari', 'safari-sub'); primeKeyboard(); startSafari(); });
 $('filters-btn').addEventListener('click', () => openDlg('dlg-filters'));
 $('help-btn').addEventListener('click', () => openDlg('dlg-help'));
 $('stats-btn').addEventListener('click', () => { renderStats(); show('s-stats'); });
