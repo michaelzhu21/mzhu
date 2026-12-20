@@ -278,7 +278,7 @@ a.logo{color:inherit;text-decoration:none}
 <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
 
 <script src="core.js?v=7b8ca576"></script>
-<script src="net.js?v=cc904231"></script>
+<script src="net.js?v=e1a8bef3"></script>
 <script>
 {
 // ---------------- identity ----------------
@@ -456,6 +456,9 @@ function cast() {
   apply(JSON.parse(JSON.stringify(s)), msg.now);
 }
 const GRACE = 700;
+// A browser slows the timers of a tab in the background (to once a minute after a few minutes), so
+// the host also runs its clock on every message, and guests nudge it when a turn's time is up.
+function hostIn(msg) { hostMsg(msg); hostTick(); if (castT && document.hidden) cast(); }
 function hostTick() {
   if (role !== 'host' || !H) return;
   const now = Date.now();
@@ -483,7 +486,7 @@ function wire() {
     if (st === 'reconnecting') banner('Connection lost. Reconnecting…');
     else { banner(''); if (role === 'guest') room.send({ t: 'join', name: $('name').value }); else cast(); }
   };
-  room.onmsg = role === 'host' ? hostMsg : guestMsg;
+  room.onmsg = role === 'host' ? hostIn : guestMsg;
   room.onrival = role === 'host' ? rivalMsg : null;
   saveSess(); setUrl(room.code);
 }
@@ -781,7 +784,7 @@ function countdown() {
 }
 const TK = {};
 function setText(el, k, v) { if (TK[k] !== v) { TK[k] = v; el.textContent = v; } }
-let buzzed = 0;
+let buzzed = 0, nudged = 0;
 function tick() {
   if (!S || S.phase !== 'play') return;
   const now = performance.now(), pausing = now < clock.pause;
@@ -795,6 +798,7 @@ function tick() {
     else { const text = queued.text; unqueue(''); send(text); }
   }
   // the clock ran out with an answer typed but not sent: send it (once per turn)
+  if (role === 'guest' && room && !pausing && now > clock.ends + GRACE + 300 && nudged !== S.m.ends) { nudged = S.m.ends; room.send({ t: 'ping' }); }
   if (S.m.turn === ME && !pausing && left <= 0 && buzzed !== S.m.ends) {
     const text = $('ans').value.trim(), me = pl(ME);
     buzzed = S.m.ends;

@@ -85,8 +85,9 @@ class Room {
   }
   will() { return this.role === 'host' ? { topic: topic(this.code, 'h'), msg: { t: 'gone', from: this.me } } : { topic: topic(this.code, 'p'), msg: { t: 'drop', from: this.me } }; }
   async open(url) {
-    const m = new Mqtt(url, this.will());
-    await m.connect();
+    const m = this.trying = new Mqtt(url, this.will());
+    m.t0 = Date.now();
+    try { await m.connect(); } finally { this.trying = null; }
     this.m = m; this.broker = url; this.upAt = Date.now();
     m.sub(topic(this.code, this.role === 'host' ? 'p' : 'h'), msg => this.onmsg && this.onmsg(msg));
     if (this.role === 'host') m.sub(topic(this.code, 'h'), msg => { if (msg.from !== this.me && this.onrival) this.onrival(msg); });
@@ -98,8 +99,8 @@ class Room {
     this.losing = true;
     this.onstatus && this.onstatus('reconnecting');
     for (let n = 0; !this.closed; n++) {
-      await new Promise(r => { const t = setTimeout(r, Math.min(8000, 600 * 2 ** n)); this.retry = () => { clearTimeout(t); r(); }; });
-      this.retry = null;
+      if (!this.hurry) await new Promise(r => { const t = setTimeout(r, Math.min(8000, 600 * 2 ** n)); this.retry = () => { clearTimeout(t); r(); }; });
+      this.retry = null; this.hurry = false;
       if (this.closed) break;
       try { await this.open(this.broker); this.losing = false; this.onstatus && this.onstatus('online'); return; } catch (e) {}
     }
@@ -110,6 +111,11 @@ class Room {
   wake() {
     if (this.closed) return;
     if (this.retry) return this.retry();
+    if (this.losing) { // mid-attempt: drop it (it may have begun before a sleep, on a dead network) and go again at once
+      this.hurry = true; const t = this.trying;
+      if (t && Date.now() - t.t0 > 300) try { t.ws.close(); } catch (e) {}
+      return;
+    }
     const m = this.m;
     if (!m || !m.up || Date.now() - m.seen < 4000) return;
     this.alive().then(ok => { if (!ok && this.m === m && m.up) { m.onclose = null; m.close(); this.lost(); if (this.retry) this.retry(); } });
