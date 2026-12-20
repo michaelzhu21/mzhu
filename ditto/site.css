@@ -363,3 +363,6 @@ dialog.closing::backdrop{animation:fade .17s ease reverse both}
   .form .btn{padding:8px 14px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* moving between the home page and Battle Royal: a quick crossfade where the browser supports it */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
