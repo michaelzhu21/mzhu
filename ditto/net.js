@@ -5,7 +5,7 @@
 
 const BROKERS = (() => {
   const own = new URLSearchParams(location.search).get('broker');
-  return own ? [own] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  return own ? own.split(',') : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 })();
 const enc = new TextEncoder(), dec = new TextDecoder();
 
@@ -106,36 +106,68 @@ class Room {
   close(last) { if (last) this.send(last); this.closed = true; setTimeout(() => this.m && this.m.close(), 150); }
 }
 
+// Which broker a code lives on. A host picks a code that points at the broker it reached, so a guest
+// with just the code knows where to look first.
+const codeBroker = code => { let h = 7; for (const c of code) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % BROKERS.length; };
+
+// Try brokers in order, starting the next one when the current one fails or hasn't answered within
+// `stagger` ms; resolves with the first result that isn't null, and hands any later win to `spare`
+// (so it can be closed).
+function race(urls, attempt, spare, stagger) {
+  return new Promise((resolve, reject) => {
+    let i = 0, live = 0, won = false, lastErr = null;
+    const finish = () => { if (!won && i >= urls.length && live === 0) reject(lastErr || new Error('no answer')); };
+    const next = () => {
+      if (won || i >= urls.length) return finish();
+      const url = urls[i++]; live++;
+      let moved = false;
+      const go = () => { if (!moved) { moved = true; next(); } };
+      const t = setTimeout(go, stagger);
+      attempt(url).then(x => {
+        live--; clearTimeout(t);
+        if (won) { if (x) spare(x); return; }
+        if (x) { won = true; return resolve(x); }
+        go(); finish();
+      }, e => { live--; clearTimeout(t); lastErr = e; go(); finish(); });
+    };
+    next();
+  });
+}
+
 // Host: claim a fresh code on the first broker that answers. A code is taken if another host
 // answers a probe on it within a second.
 async function hostRoom(me) {
-  let err;
-  for (const url of BROKERS) {
+  return race(BROKERS, async url => {
+    const k = BROKERS.indexOf(url);
     for (let tries = 0; tries < 4; tries++) {
-      const code = newCode(), room = new Room(code, 'host', me);
-      try { await room.open(url); } catch (e) { err = e; break; }
+      let code; do code = newCode(); while (codeBroker(code) !== k);
+      const room = new Room(code, 'host', me);
+      await room.open(url);
       let rival = false; room.onrival = () => { rival = true; };
       room.m.pub(topic(code, 'p'), { t: 'probe', from: me });
       await new Promise(r => setTimeout(r, 900));
       if (!rival) { room.onrival = null; return room; }
       room.close();
     }
-  }
-  throw err || new Error('no broker');
+    return null;
+  }, room => room.close(), 2500);
 }
-// Guest: look for the code's host on each broker in turn.
+// Guest: look for the code's host, on the broker the code points at first, then the others.
 async function joinRoom(code, me, hello) {
-  for (const url of BROKERS) {
-    const room = new Room(code, 'guest', me);
-    try { await room.open(url); } catch (e) { continue; }
-    const first = await new Promise(res => {
-      const t = setTimeout(() => res(null), 3500);
-      // the host's first state that seats us, or its word that the room is full
-      room.onmsg = msg => { if ((msg.t === 'st' && msg.s && msg.s.pl.some(p => p.id === me)) || (msg.t === 'full' && msg.to === me)) { clearTimeout(t); res(msg); } };
-      room.send(Object.assign({ t: 'join' }, hello));
-    });
-    if (first) { room.onmsg = null; return { room, first }; }
-    room.close();
-  }
-  return null;
+  const k = codeBroker(code), order = [BROKERS[k], ...BROKERS.filter((u, i) => i !== k)];
+  try {
+    return await race(order, async url => {
+      const room = new Room(code, 'guest', me);
+      await room.open(url);
+      const first = await new Promise(res => {
+        const t = setTimeout(() => res(null), 3500);
+        // the host's first state that seats us, or its word that the room is full
+        room.onmsg = msg => { if ((msg.t === 'st' && msg.s && msg.s.pl.some(p => p.id === me)) || (msg.t === 'full' && msg.to === me)) { clearTimeout(t); res(msg); } };
+        room.send(Object.assign({ t: 'join' }, hello));
+      });
+      if (first) { room.onmsg = null; return { room, first }; }
+      room.close();
+      return null;
+    }, x => x.room.close({ t: 'bye' }), 1500);
+  } catch (e) { return null; }
 }
