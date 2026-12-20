@@ -238,7 +238,7 @@ p,.hint{text-wrap:pretty}
 .toast:not(:empty){animation:rise .3s var(--ease) backwards}
 .toast.bye{opacity:0}
 .prs{display:grid;gap:10px;margin-top:14px}
-.pr{border-radius:24px;background:var(--solid);box-shadow:var(--shadow);transition:box-shadow .2s}
+.pr{scroll-margin-top:14px;border-radius:24px;background:var(--solid);box-shadow:var(--shadow);transition:box-shadow .2s}
 .pr[open]{box-shadow:0 0 0 1.5px var(--line),var(--shadow)}
 .pr>summary{--press:.985;list-style:none;border-radius:24px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:13px 16px;cursor:pointer;min-height:44px}
 .pr>summary::-webkit-details-marker{display:none}
