@@ -278,7 +278,7 @@ a.logo{color:inherit;text-decoration:none}
 <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
 
 <script src="core.js?v=7b8ca576"></script>
-<script src="net.js?v=10d80068"></script>
+<script src="net.js?v=81d0af63"></script>
 <script>
 {
 // ---------------- identity ----------------
@@ -473,6 +473,9 @@ function setUrl(code) {
   if (code) u.searchParams.set('r', code); else u.searchParams.delete('r');
   history.replaceState(null, '', u);
 }
+// a phone back from sleep or another app reconnects at once
+document.addEventListener('visibilitychange', () => { if (!document.hidden && room) room.wake(); });
+addEventListener('online', () => { if (room) room.wake(); });
 function wire() {
   room.onstatus = st => {
     if (st === 'reconnecting') banner('Connection lost. Reconnecting…');

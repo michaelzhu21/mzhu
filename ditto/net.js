@@ -94,13 +94,26 @@ class Room {
     return this;
   }
   async lost() {
-    if (this.closed) return;
+    if (this.closed || this.losing) return;
+    this.losing = true;
     this.onstatus && this.onstatus('reconnecting');
     for (let n = 0; !this.closed; n++) {
-      await new Promise(r => setTimeout(r, Math.min(8000, 600 * 2 ** n)));
-      if (this.closed) return;
-      try { await this.open(this.broker); this.onstatus && this.onstatus('online'); return; } catch (e) {}
+      await new Promise(r => { const t = setTimeout(r, Math.min(8000, 600 * 2 ** n)); this.retry = () => { clearTimeout(t); r(); }; });
+      this.retry = null;
+      if (this.closed) break;
+      try { await this.open(this.broker); this.losing = false; this.onstatus && this.onstatus('online'); return; } catch (e) {}
     }
+    this.losing = false;
+  }
+  // Back from sleep or another app: retry now instead of waiting out the backoff, and ping a
+  // quiet socket, dropping it if nothing answers (a phone can hold a dead one without noticing).
+  wake() {
+    if (this.closed) return;
+    if (this.retry) return this.retry();
+    const m = this.m, t0 = Date.now();
+    if (!m || !m.up || t0 - m.seen < 4000) return;
+    m.send(new Uint8Array([0xc0, 0])); // a ping: any reply proves the socket is alive
+    setTimeout(() => { if (this.m === m && m.up && m.seen < t0) { m.onclose = null; m.close(); this.lost(); if (this.retry) this.retry(); } }, 2000);
   }
   send(msg) { msg.from = this.me; return this.m ? this.m.pub(topic(this.code, this.role === 'host' ? 'h' : 'p'), msg) : false; }
   close(last) { if (last) this.send(last); this.closed = true; setTimeout(() => this.m && this.m.close(), 150); }
