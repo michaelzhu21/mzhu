@@ -65,6 +65,6 @@ Then stamp the pages, so browsers fetch the changed files instead of cached ones
 node stamp.js
 ```
 
-The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families9.js is the newest batch) and `build/lib/world.js`.
+The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families9.js is the newest batch) and `build/lib/world.js`. Add new prompts in a new family at the end of the newest batch file, so they come after every existing prompt in `data.js`: the Daily Encounter deals each slot from a fixed order and puts later prompts at the end of its cycle (`DAILY_BASE` in `index.html`), which keeps days already dealt unchanged.
 
 A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company.

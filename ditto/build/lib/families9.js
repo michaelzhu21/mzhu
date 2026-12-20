@@ -24,3 +24,23 @@ fam('mixed-pairs', () => {
   }
   return out;
 });
+
+// More "learns both" pairs: two well-known moves whose learner lists overlap only in part, so the
+// prompt asks for something neither move alone does.
+const D = require('./data');
+const F = require('./fame');
+const LEARN_HINT = 'Any game, any method: level-up, TM, HM, tutor, egg move or event. Evolutions count if a pre-evolution can learn it.';
+const sp = s => E.id('p:' + s.sid);
+fam('learns-both-2', () => [
+  ['reflect', 'lightscreen'], ['shadowball', 'hyperbeam'], ['earthquake', 'hyperbeam'], ['rockslide', 'hyperbeam'],
+  ['hyperbeam', 'dig'], ['earthquake', 'rocktomb'], ['earthquake', 'doubleedge'], ['irontail', 'bodyslam'],
+  ['rockslide', 'bodyslam'], ['brickbreak', 'bodyslam'], ['dig', 'strength'], ['blizzard', 'waterpulse'],
+  ['waterpulse', 'icywind'], ['zenheadbutt', 'bodyslam'], ['headbutt', 'strength'],
+].map(([a, b]) => {
+  const A = D.moveById[a], B = D.moveById[b];
+  if (!A || !B) { console.warn('learns-both-2: missing', a, b); return null; }
+  const iconic = new Set([...(F.ICONIC_USERS[a] || []), ...(F.ICONIC_USERS[b] || [])]);
+  return { cat: 'learnsets', text: 'Name a Pokémon that can learn both ' + A.name + ' and ' + B.name, hint: 'It needs both moves. ' + LEARN_HINT,
+    ids: D.species.filter(s => s.learn.has(a) && s.learn.has(b)).map(sp),
+    score: i => { const s = E.list[i].ref; let x = 0; if (iconic.has(s.name)) x += 10; if (s.types.includes(A.type)) x += 3; if (s.types.includes(B.type)) x += 3; return pop(i) + x; } };
+}).filter(Boolean));

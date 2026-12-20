@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css?v=db0da18f">
-<link rel="preload" href="data.js?v=38d708b0" as="script">
+<link rel="preload" href="data.js?v=f0d9ffd1" as="script">
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -179,18 +179,26 @@ const DAILY_SKIP = new Set(['shape', 'type-shape', 'dexnum', 'move-names', 'mixe
 const SPELLING = /\b(starts? with|starting with|ends? in|the letters? |no letter )|"[A-Z]{2}"/;
 const slotOrder = [];
 // Each slot walks its own fixed shuffle one step per day, dealing prompt families round-robin.
+// The daily order never changes for days already dealt: prompts added after the first DAILY_BASE
+// (new prompts always come after the old ones in the data) join the end of each slot's cycle.
+const DAILY_BASE = 1172;
 function slotList(s) {
   if (slotOrder[s]) return slotOrder[s];
-  const fams = new Map();
+  const old = new Map(), add = new Map();
   for (const p of PROMPTS) {
     if (!SLOTS[s].includes(p.cat) || p.ease < 10 || DAILY_SKIP.has(DATA.fams[p.fam]) || /Conquest/.test(p.t) || SPELLING.test(p.t)) continue;
+    const fams = p.i < DAILY_BASE ? old : add;
     if (!fams.has(p.fam)) fams.set(p.fam, []);
     fams.get(p.fam).push(p.i);
   }
-  const decks = shuffled([...fams.values()].map((a, k) => shuffled(a, 7001 + s * 131 + k)), 4242 + s);
-  const total = decks.reduce((a, b) => a + b.length, 0), out = [];
-  for (let r = 0; out.length < total; r++) for (const d of decks) if (r < d.length) out.push(d[r]);
-  return (slotOrder[s] = out);
+  // one shuffled deck per family, dealt round-robin so neighbouring days differ in topic
+  const deal = (fams, seed, fseed) => {
+    const decks = shuffled([...fams.values()].map((a, k) => shuffled(a, fseed + k)), seed);
+    const total = decks.reduce((a, b) => a + b.length, 0), out = [];
+    for (let r = 0; out.length < total; r++) for (const d of decks) if (r < d.length) out.push(d[r]);
+    return out;
+  };
+  return (slotOrder[s] = deal(old, 4242 + s, 7001 + s * 131).concat(deal(add, 5151 + s, 9001 + s * 131)));
 }
 function dailyPrompts(n) {
   const used = new Set(), famUsed = new Set(), out = [];
