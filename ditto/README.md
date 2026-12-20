@@ -47,6 +47,7 @@ Serve the folder from any static host (or open `index.html` directly). Files:
 - `data.js`: every prompt and answer (generated, see below).
 - `sw.js`: keeps the game on the device after the first visit, so it opens at once and works offline (Battle Royal still needs a connection).
 - `favicon.svg`, `icon-*.png` and `manifest.webmanifest`: the tab icon, and the icon and full-screen launch when someone adds the game to a phone's home screen.
+- `fonts/`: the Outfit and Figtree typefaces, served from the site itself (SIL Open Font License; the licence files are beside them).
 - `og.png`: the picture shown when a link to the game is shared in a chat or post. Its address in the pages' `og:image` tags is absolute; change it if the site moves to its own domain.
 
 ## Rebuilding the data

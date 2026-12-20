@@ -19,8 +19,6 @@ self.addEventListener('fetch', e => {
     if (url.searchParams.has('v')) return e.respondWith(kept(req, url));
     return;
   }
-  if (url.hostname === 'fonts.gstatic.com') return e.respondWith(kept(req));
-  if (url.hostname === 'fonts.googleapis.com') return e.respondWith(fresh(req, req.url));
 });
 
 async function kept(req, url) {
