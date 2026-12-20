@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ditto.io</title>
 <meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a scenic backdrop: as a run's score climbs, the scene travels from a grassy route through a pine forest, the coast, a crystal cave, desert dunes, snowy peaks and a volcano to ruins above the clouds, each with a few small moving touches such as falling leaves, fireflies, gulls, snowflakes, embers and stars; each catch sends one soft glow out from the ball. A rare-answer game in the vein of Krillion.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=3">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=9ab07b34">
+<link rel="preload" href="data.js?v=155c3540" as="script">
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div>
@@ -132,7 +133,7 @@
   </div>
 </dialog>
 
-<script src="core.js?v=2"></script>
+<script src="core.js?v=3c3ab22f"></script>
 <script>
 {
 // ---------------- run constants ----------------
@@ -309,16 +310,19 @@ function ask() {
     else { G.rec.askIdx = G.at; G.rec.askAt = Date.now(); save(); }
     deadline = performance.now() + left * 1000;
     $('secs').hidden = false;
+    // the bar runs as one CSS transition; run() only updates the seconds when they change
+    const f = $('tfill');
+    f.style.transition = 'none'; f.style.transform = 'scaleX(' + (left / G.full).toFixed(4) + ')'; void f.getBoundingClientRect();
+    f.style.transition = 'transform ' + Math.round(left * 1000) + 'ms linear,background .3s'; f.style.transform = 'scaleX(0)';
     run(); tick = setInterval(run, 100);
   } else { $('timer').classList.add('spent'); $('secs').hidden = true; }
   setTimeout(() => { if (G && G.phase === 'ask') inp.focus(); }, 40);
 }
 function run() {
-  const left = Math.max(0, deadline - performance.now()) / 1000;
-  $('tfill').style.transform = 'scaleX(' + (left / G.full) + ')';
+  const left = Math.max(0, deadline - performance.now()) / 1000, secs = $('secs'), n = String(Math.ceil(left));
   $('timer').classList.toggle('low', left <= 5);
-  $('secs').textContent = Math.ceil(left);
-  $('secs').classList.toggle('low', left <= 5 && left > 0);
+  if (secs.textContent !== n) secs.textContent = n;
+  secs.classList.toggle('low', left <= 5 && left > 0);
   if (left <= 0) { clearInterval(tick); resolve(null, true); }
 }
 function submit(e) {
@@ -335,6 +339,7 @@ function submit(e) {
 function resolve(id, timeout) {
   if (!G || G.phase !== 'ask') return;
   clearInterval(tick);
+  const f = $('tfill'), at = getComputedStyle(f).transform; f.style.transition = 'none'; f.style.transform = at;
   $('timer').classList.add('spent');
   G.phase = 'reveal'; busy = true;
   const p = PROMPTS[G.list[G.at]];
@@ -350,10 +355,15 @@ function resolve(id, timeout) {
   reveal(r);
 }
 
+// waits in the reveal; a tap on the card or Enter skips the rest of them
+let skipWait = null;
+const wait = ms => G.hurry || reduced ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, ms); skipWait = () => { clearTimeout(t); r(); }; });
+function hurry() { if (G && G.phase === 'reveal' && busy && !G.hurry) { G.hurry = true; if (skipWait) skipWait(); } }
 async function reveal(r) {
+  G.hurry = false;
   $('guess').blur();
   $('ask-ui').classList.add('out'); $('p-hint').classList.add('out');
-  await sleep(160);
+  await wait(140);
   $('ask-ui').classList.remove('out'); $('p-hint').classList.remove('out');
   $('ask-ui').hidden = true; $('p-hint').hidden = true;
   const last = G.at + 1 >= G.list.length;
@@ -362,7 +372,7 @@ async function reveal(r) {
     '<div class="next" id="next-row" hidden><button class="btn go" id="next-btn">' + (last ? 'See results' : 'Next prompt') + '</button></div>';
   box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
   const bw = $('bw');
-  if (r.tier >= 0) { bw.classList.add('wob'); await sleep(620); }
+  if (r.tier >= 0) { bw.classList.add('wob'); await wait(560); }
   bw.classList.remove('wob');
   bw.innerHTML = ball(r.tier); bw.classList.add('done');
   const T = r.tier >= 0 ? TIERS[r.tier] : null;
@@ -382,7 +392,8 @@ async function reveal(r) {
     $('score-box').appendChild(plus); setTimeout(() => plus.remove(), 1000);
   }
   renderPips(G.at);
-  await sleep(T ? 260 : 120);
+  await wait(T ? 200 : 100);
+  skipWait = null;
   $('next-row').hidden = false; $('next-row').classList.add('in');
   $('next-btn').addEventListener('click', next);
   $('next-btn').focus({ preventScroll: true });
@@ -597,7 +608,9 @@ $('home-btn').addEventListener('click', goHome);
 $('home2-btn').addEventListener('click', goHome);
 $('guess-form').addEventListener('submit', submit);
 $('skip-btn').addEventListener('click', () => { if (G && G.phase === 'ask' && !busy) resolve(null, false); });
+$('card').addEventListener('pointerdown', () => { if (view === 'play') hurry(); });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && view === 'play' && G && G.phase === 'reveal' && busy && !e.repeat) { e.preventDefault(); return hurry(); }
   if (e.key === 'Enter' && view === 'play' && G && G.phase === 'reveal' && !busy && performance.now() - (G.revealAt || 0) > 350 && !e.target.closest('dialog')) { e.preventDefault(); next(); }
 });
 
@@ -616,7 +629,7 @@ function restoreView() {
 }
 function load() {
   if (window.DITTO) return boot();
-  const s = document.createElement('script'); s.src = 'data.js';
+  const s = document.createElement('script'); s.src = DATA_SRC;
   s.onload = boot;
   s.onerror = () => { $('loading').textContent = 'Couldn\'t load the Pokédex. Reload to try again.'; };
   document.body.appendChild(s);

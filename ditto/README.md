@@ -45,6 +45,7 @@ Serve the folder from any static host (or open `index.html` directly). Files:
 - `battle.html`: Battle Royal. `net.js` holds its rooms and the relay client.
 - `core.js` and `site.css`: the answer judge, rarity tiers, biomes and styles both pages share.
 - `data.js`: every prompt and answer (generated, see below).
+- `sw.js`: keeps the game on the device after the first visit, so it opens at once and works offline (Battle Royal still needs a connection).
 
 ## Rebuilding the data
 
@@ -56,6 +57,12 @@ cd build && npm install && npm run fetch
 
 ```bash
 node build.js --report
+```
+
+Then stamp the pages, so browsers fetch the changed files instead of cached ones (run this after editing any page, `site.css`, `core.js` or `net.js` too):
+
+```bash
+node stamp.js
 ```
 
 The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families8.js is the newest batch) and `build/lib/world.js`.

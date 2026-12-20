@@ -200,8 +200,9 @@ main{position:relative;max-width:880px;margin:auto;padding:18px max(16px,env(saf
 /* catch */
 .catch{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;margin-top:18px}
 .bw{position:relative;font-size:84px;width:1em;height:1em}
-.bw .ball{font-size:84px;position:absolute;inset:0;filter:drop-shadow(0 10px 12px rgba(30,20,70,.22))}
-.bw.wob .ball{animation:wobble .3s ease-in-out 2;transform-origin:50% 90%}
+.bw .ball{font-size:84px;position:absolute;inset:0}
+.bw::before{content:"";position:absolute;left:10%;right:10%;bottom:-.1em;height:.18em;border-radius:50%;background:radial-gradient(closest-side,light-dark(rgba(20,10,50,.28),rgba(0,0,0,.6)),transparent)}
+.bw.wob .ball{animation:wobble .28s ease-in-out 2;transform-origin:50% 90%}
 .bw.done .ball{animation:pop .42s var(--ease) both}
 @keyframes wobble{25%{transform:rotate(-16deg)}75%{transform:rotate(13deg)}}
 .tname{font:700 clamp(28px,5vw,38px)/1.05 var(--hf);color:var(--c);letter-spacing:-.01em}

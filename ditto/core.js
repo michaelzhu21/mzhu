@@ -20,6 +20,9 @@ const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
 const nobr = s => esc(s).replace(/[^\s(]+-[^\s,)]+/g, '<span class="nw">$&</span>');
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
+// keeps the game files on the device after the first visit, so later visits open at once and offline
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
 // ---------------- balls ----------------
 const STROKE = 'currentColor';
 const BALLS = [
@@ -62,16 +65,25 @@ function indexData() {
   PROMPTS.forEach(p => BYTEXT.set(p.t, p.i));
   ENT.forEach((e, i) => { const k = e.k + '|' + e.n; if (!BYNAME.has(k)) BYNAME.set(k, i); });
 }
+// each page names its data file in a preload link, so the download starts with the page
+const DATA_SRC = (document.querySelector('link[rel=preload][as=script]') || { href: 'data.js' }).href;
 function loadData(done, fail, src) {
   if (window.DITTO) { indexData(); return done(); }
-  const s = document.createElement('script'); s.src = src || 'data.js';
+  const s = document.createElement('script'); s.src = src || DATA_SRC;
   s.onload = () => { indexData(); done(); };
   s.onerror = () => fail && fail();
   document.body.appendChild(s);
 }
 
+// answers are stored two characters per id (build/lib/ids.js); the first data format used base 36
+const ID_AT = new Int16Array(128).fill(-1); { let k = 0; for (let c = 33; c < 127; c++) if (c !== 34 && c !== 92) ID_AT[c] = k++; }
 function ids(p) {
-  if (!p.ids) { p.ids = p.raw.split(',').map(x => parseInt(x, 36)); p.rank = new Map(p.ids.map((id, r) => [id, r])); p.formLevel = p.ids.some(id => ENT[id].k === 'f'); }
+  if (!p.ids) {
+    const r = p.raw;
+    if (DATA.v >= 2) { p.ids = new Array(r.length >> 1); for (let i = 0; i < r.length; i += 2) p.ids[i >> 1] = ID_AT[r.charCodeAt(i)] * 92 + ID_AT[r.charCodeAt(i + 1)]; }
+    else p.ids = r.split(',').map(x => parseInt(x, 36));
+    p.rank = new Map(p.ids.map((id, r) => [id, r])); p.formLevel = p.ids.some(id => ENT[id].k === 'f');
+  }
   return p.ids;
 }
 // tiers: the prompt's most common answers are Poké Ball (how many is set per prompt, usually
@@ -327,7 +339,7 @@ function answerBrowser(pd, p, mine) {
     if (h) ol.insertAdjacentHTML('beforeend', h);
     drawn = end;
   };
-  ol.addEventListener('scroll', () => { if (drawn < shown.length && ol.scrollTop + ol.clientHeight > ol.scrollHeight - 600) draw(drawn + 150); }, { passive: true });
+  ol.addEventListener('scroll', () => { if (drawn < shown.length && ol.scrollTop + ol.clientHeight > ol.scrollHeight - 800) draw(drawn + 100); }, { passive: true });
   function update(keepScroll) {
     const q = inp.value.trim(), k = norm(q);
     let list = tier < 0 ? all : all.filter(x => x.t === tier), note;
@@ -351,7 +363,7 @@ function answerBrowser(pd, p, mine) {
     shown = list; drawn = 0; ol.innerHTML = '';
     if (!list.length) { ol.innerHTML = '<li class="none">Nothing here.</li>'; return; }
     const at = mine != null && !k ? list.findIndex(x => x.id === mine) : -1;
-    draw(Math.max(150, at + 40));
+    draw(Math.max(60, at + 30));
     if (!keepScroll) ol.scrollTop = 0;
     if (at >= 0) { const me = ol.querySelector('.me'); if (me) ol.scrollTop = me.offsetTop - (ol.clientHeight - me.offsetHeight) / 2; }
   }
