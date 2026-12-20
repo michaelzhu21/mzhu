@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=493cac48">
+<link rel="stylesheet" href="site.css?v=db0da18f">
 <link rel="preload" href="data.js?v=38d708b0" as="script">
 </head>
 <body>
@@ -37,7 +37,7 @@
       </button>
       <button class="mode" id="safari-btn">
         <span id="safari-icon"></span>
-        <span><span class="mt">Safari Zone</span><span class="ms" id="safari-sub">Endless practice, one set at a time</span></span>
+        <span><span class="mt">Safari Zone</span><span class="ms" id="safari-sub">Endless practice sets</span></span>
         <span class="go" aria-hidden="true">›</span>
       </button>
       <div class="row-links"><button class="link" id="filters-btn">Safari filters</button></div>
@@ -548,7 +548,7 @@ function renderHome() {
   else $('daily-sub').textContent = (rec && rec.texts ? 'Pick up where you left off' : 'Today\'s set is ready') + streak;
   const cur = store.practice.cur;
   $('safari-icon').innerHTML = ball('safari');
-  $('safari-sub').textContent = cur && cur.texts ? 'Pick up where you left off' : store.practice.sets ? 'Best set: ' + store.practice.best + ' pts' : 'Endless practice, one set at a time';
+  $('safari-sub').textContent = cur && cur.texts ? 'Pick up where you left off' : store.practice.sets ? 'Best set: ' + store.practice.best + ' pts' : 'Endless practice sets';
   $('legend').innerHTML = TIERS.map((t, i) => '<div>' + ball(i) + '<b>' + t.pts + '</b>' + t.name + '</div>').join('');
 }
 setInterval(() => { if (DATA && view === 'home' && dkey(today()) !== homeDay) renderHome(); }, 30000);
