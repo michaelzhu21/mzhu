@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..');
 const ASSETS = ['site.css', 'core.js', 'net.js', 'data.js'];
-const PAGES = ['index.html', 'battle.html'];
+const PAGES = ['index.html', 'battle.html', '404.html'];
 const hash = f => crypto.createHash('sha1').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
 const v = Object.fromEntries(ASSETS.map(f => [f, hash(f)]));
 for (const page of PAGES) {

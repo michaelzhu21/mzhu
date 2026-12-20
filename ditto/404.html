@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found · ditto.io</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" data-href="site.css?v=6fb73c0f">
+<script>
+// GitHub Pages shows this page for any missing address, however deep, so the page's files load from the
+// site's root (set here, before they're requested: plain relative links would point under the missing path)
+{
+  const b = document.createElement('base'); b.href = location.hostname.endsWith('.github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/'; document.head.prepend(b);
+  const css = document.querySelector('link[data-href]'); css.setAttribute('blocking', 'render'); css.href = css.dataset.href;
+}
+addEventListener('unhandledrejection', e => { const r = e.reason; if (r instanceof DOMException && /transition/i.test(r.message)) e.preventDefault(); });
+</script>
+</head>
+<body data-src="core.js?v=31e6a4e7">
+<div class="sky" id="sky" aria-hidden="true"></div>
+<header>
+  <div class="bar">
+    <a class="logo" href="./" aria-label="ditto.io home"><span id="logo-ball"></span><span>ditto<b>.io</b></span></a>
+  </div>
+</header>
+<main>
+  <section class="screen on">
+    <div class="done">
+      <div class="sumh">
+        <div class="label">Page not found</div>
+        <h1 class="big">404</h1>
+        <p class="verdict">Nothing lives at this address. The link may have a typo.</p>
+        <div class="acts"><a class="btn go" href="./">Play ditto.io</a><a class="btn" href="battle.html">Battle Royal</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+{ const s = document.createElement('script'); s.src = document.body.dataset.src; s.onload = () => { $('logo-ball').innerHTML = ball(0); }; document.body.append(s); }
+</script>
+</body>
+</html>
