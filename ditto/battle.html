@@ -271,14 +271,14 @@ a.logo{color:inherit;text-decoration:none}
     </ul>
     <h3>Points per answer</h3>
     <div id="help-tiers"></div>
-    <p class="fine">Rooms connect through a free public relay, so keep the tab open while you play, especially if you're hosting. Names and answers pass through that relay.</p>
+    <p class="fine">Rooms connect through a free public relay, so keep the tab open while you play. If the host drops out, another trainer takes over and the battle goes on. Names and answers pass through that relay.</p>
   </div>
 </dialog>
 <div class="banner" id="banner" role="status" hidden></div>
 <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
 
 <script src="core.js?v=7b8ca576"></script>
-<script src="net.js?v=81d0af63"></script>
+<script src="net.js?v=cc904231"></script>
 <script>
 {
 // ---------------- identity ----------------
@@ -330,7 +330,7 @@ function newPlayer(id, name) {
 }
 function hostInit(code) {
   const prefs = JSON.parse(localStorage.getItem('ditto.br.set') || 'null') || {};
-  H = { code, host: ME, dv: DATA.built, phase: 'lobby', set: Object.assign({}, DEF, prefs), pl: [], m: null, win: null, q: 0, out: 0 };
+  H = { code, host: ME, ep: 0, dv: DATA.built, phase: 'lobby', set: Object.assign({}, DEF, prefs), pl: [], m: null, win: null, q: 0, out: 0 };
   H.pl.push(newPlayer(ME, $('name').value));
   H.recent = [];
 }
@@ -484,6 +484,7 @@ function wire() {
     else { banner(''); if (role === 'guest') room.send({ t: 'join', name: $('name').value }); else cast(); }
   };
   room.onmsg = role === 'host' ? hostMsg : guestMsg;
+  room.onrival = role === 'host' ? rivalMsg : null;
   saveSess(); setUrl(room.code);
 }
 async function create() {
@@ -511,23 +512,90 @@ async function join(code) {
   room = r.room; role = 'guest'; wire(); entryFb('');
   guestMsg(r.first);
 }
-let hostGoneT = 0;
+// A state is taken from the current host, or from a newer one: each hand-off raises the epoch (ep),
+// and two hosts on one epoch settle on the smaller id.
+const fromHost = msg => !S || msg.from === S.host;
+function newerHost(msg) {
+  const ep = msg.s.ep || 0, cur = (S && S.ep) || 0;
+  return !S || ep > cur || (ep === cur && (msg.from === S.host || msg.from < S.host));
+}
 function guestMsg(msg) {
   if (role !== 'guest' || (msg.to && msg.to !== ME)) return;
   switch (msg.t) {
     case 'st':
-      clearTimeout(hostGoneT); hostGoneT = 0; banner('');
+      if (!msg.s || !newerHost(msg)) return;
+      goneAt = 0; banner('');
       if (msg.s.dv && msg.s.dv !== DATA.built) { sessionStorage.setItem('br.dv', msg.s.dv); return outOfRoom('This room is on a newer version of the game. Reload the page, then join again.', true); }
       if (!msg.s.pl.some(p => p.id === ME)) return outOfRoom('You were removed from the room.');
       apply(msg.s, msg.now); break;
     case 'rej': pending = null; flash(msg.msg); break;
     case 'full': outOfRoom('That room is full.'); break;
-    case 'closed': outOfRoom('The host closed the room.'); break;
+    case 'closed': if (fromHost(msg)) outOfRoom('The host closed the room.'); break;
     case 'gone':
-      banner('The host lost connection. Waiting for them to come back…');
-      clearTimeout(hostGoneT); hostGoneT = setTimeout(() => outOfRoom('The host left, so the room closed.'), 45000);
+      if (!fromHost(msg) || goneAt) break;
+      goneAt = Date.now();
+      banner('The host lost connection…');
       break;
   }
+}
+
+// ---------------- host hand-off ----------------
+// When the host drops (the relay says so, or nothing has come from them for 10 s while our own
+// link works), the first remaining trainer takes over the room where it stands; if they can't,
+// the next one tries 6 s later. A returning old host sees the newer host and rejoins as a trainer.
+let goneAt = 0, taking = false, stepping = false;
+setInterval(async () => {
+  if (role !== 'guest' || !room || !S || taking) return;
+  // silence counts from the last state, or from when our own link came back, whichever is later
+  const now = Date.now(), silent = now - Math.max(lastSt, room.upAt || 0);
+  if (silent > 9000 && !goneAt && $('banner').hidden) banner('Waiting for the host…');
+  const lostAt = goneAt ? goneAt + 4000 : now - silent + 9000;
+  const cands = S.pl.filter(p => p.id !== S.host && !p.left && !p.away).map(p => p.id), k = cands.indexOf(ME);
+  if (now - lastSt > 90000) return outOfRoom('Lost touch with the room.');
+  if (k < 0 || now < lostAt + k * 6000) return;
+  taking = true;
+  try {
+    // our own link must answer, and the host must stay quiet for 3 s even when asked directly
+    const t1 = Date.now(); room.send({ t: 'probe' });
+    if (await room.alive()) { await new Promise(r => setTimeout(r, 1000)); if (lastSt < t1 && role === 'guest') await takeOver(); }
+  } finally { taking = false; }
+}, 1000);
+async function takeOver() {
+  const old = S.host, code = room.code, broker = room.broker;
+  let r; try { r = await new Room(code, 'host', ME).open(broker); } catch (e) { return; }
+  if (role !== 'guest' || !S || S.host !== old) { r.close(); return; } // someone else took over meanwhile
+  const g = room; g.onmsg = null; g.onstatus = null; g.close();
+  room = r; role = 'host';
+  H = JSON.parse(JSON.stringify(S)); H.recent = []; H.ep = (S.ep || 0) + 1; H.host = ME;
+  const now = Date.now();
+  for (const p of H.pl) p.seen = now;
+  const op = hp(old); if (op) { op.away = true; op.seen = 0; }
+  if (H.phase === 'play' && H.m) {
+    if (H.m.turn === old) H.m.turn = nextAlive(old);
+    H.m.last = null; H.m.pause = now + 2500; H.m.ends = H.m.pause + H.set.secs * 1000;
+    ev({ k: 'host', p: ME });
+  }
+  goneAt = 0; banner('');
+  wire(); cast();
+}
+// a host that hears a newer host on its code (it was away while someone took over) steps down
+function rivalMsg(msg) {
+  if (role !== 'host' || !H || msg.t !== 'st' || !msg.s || msg.s.code !== H.code) return;
+  const theirs = msg.s.ep || 0, mine = H.ep || 0;
+  if (theirs > mine || (theirs === mine && msg.from < ME)) stepDown(msg);
+}
+async function stepDown(msg) {
+  if (stepping) return; stepping = true;
+  const old = room, code = old.code, broker = old.broker;
+  old.onmsg = null; old.onstatus = null; old.onrival = null; old.close();
+  H = null; S = null; role = 'guest'; sessionStorage.removeItem('br.H');
+  try {
+    room = await new Room(code, 'guest', ME).open(broker);
+    wire();
+    if (msg.s.pl.some(p => p.id === ME)) guestMsg(msg);
+    room.send({ t: 'join', name: $('name').value });
+  } catch (e) { outOfRoom('Lost touch with the room.'); }
+  stepping = false;
 }
 function outOfRoom(why, reload) {
   if (room) { room.onmsg = null; room.onstatus = null; room.close(role === 'guest' ? { t: 'bye' } : { t: 'closed' }); }
@@ -537,12 +605,7 @@ function outOfRoom(why, reload) {
   entryFb(why || '');
   if (reload) { $('entry-fb').innerHTML = esc(why) + ' <button class="link" id="reload-btn">Reload</button>'; $('reload-btn').onclick = () => location.reload(); }
 }
-setInterval(() => {
-  if (role === 'guest' && room) {
-    room.send({ t: 'ping' });
-    if (S && Date.now() - lastSt > 9000 && !hostGoneT && $('banner').hidden) banner('Waiting for the host…');
-  }
-}, 4000);
+setInterval(() => { if (role === 'guest' && room) room.send({ t: 'ping' }); }, 4000);
 function entryFb(t, calm) { const f = $('entry-fb'); f.textContent = t; f.classList.toggle('ok', !!calm); }
 
 // ---------------- rendering ----------------
@@ -690,6 +753,7 @@ function eventHtml(e, plus) {
     : e.k === 'life' ? who + '<br>earned a life'
     : e.k === 'left' ? who + ' left the battle'
     : e.k === 'join' ? who + ' joins next battle'
+    : e.k === 'host' ? who + (e.p === ME ? ' are' : ' is') + ' hosting now'
     : '<span class="gain">New prompt</span>' + (S.m.n > 1 ? 'Fresh answers, same lives' : 'Get ready');
 }
 function catchAt(id, t) {

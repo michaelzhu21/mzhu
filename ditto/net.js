@@ -87,7 +87,7 @@ class Room {
   async open(url) {
     const m = new Mqtt(url, this.will());
     await m.connect();
-    this.m = m; this.broker = url;
+    this.m = m; this.broker = url; this.upAt = Date.now();
     m.sub(topic(this.code, this.role === 'host' ? 'p' : 'h'), msg => this.onmsg && this.onmsg(msg));
     if (this.role === 'host') m.sub(topic(this.code, 'h'), msg => { if (msg.from !== this.me && this.onrival) this.onrival(msg); });
     m.onclose = () => this.lost();
@@ -110,10 +110,16 @@ class Room {
   wake() {
     if (this.closed) return;
     if (this.retry) return this.retry();
+    const m = this.m;
+    if (!m || !m.up || Date.now() - m.seen < 4000) return;
+    this.alive().then(ok => { if (!ok && this.m === m && m.up) { m.onclose = null; m.close(); this.lost(); if (this.retry) this.retry(); } });
+  }
+  // Resolves true if the relay answers a ping within 2 s: proof that our own link works.
+  alive() {
     const m = this.m, t0 = Date.now();
-    if (!m || !m.up || t0 - m.seen < 4000) return;
-    m.send(new Uint8Array([0xc0, 0])); // a ping: any reply proves the socket is alive
-    setTimeout(() => { if (this.m === m && m.up && m.seen < t0) { m.onclose = null; m.close(); this.lost(); if (this.retry) this.retry(); } }, 2000);
+    if (!m || !m.up) return Promise.resolve(false);
+    m.send(new Uint8Array([0xc0, 0]));
+    return new Promise(r => setTimeout(() => r(this.m === m && m.up && m.seen >= t0), 2000));
   }
   send(msg) { msg.from = this.me; return this.m ? this.m.pub(topic(this.code, this.role === 'host' ? 'h' : 'p'), msg) : false; }
   close(last) { if (last) this.send(last); this.closed = true; setTimeout(() => this.m && this.m.close(), 150); }
