@@ -14,7 +14,7 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 A multiplayer mode on its own page (`battle.html`, linked from the home header). Up to 8 trainers sit around one table and share one prompt.
 
 - **Rooms:** one trainer creates a room and gets a 4-character code (letters and digits, no look-alikes such as O/0 or I/1). Others type the code to join, or open the invite link the host can copy or share.
-- **Turns:** on your turn, name an accepted answer before your clock runs out. An answer already said on this prompt doesn't count, and you can keep trying until time is up. Answers score the same points as in solo play. You can type ahead: an answer entered before your turn is checked right away and sent the moment your turn starts.
+- **Turns:** on your turn, name an accepted answer before your clock runs out. An answer already said on this prompt doesn't count, and you can keep trying until time is up. Answers score the same points as in solo play. You can type ahead: an answer entered before your turn is checked right away and sent the moment your turn starts. A right answer still in the box when the clock hits zero is sent for you, and the host allows a moment for answers already on their way.
 - **Lives:** running out of time costs a life; at 0 you're caught and watch the rest of the match. After someone is caught, the prompt changes once every remaining trainer has had one more turn.
 - **Bonus lives:** every so many points earns a life back (the host sets the amount, or turns it off).
 - **Host settings:** room size (2 to 8), seconds per turn, starting lives, and points per bonus life. The last trainer standing wins, and the host can start a rematch straight from the results.
