@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ditto.io</title>
-<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a calm colour field that, during a run, drifts slowly and deepens from dawn pink through blue, gold and violet as the score climbs; each catch sends one soft glow in the ball's colour out from the ball. A rare-answer game in the vein of Krillion.">
+<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a scenic backdrop: as a run's score climbs, the scene travels from a grassy route through a pine forest, the coast, a crystal cave, desert dunes, snowy peaks and a volcano to ruins above the clouds, each with a few small moving touches such as falling leaves, fireflies, gulls, snowflakes, embers and stars; each catch sends one soft glow out from the ball. A rare-answer game in the vein of Krillion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,9 +34,79 @@ button:active:not(:disabled),summary:active{transform:scale(var(--press,.93));tr
 h1,h2,h3{font-family:var(--hf);line-height:1.06;margin:0;font-weight:700;letter-spacing:-.01em}
 .ball{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none;color:var(--bk)}
 
-/* sky: one small canvas, stretched to the screen: a slow colour field that deepens as the score climbs */
+/* sky: the run travels through eight places as the score climbs; each is layered scenery plus a few small sprites */
 .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
-.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.biome{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;background:var(--sky)}
+.biome.on{opacity:1}
+.biome svg{position:absolute;left:0;width:100%;display:block}
+.biome .gr{bottom:0;height:min(48vh,460px)}
+.biome .ce{top:0;height:min(13vh,110px)}
+.z1{fill:var(--f1)}.z2{fill:var(--f2)}.z3{fill:var(--f3)}.z4{fill:var(--f4)}.za{fill:var(--a1)}.zb{fill:var(--a2)}
+.zl{fill:none;stroke:var(--a2);stroke-width:3;stroke-linecap:round}
+.zv{fill:none;stroke:var(--a1);stroke-width:6;stroke-linecap:round}
+.zc{fill:none;stroke:var(--f4);stroke-linecap:round;stroke-linejoin:round}
+.spr{position:absolute;inset:0}
+body.calm .spr{display:none}
+.b-route{--sky:linear-gradient(light-dark(#cfe9ff,#0b1430),light-dark(#e8f5ff,#14264a) 45%,light-dark(#f3fbe9,#1a3340));
+  --f1:light-dark(#c3e5a8,#1f3d3a);--f2:light-dark(#9fd389,#19342f);--f3:light-dark(#79bf67,#132a25);--f4:light-dark(#68ad5a,#16302a);--a1:light-dark(#ffffff,#9fb0e0);--a2:light-dark(#ffb3c6,#8a6a8a);
+  --leaf:light-dark(#72bd5f,#4f8f5c);--petal:light-dark(#ffbdd0,#b88aa6);--cloud:light-dark(rgba(255,255,255,.95),rgba(160,180,230,.13))}
+.b-forest{--sky:linear-gradient(light-dark(#e2f4e6,#06120d),light-dark(#eef8ea,#0b1d16) 60%,light-dark(#dcefd8,#0e241b));
+  --f1:light-dark(#b5dcbc,#123022);--f2:light-dark(#8cc49a,#0e281c);--f3:light-dark(#64a676,#0a1f15);--f4:light-dark(#4b8c5e,#07180f);
+  --fly:light-dark(#c9e64e,#eaff7a);--flyg:light-dark(rgba(200,230,80,.5),rgba(220,255,120,.5));--leaf:light-dark(#86b957,#3f6f3a)}
+.b-coast{--sky:linear-gradient(light-dark(#cdeeff,#08142c),light-dark(#eaf8ff,#0f2446) 50%,light-dark(#fff7e8,#15304e));
+  --f1:light-dark(#8fd2f2,#0f3558);--f2:light-dark(#62b6e6,#0b2a48);--f3:light-dark(#f5e2b6,#2b2f3c);--f4:light-dark(#a9d6b8,#13293a);--a1:light-dark(#fff1b8,#eef0ff);--a2:light-dark(rgba(255,255,255,.8),rgba(180,210,255,.3));
+  --bird:light-dark(#4d6a85,#a8b8d8);--glint:light-dark(#ffffff,#d8e6ff);--cloud:light-dark(rgba(255,255,255,.95),rgba(160,180,230,.12))}
+.b-cave{--sky:linear-gradient(light-dark(#ddd5c9,#141118),light-dark(#e8e2d8,#1b1720) 50%,light-dark(#d6cdbf,#16121a));
+  --f1:light-dark(#cbbfae,#25202b);--f2:light-dark(#b8aa96,#2e2835);--f3:light-dark(#a69682,#1d1922);--a1:light-dark(#9fc0f5,#5a78f0);--a2:light-dark(#cfe0ff,#8fa6ff);
+  --glim:light-dark(#ffffff,#c6d4ff);--mote:light-dark(rgba(120,100,80,.35),rgba(200,190,255,.28));--drip:light-dark(#9cc2ee,#7f9de8)}
+.b-desert{--sky:linear-gradient(light-dark(#ffe7c2,#1a1228),light-dark(#fff2dc,#2d1b33) 55%,light-dark(#ffe9c9,#3b2433));
+  --f1:light-dark(#f5d8a0,#4a2f35);--f2:light-dark(#ecc07c,#3d272d);--f3:light-dark(#dea35a,#301e23);--f4:light-dark(#9a9150,#231519);--a1:light-dark(#fff3cc,#f1e6ff);
+  --sand:light-dark(rgba(205,150,80,.55),rgba(230,190,150,.25));--tw:light-dark(#b08a52,#8a6a4a)}
+.b-snow{--sky:linear-gradient(light-dark(#dcecff,#0a1224),light-dark(#eef6ff,#121e36) 55%,light-dark(#f8fbff,#1a2a44));
+  --f1:light-dark(#c5d7ef,#2a3a56);--f2:light-dark(#e6eef9,#33445f);--f3:light-dark(#f6f9fd,#3e5070);--a1:light-dark(#ffffff,#c4d2e8);
+  --snow:light-dark(#ffffff,#e8f0ff);--snowe:light-dark(rgba(110,140,185,.45),transparent)}
+.b-volcano{--sky:linear-gradient(light-dark(#ffd9c4,#170a0a),light-dark(#ffe6d6,#2a0f0d) 50%,light-dark(#ffd3bd,#3d1510));
+  --f1:light-dark(#dcae98,#2e1513);--f2:light-dark(#a8705e,#241010);--f3:light-dark(#7f4e42,#180a0a);--a1:light-dark(#ff6a2a,#ff5a1a);--a2:light-dark(rgba(150,120,110,.3),rgba(110,75,70,.4));
+  --glow:light-dark(rgba(255,170,70,.75),rgba(255,110,30,.6));--ember:#ffb347;--emberg:rgba(255,120,40,.6);--ash:light-dark(rgba(110,90,85,.45),rgba(200,180,170,.3))}
+.b-summit{--sky:linear-gradient(light-dark(#d6d0ff,#060918),light-dark(#ecdbf6,#110f33) 55%,light-dark(#ffe8dc,#24163f));
+  --f1:light-dark(#bdb7e6,#1d1a40);--f2:light-dark(#f1edff,#26234d);--f3:light-dark(#fbf9ff,#302c5c);--f4:light-dark(#9a93d0,#17153a);--a1:light-dark(#ffffff,#f3f0ff);
+  --star:#ffffff;--starg:light-dark(rgba(120,100,240,.7),rgba(200,200,255,.6))}
+/* sprites */
+.sp{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:var(--s);height:var(--s);animation:var(--an) var(--d) linear var(--dl) infinite}
+.k-leaf,.k-petal{--an:fall-drift}
+.k-leaf{height:calc(var(--s) * .55);border-radius:0 100% 0 100%;background:var(--leaf)}
+.k-petal{height:calc(var(--s) * .7);border-radius:50% 0 50% 50%;background:var(--petal)}
+.k-cloud,.k-bird,.k-wisp{left:0;--an:glide}
+.k-cloud{width:calc(var(--s) * 2.8);border-radius:99px;background:var(--cloud)}
+.k-cloud::before{content:"";position:absolute;left:24%;bottom:35%;width:52%;height:115%;border-radius:50%;background:inherit}
+.k-bird{height:calc(var(--s) * .45);--an:glide-bob}
+.k-bird::before,.k-bird::after{content:"";position:absolute;top:0;width:52%;height:100%;border-top:2px solid var(--bird);border-radius:60% 60% 0 0;animation:flap .8s ease-in-out infinite;transform-origin:100% 100%}
+.k-bird::before{left:0}.k-bird::after{right:0;transform-origin:0 100%}
+.k-fly{border-radius:50%;background:var(--fly);box-shadow:0 0 calc(var(--s) * 2) calc(var(--s) * .6) var(--flyg);--an:wander;animation-timing-function:ease-in-out;animation-direction:alternate}
+.k-mote{border-radius:50%;background:var(--mote);--an:wander;animation-timing-function:ease-in-out;animation-direction:alternate}
+.k-glint,.k-glim{clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);--an:twinkle;animation-timing-function:ease-in-out;animation-direction:alternate}
+.k-glint{background:var(--glint)}.k-glim{background:var(--glim)}
+.k-star{border-radius:50%;background:var(--star);box-shadow:0 0 5px 1px var(--starg);--an:twinkle;animation-timing-function:ease-in-out;animation-direction:alternate}
+.k-drip{height:calc(var(--s) * 1.5);border-radius:50% 50% 50% 50%/35% 35% 65% 65%;background:var(--drip);--an:drip;animation-timing-function:ease-in}
+.k-wisp{width:calc(var(--s) * 9);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--sand),transparent)}
+.k-tumble{border-radius:50%;border:2px dashed var(--tw);--an:roll}
+.k-flake{border-radius:50%;background:var(--snow);box-shadow:0 0 0 1px var(--snowe);--an:fall}
+.k-ash{border-radius:50%;background:var(--ash);--an:fall}
+.k-ember{border-radius:50%;background:var(--ember);box-shadow:0 0 6px 2px var(--emberg);--an:rise-up}
+.k-shoot{height:2px;border-radius:2px;background:linear-gradient(90deg,var(--star),transparent);--an:shoot;animation-timing-function:ease-out}
+@keyframes fall-drift{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(7vw,27vh) rotate(160deg)}50%{transform:translate(3vw,55vh) rotate(320deg)}75%{transform:translate(12vw,82vh) rotate(480deg)}100%{transform:translate(16vw,112vh) rotate(640deg)}}
+@keyframes fall{0%{transform:translate(0,0)}25%{transform:translate(2vw,27vh)}50%{transform:translate(-1.5vw,55vh)}75%{transform:translate(1.5vw,82vh)}100%{transform:translate(0,110vh)}}
+@keyframes glide{from{transform:translateX(-40vw)}to{transform:translateX(125vw)}}
+@keyframes glide-bob{0%{transform:translate(-20vw,0)}50%{transform:translate(55vw,-4vh)}100%{transform:translate(125vw,1vh)}}
+@keyframes flap{50%{transform:scaleY(.3)}}
+@keyframes wander{0%{transform:translate(0,0);opacity:.15}35%{transform:translate(26px,-20px);opacity:1}70%{transform:translate(-14px,-36px);opacity:.45}100%{transform:translate(20px,-10px);opacity:.9}}
+@keyframes twinkle{from{transform:scale(.45);opacity:.15}to{transform:scale(1);opacity:1}}
+@keyframes drip{0%{transform:translateY(0);opacity:0}15%{transform:translateY(0);opacity:1}60%{transform:translateY(62vh);opacity:1}61%,100%{transform:translateY(62vh);opacity:0}}
+@keyframes roll{0%{transform:translate(-10vw,0) rotate(0)}25%{transform:translate(22vw,-1.6vh) rotate(300deg)}50%{transform:translate(52vw,0) rotate(600deg)}75%{transform:translate(82vw,-1vh) rotate(900deg)}100%{transform:translate(115vw,0) rotate(1200deg)}}
+@keyframes rise-up{0%{transform:translate(0,0);opacity:0}10%{opacity:1}50%{transform:translate(2.5vw,-50vh)}100%{transform:translate(-1vw,-96vh);opacity:0}}
+@keyframes shoot{0%{transform:translate(0,0) rotate(-20deg);opacity:0}2%{opacity:1}9%{transform:translate(-32vw,12vh) rotate(-20deg);opacity:0}100%{transform:translate(-32vw,12vh) rotate(-20deg);opacity:0}}
+.bloom{position:absolute;z-index:3;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--bc) 42%,transparent),transparent);animation:bloom 1.25s cubic-bezier(.2,.7,.3,1) both}
+@keyframes bloom{from{transform:scale(.15);opacity:1}to{transform:scale(1.5);opacity:0}}
 .score.lvl{animation:lvl .55s var(--ease)}
 @keyframes lvl{40%{transform:scale(1.14)}}
 
@@ -285,7 +355,7 @@ dialog.closing::backdrop{animation:fade .17s ease reverse both}
 </style>
 </head>
 <body>
-<div class="sky" id="sky" aria-hidden="true"><canvas id="skycv"></canvas></div>
+<div class="sky" id="sky" aria-hidden="true"></div>
 <header>
   <div class="bar">
     <button class="logo" id="home-btn" aria-label="ditto.io home"><span id="logo-ball"></span><span>ditto<b>.io</b></span></button>
@@ -678,92 +748,159 @@ function renderPips(popAt) {
   $('pips').innerHTML = h;
 }
 const total = res => res.reduce((a, r) => a + r.pts, 0);
-// the backdrop deepens through seven skies as a run's score rises: [light, dark] x [top, bottom, glow, glow, glow]
-// each sky keeps to neighbouring hues so it reads as one colour, not a rainbow
-const SKY = [0, 40, 120, 220, 330, 450, 580];
-const PAL = [
-  [['#fdf6f8', '#f6f4fc', '#ffc4d3', '#dccbff', '#ffd9c4'], ['#150d1b', '#0d0c17', '#5a1a38', '#2e2468', '#552d16']],
-  [['#f3f8fd', '#f5f4fc', '#acdcff', '#c4bbff', '#b9eee6'], ['#0a1426', '#100e22', '#174d86', '#392a82', '#0f5650']],
-  [['#eff6fd', '#f0fbf9', '#93c4ff', '#86e0cf', '#adb4ff'], ['#061528', '#041920', '#1744aa', '#0a6a66', '#2e3290']],
-  [['#fffaf0', '#fff4ef', '#ffd77e', '#ffb294', '#ffe6a8'], ['#1b1208', '#190c10', '#845808', '#7e301e', '#694e0c']],
-  [['#f9f4fe', '#fef2f8', '#cba8ff', '#ffa6d4', '#adb3ff'], ['#140a24', '#1c081a', '#5120a2', '#871b6a', '#2c3198']],
-  [['#f1fdf8', '#f4f2fd', '#86e6c4', '#ae9bff', '#8fd6ee'], ['#061915', '#0f0b22', '#0b805d', '#4722a2', '#0e6680']],
-  [['#fbf4fe', '#fff6ef', '#d394ff', '#ff98c3', '#ffcc80'], ['#160a22', '#190c11', '#7524bc', '#a11f5b', '#93650a']],
-];
-const GLOW = [.55, .62, .7, .77, .84, .9, .95];   // glows get richer and drift a little faster each sky
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const rgba = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')';
-// glows: anchor x, y (share of the screen), radius (share of the long edge), colour slot, drift speeds, phase
-const GLOWS = [[.1, .05, .66, 2, .11, .09, 0], [.95, .4, .62, 3, .08, .1, 1.7], [.3, 1, .7, 4, .07, .06, 3.1]];
-const SK = { cv: $('skycv'), w: 2, h: 2, f: .5, cur: null, from: null, to: null, t0: 0, a: GLOW[0], aFrom: 0, aTo: 0, clock: 0, last: 0, drawn: 0, raf: 0, blooms: [] };
-SK.cx = SK.cv.getContext('2d');
-let skyK = 0, calm = true;
-const dark = () => { const c = getComputedStyle(document.body).color.match(/[\d.]+/g); return !!c && +c[0] > 128; };
-function skySize() {
-  const W = innerWidth, H = innerHeight;
-  SK.f = Math.min(.5, 520 / Math.max(W, H, 1));
-  SK.w = SK.cv.width = Math.max(2, Math.round(W * SK.f)); SK.h = SK.cv.height = Math.max(2, Math.round(H * SK.f));
+// ---------------- places ----------------
+// A run travels through eight places as its score climbs; home and stats rest on the first.
+const BIOMES = ['route', 'forest', 'coast', 'cave', 'desert', 'snow', 'volcano', 'summit'];
+const SKY = [0, 40, 110, 190, 280, 380, 480, 590];
+const R = n => Math.round(n);
+const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+// scenery is drawn in a 1200 x 400 box pinned to the bottom of the screen (phones see the middle third)
+function hills(r, base, amp, n) {
+  const pts = []; for (let i = 0; i <= n; i++) pts.push([1200 * i / n, base + (r() - .5) * 2 * amp]);
+  let d = 'M0 400 L0 ' + R(pts[0][1]);
+  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], h = (x1 - x0) / 2; d += ' C' + R(x0 + h) + ' ' + R(y0) + ' ' + R(x1 - h) + ' ' + R(y1) + ' ' + R(x1) + ' ' + R(y1); }
+  return d + ' L1200 400Z';
 }
-function paintSky() {
-  const to = PAL[skyK][dark() ? 1 : 0].map(hex), aTo = GLOW[skyK];
-  if (!SK.cur || reduced) { SK.cur = to; SK.a = aTo; SK.from = null; }
-  else { SK.from = SK.cur.map(c => c.slice()); SK.aFrom = SK.a; SK.t0 = performance.now(); }
-  SK.to = to; SK.aTo = aTo;
-  SK.drawn = 0; kick();
-}
-const kick = () => { if (!SK.raf) SK.raf = requestAnimationFrame(skyFrame); };
-function skyFrame(now) {
-  SK.raf = 0;
-  const dt = SK.last ? Math.min(.1, (now - SK.last) / 1000) : 0; SK.last = now;
-  if (!calm && !reduced) SK.clock += dt * (1 + skyK * .12);
-  let fading = false;
-  if (SK.from) {
-    const k = Math.min(1, (now - SK.t0) / 1800), e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
-    SK.cur = SK.from.map((c, i) => c.map((v, j) => v + (SK.to[i][j] - v) * e));
-    SK.a = SK.aFrom + (SK.aTo - SK.aFrom) * e;
-    if (k >= 1) SK.from = null; else fading = true;
+function pines(r, base, lo, hi, gap) {
+  let d = 'M0 400 L0 ' + base, x = -gap * r() * .5;
+  while (x < 1200 + gap) {
+    const h = lo + r() * (hi - lo), w = h * .34, t = R(base - h * .42);
+    d += ' L' + R(x - w) + ' ' + base + ' L' + R(x - w * .42) + ' ' + t + ' L' + R(x - w * .7) + ' ' + t + ' L' + R(x) + ' ' + R(base - h) + ' L' + R(x + w * .7) + ' ' + t + ' L' + R(x + w * .42) + ' ' + t + ' L' + R(x + w) + ' ' + base;
+    x += gap * (.7 + r() * .6);
   }
-  if (now - SK.drawn > 30) { drawSky(now); SK.drawn = now; }   // about 30 frames a second is plenty for slow light
-  if (!reduced && (!calm || fading || SK.blooms.length)) SK.raf = requestAnimationFrame(skyFrame);
-  else { SK.last = 0; if (now !== SK.drawn) drawSky(now); }
+  return d + ' L1200 ' + base + ' L1200 400Z';
 }
-function drawSky(now) {
-  const { cx, w, h, cur } = SK, t = SK.clock, m = Math.max(w, h);
-  const g = cx.createLinearGradient(0, 0, w * .35, h);
-  g.addColorStop(0, rgba(cur[0], 1)); g.addColorStop(1, rgba(cur[1], 1));
-  cx.fillStyle = g; cx.fillRect(0, 0, w, h);
-  for (const [ax, ay, r, ci, sx, sy, ph] of GLOWS) {
-    const x = (ax + .14 * Math.sin(t * sx + ph)) * w, y = (ay + .1 * Math.cos(t * sy + ph * 1.3)) * h, R = r * m * (1 + .08 * Math.sin(t * (sx + sy) + ph));
-    const rg = cx.createRadialGradient(x, y, 0, x, y, R);
-    rg.addColorStop(0, rgba(cur[ci], SK.a)); rg.addColorStop(.5, rgba(cur[ci], (SK.a * .45).toFixed(3))); rg.addColorStop(1, rgba(cur[ci], 0));
-    cx.fillStyle = rg; cx.fillRect(0, 0, w, h);
-  }
-  // a catch: one soft glow that swells out from the ball and fades
-  SK.blooms = SK.blooms.filter(b => now - b.t0 < 1500);
-  for (const b of SK.blooms) {
-    const k = (now - b.t0) / 1500; if (k < 0) continue;
-    const e = 1 - Math.pow(1 - k, 3), x = b.x * SK.f, y = b.y * SK.f, R = m * (.12 + .55 * e);
-    const rg = cx.createRadialGradient(x, y, 0, x, y, R);
-    rg.addColorStop(0, rgba(b.c, (b.a * (1 - k)).toFixed(3))); rg.addColorStop(1, rgba(b.c, 0));
-    cx.fillStyle = rg; cx.fillRect(0, 0, w, h);
-  }
+function spikes(r, base, lo, hi, gap, down) {   // stalagmites, or stalactites hanging from a ceiling when down
+  const edge = down ? 0 : 400, dir = down ? 1 : -1;
+  let d = 'M0 ' + edge + ' L0 ' + base, x = r() * gap;
+  while (x < 1200) { const w = gap * (.22 + r() * .25), h = lo + r() * (hi - lo); d += ' L' + R(x) + ' ' + base + ' L' + R(x + w) + ' ' + R(base + dir * h) + ' L' + R(x + 2 * w) + ' ' + base; x += 2 * w + gap * (.2 + r() * .8); }
+  return d + ' L1200 ' + base + ' L1200 ' + edge + 'Z';
 }
-// run: true while a run (or its results) is on screen; home and stats sit still on the first sky
+function grass(r, base) {
+  let d = 'M0 400 L0 ' + base, x = 0;
+  while (x < 1210) { const w = 6 + r() * 7, y = base + 5 * Math.sin(x / 110); d += ' L' + R(x + w * .5) + ' ' + R(y - 7 - r() * 16) + ' L' + R(x + w) + ' ' + R(y); x += w; }
+  return d + ' L1200 400Z';
+}
+function mountains(r, base, n) {
+  let d = 'M0 400 L0 ' + base, caps = '', x = -60;
+  const step = 1200 / n;
+  while (x < 1200 + step) {
+    const h = 130 + r() * 110, w = step * (.6 + r() * .3), py = base - h, c = .3, cy = py + h * c;
+    d += ' L' + R(x - w) + ' ' + base + ' L' + R(x) + ' ' + R(py) + ' L' + R(x + w) + ' ' + base;
+    caps += 'M' + R(x) + ' ' + R(py) + ' L' + R(x + w * c) + ' ' + R(cy) + ' L' + R(x + w * c * .45) + ' ' + R(cy - h * .06) + ' L' + R(x + w * .05) + ' ' + R(cy + h * .03) + ' L' + R(x - w * c * .5) + ' ' + R(cy - h * .07) + ' L' + R(x - w * c) + ' ' + R(cy) + 'Z ';
+    x += step * (.8 + r() * .4);
+  }
+  return [d + ' L1200 ' + base + ' L1200 400Z', caps];
+}
+function cloudbank(r, base, lo, hi) {
+  let d = 'M0 400 L0 ' + base, x = 0;
+  while (x < 1200) { const w = lo + r() * (hi - lo); d += ' A' + R(w / 2) + ' ' + R(w * .3) + ' 0 0 1 ' + R(x + w) + ' ' + base; x += w; }
+  return d + ' L' + R(x) + ' 400Z';
+}
+function crystals(r, cx, base, n, size) {
+  let body = '', lit = '';
+  for (let i = 0; i < n; i++) {
+    const a = -.6 + 1.2 * i / Math.max(1, n - 1) + (r() - .5) * .25, L = size * (.55 + r() * .6), w = L * .2;
+    const bx = cx + (i - (n - 1) / 2) * w * 1.1, dx = Math.sin(a), dy = -Math.cos(a), px = Math.cos(a) * w, py = Math.sin(a) * w;
+    const P = (k, s) => R(bx + dx * L * k + px * s) + ' ' + R(base + dy * L * k + py * s);
+    body += 'M' + P(0, -1) + ' L' + P(.75, -1) + ' L' + P(1, 0) + ' L' + P(.75, 1) + ' L' + P(0, 1) + 'Z ';
+    lit += 'M' + P(0, 0) + ' L' + P(.75, 0) + ' L' + P(1, 0) + ' L' + P(.75, 1) + ' L' + P(0, 1) + 'Z ';
+  }
+  return '<path class="za" d="' + body + '"/><path class="zb" d="' + lit + '"/>';
+}
+function cactus(x, base, h) {
+  return '<path class="zc" stroke-width="13" d="M' + x + ' ' + (base + 6) + ' V' + (base - h) + '"/>' +
+    '<path class="zc" stroke-width="9" d="M' + (x - 5) + ' ' + R(base - h * .38) + ' H' + (x - 17) + ' V' + R(base - h * .72) + ' M' + (x + 5) + ' ' + R(base - h * .52) + ' H' + (x + 16) + ' V' + R(base - h * .8) + '"/>';
+}
+const gr = (inner, defs) => '<svg class="gr" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">' + (defs || '') + inner + '</svg>';
+const path = (c, d) => '<path class="' + c + '" d="' + d + '"/>';
+const SCENES = {
+  route: r => gr(path('z1', hills(r, 228, 18, 5)) +
+    [470, 745, 905].map((x, i) => '<rect class="z4" x="' + (x - 5) + '" y="' + (250 - i * 4) + '" width="10" height="60"/><circle class="z4" cx="' + x + '" cy="' + (238 - i * 4) + '" r="' + (26 - i * 3) + '"/>').join('') +
+    path('z2', hills(r, 282, 15, 4)) + path('z3', grass(r, 338)) +
+    Array.from({ length: 14 }, () => '<circle class="' + (r() < .5 ? 'za' : 'zb') + '" cx="' + R(r() * 1200) + '" cy="' + R(356 + r() * 36) + '" r="' + (2.5 + r() * 2).toFixed(1) + '"/>').join('')),
+  forest: r => gr(path('z1', pines(r, 236, 50, 100, 34)) + path('z2', pines(r, 292, 80, 150, 50)) + path('z3', pines(r, 372, 130, 230, 88)) + path('z4', hills(r, 382, 6, 4))),
+  coast: r => gr('<circle class="za" cx="700" cy="140" r="34"/>' + path('z4', 'M430 234 C470 204 560 196 640 234Z') +
+    '<rect class="z1" x="0" y="232" width="1200" height="168"/>' + path('z2', hills(r, 298, 8, 6)) +
+    Array.from({ length: 16 }, () => { const x = R(r() * 1160), y = R(248 + r() * 110); return '<path class="zl" d="M' + x + ' ' + y + ' q10 -5 20 0 q10 -5 20 0"/>'; }).join('') +
+    path('z3', hills(r, 366, 9, 3))),
+  cave: r => '<svg class="ce" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMin slice">' + path('z1', hills(r, 16, 6, 6).replace('M0 400', 'M0 0').replace('L1200 400Z', 'L1200 0Z')) + path('z2', spikes(r, 10, 12, 72, 60, true)) + '</svg>' +
+    gr(path('z1', hills(r, 262, 30, 6)) + path('z2', spikes(r, 342, 26, 120, 80)) + crystals(r, 470, 352, 4, 70) + crystals(r, 735, 356, 3, 54) + crystals(r, 1010, 354, 5, 80) + crystals(r, 190, 350, 3, 60) + path('z3', hills(r, 352, 7, 5))),
+  desert: r => gr('<circle class="za" cx="560" cy="150" r="58"/>' + path('z1', hills(r, 246, 20, 4)) + cactus(475, 292, 74) + cactus(770, 286, 58) + cactus(1040, 290, 66) +
+    path('z2', hills(r, 300, 15, 3)) + path('z3', hills(r, 352, 12, 3))),
+  snow: r => { const [m, caps] = mountains(r, 300, 4); return gr(path('z1', m) + path('za', caps) + path('z2', hills(r, 318, 16, 4)) + path('z3', hills(r, 362, 10, 3))); },
+  volcano: r => gr('<defs><radialGradient id="lavaG"><stop offset="0" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>' +
+    '<radialGradient id="smokeG"><stop offset="0" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a2);stop-opacity:0"/></radialGradient></defs>' +
+    [[694, 92, 46], [718, 62, 58], [752, 34, 70], [800, 12, 84]].map(([x, y, rr]) => '<circle fill="url(#smokeG)" cx="' + x + '" cy="' + y + '" r="' + rr + '"/>').join('') +
+    path('z1', hills(r, 272, 22, 5)) + '<circle cx="700" cy="138" r="90" fill="url(#lavaG)"/>' +
+    path('z2', 'M330 400 C460 330 590 210 640 140 L668 150 L700 136 L732 152 L760 140 C810 210 940 330 1080 400Z') +
+    path('zv', 'M684 152 C676 196 660 234 646 280') + path('zv', 'M722 154 C736 206 760 246 778 292') +
+    path('z3', hills(r, 352, 14, 5))),
+  summit: r => gr('<circle class="za" cx="760" cy="74" r="22"/>' +
+    '<rect class="z4" x="380" y="292" width="440" height="40"/>' +
+    [[416, 176, 0], [490, 156, 0], [564, 214, 1], [638, 156, 0], [712, 192, 1], [786, 170, 0]].map(([x, top, broken]) => (broken
+      ? '<path class="z1" d="M' + (x - 12) + ' 292 V' + (top + 12) + ' L' + (x - 3) + ' ' + (top + 3) + ' L' + (x + 4) + ' ' + (top + 11) + ' L' + (x + 12) + ' ' + top + ' V292Z"/>'
+      : '<rect class="z1" x="' + (x - 12) + '" y="' + (top + 7) + '" width="24" height="' + (285 - top) + '"/><rect class="z1" x="' + (x - 18) + '" y="' + top + '" width="36" height="8" rx="2"/>') +
+      '<rect class="z1" x="' + (x - 17) + '" y="284" width="34" height="9" rx="2"/>').join('') +
+    path('z2', cloudbank(r, 326, 70, 130)) + path('z3', cloudbank(r, 366, 90, 160))),
+};
+// sprites per place, and per kind: size px, seconds per loop, and where on screen they start (top %)
+const SPRITES = {
+  route: [['leaf', 5], ['petal', 3], ['cloud', 2]], forest: [['fly', 9], ['leaf', 3]], coast: [['bird', 3], ['glint', 8], ['cloud', 2]],
+  cave: [['glim', 7], ['drip', 3], ['mote', 6]], desert: [['wisp', 6], ['tumble', 1]], snow: [['flake', 18]],
+  volcano: [['ember', 11], ['ash', 5]], summit: [['star', 16], ['shoot', 1]],
+};
+const KIND = {
+  leaf: [10, 16, 11, 17, -6, -4], petal: [6, 9, 12, 18, -6, -4], cloud: [24, 38, 70, 110, 5, 24], fly: [3, 5, 4, 8, 45, 94],
+  bird: [16, 24, 24, 38, 8, 28], glint: [6, 10, 1.6, 3.2, 82, 97], glim: [7, 12, 1.8, 3.4, 80, 96], drip: [4, 6, 2.8, 4.4, 8, 10],
+  mote: [2, 4, 9, 16, 20, 90], wisp: [8, 14, 5, 9, 60, 96], tumble: [16, 22, 14, 18, 90, 92], flake: [3, 7, 9, 16, -4, -3],
+  ember: [3, 5, 6, 10, 100, 101], ash: [2, 4, 12, 18, -4, -3], star: [2, 5, 2, 4.5, 3, 60], shoot: [90, 130, 9, 13, 6, 30],
+};
+function biomeEl(k) {
+  const sky = $('sky');
+  let el = sky.querySelector('.b-' + BIOMES[k]);
+  if (el) return el;
+  const name = BIOMES[k], r = rng(k * 7919 + 11);
+  let spr = '';
+  for (const [kind, n] of SPRITES[name]) {
+    const [s0, s1, d0, d1, y0, y1] = KIND[kind];
+    for (let i = 0; i < n; i++) {
+      const d = d0 + Math.random() * (d1 - d0);
+      spr += '<i class="sp k-' + kind + '" style="--x:' + (Math.random() * 100).toFixed(1) + ';--y:' + (y0 + Math.random() * (y1 - y0)).toFixed(1) + ';--s:' + (s0 + Math.random() * (s1 - s0)).toFixed(1) + 'px;--d:' + d.toFixed(1) + 's;--dl:' + (-Math.random() * d).toFixed(1) + 's"></i>';
+    }
+  }
+  el = document.createElement('div');
+  el.className = 'biome b-' + name; el.hidden = true;
+  el.innerHTML = SCENES[name](r) + '<div class="spr">' + spr + '</div>';
+  sky.appendChild(el);
+  return el;
+}
+let skyK = -1;
+function showBiome(k) {
+  const el = biomeEl(k), prev = skyK >= 0 && skyK !== k ? biomeEl(skyK) : null;
+  skyK = k;
+  clearTimeout(el.offT);
+  for (const b of $('sky').querySelectorAll('.biome')) b.style.zIndex = b === el ? 2 : 1;
+  el.hidden = false;
+  if (!el.classList.contains('on')) { void el.offsetWidth; el.classList.add('on'); }
+  if (prev) { clearTimeout(prev.offT); prev.offT = setTimeout(() => { prev.classList.remove('on'); prev.hidden = true; }, reduced ? 0 : 1400); }
+}
+// run: true while a run (or its results) is on screen; then the sprites move
 function setSky(pts, run) {
   let k = 0; while (k + 1 < SKY.length && pts >= SKY[k + 1]) k++;
   document.body.dataset.sky = k;
-  if (k !== skyK || calm !== !run) { skyK = k; calm = !run; paintSky(); }
+  document.body.classList.toggle('calm', !run);
+  if (k !== skyK) showBiome(k);
   return k;
 }
-skySize(); paintSky();
-addEventListener('resize', () => { skySize(); SK.drawn = 0; kick(); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintSky);
-new MutationObserver(paintSky).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+setSky(0, false);
+// a catch: one soft glow that swells out from the ball and fades
 function bloom(host, t) {
   if (reduced) return;
-  const r = host.getBoundingClientRect();
-  SK.blooms.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, c: hex(TIERS[t].hex), a: [.28, .34, .4, .46, .55][t] * (dark() ? .9 : 1), t0: performance.now() });
-  kick();
+  const r = host.getBoundingClientRect(), b = document.createElement('i');
+  b.className = 'bloom';
+  b.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;--bc:' + TIERS[t].hex;
+  $('sky').appendChild(b); setTimeout(() => b.remove(), 1300);
 }
 
 function ask() {
