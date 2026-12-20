@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=0d1b696c">
+<link rel="stylesheet" href="site.css?v=e68f53d6">
 <link rel="preload" href="data.js?v=38d708b0" as="script">
 </head>
 <body>
@@ -319,7 +319,8 @@ function ask() {
     run(); tick = setInterval(run, 100);
   } else { $('timer').classList.add('spent'); $('secs').hidden = true; }
   keepInView(inp, $('p-text'));
-  setTimeout(() => { if (G && G.phase === 'ask') inp.focus(); }, 40);
+  // letters typed on the reveal (held by the hidden field) start this answer
+  setTimeout(() => { if (G && G.phase === 'ask') { const kb = $('kb'), t = kb.value.trimStart(); kb.value = ''; if (t && !inp.value) inp.value = t; inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }, 40);
 }
 function run() {
   const left = Math.max(0, deadline - performance.now()) / 1000, secs = $('secs'), n = String(Math.ceil(left));
@@ -368,7 +369,7 @@ let skipWait = null;
 const wait = ms => G.hurry || reduced ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, ms); skipWait = () => { clearTimeout(t); r(); }; });
 function hurry() { if (G && G.phase === 'reveal' && busy && !G.hurry) { G.hurry = true; if (skipWait) skipWait(); } }
 async function reveal(r) {
-  G.hurry = false;
+  G.hurry = false; G.revealStart = performance.now(); $('kb').value = '';
   // phones keep the keyboard up (its Next key moves on); elsewhere the answer box lets go of focus
   if (coarse) primeKeyboard(); else $('guess').blur();
   $('ask-ui').classList.add('out'); $('p-hint').classList.add('out');
@@ -410,7 +411,18 @@ async function reveal(r) {
   if (!coarse) $('next-btn').focus({ preventScroll: true });
   G.revealAt = performance.now();
   busy = false;
+  typedOn();
 }
+// Typing on a reveal moves on to the next prompt, and the letters start its answer.
+function typedOn() {
+  const kb = $('kb');
+  if (!kb.value || view !== 'play' || !G || G.phase !== 'reveal') return;
+  // letters right after an answer went in are the tail of that answer, not the start of the next
+  if (performance.now() - G.revealStart < 350 || G.at + 1 >= G.list.length) { kb.value = ''; return; }
+  if (busy) return hurry();
+  next();
+}
+$('kb').addEventListener('input', typedOn);
 function countTo(el, to, ms) {
   const from = +el.dataset.v || 0; el.dataset.v = to;
   if (reduced || from === to) { el.textContent = to; return; }
@@ -430,7 +442,7 @@ async function next() {
   ask();
 }
 function finish() {
-  clearInterval(tick);
+  clearInterval(tick); $('kb').value = '';
   const run = { mode: G.mode, date: G.date, results: G.results.slice() };
   const score = total(run.results);
   if (G.mode === 'daily') {
@@ -629,6 +641,9 @@ $('card').addEventListener('pointerdown', () => { if (view === 'play') hurry(); 
 // on phones, tapping Submit or Skip shouldn't pull focus off the answer box (the keyboard would drop and come back)
 for (const b of [$('guess-form').querySelector('button'), $('skip-btn')]) b.addEventListener('pointerdown', e => { if (coarse) e.preventDefault(); });
 document.addEventListener('keydown', e => {
+  // a letter on a reveal goes to the hidden field, which moves on and carries it over
+  if (view === 'play' && G && G.phase === 'reveal' && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing &&
+      !e.target.closest('dialog, input, textarea') && G.at + 1 < G.list.length) return $('kb').focus({ preventScroll: true });
   if (e.key === 'Enter' && view === 'play' && G && G.phase === 'reveal' && busy && !e.repeat) { e.preventDefault(); return hurry(); }
   if (e.key === 'Enter' && view === 'play' && G && G.phase === 'reveal' && !busy && performance.now() - (G.revealAt || 0) > 350 && !e.target.closest('dialog')) { e.preventDefault(); next(); }
 });
