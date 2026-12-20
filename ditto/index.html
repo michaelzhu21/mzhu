@@ -642,7 +642,7 @@ $('daily-btn').addEventListener('click', () => { if (!DATA) return wait4data('da
 $('safari-btn').addEventListener('click', () => { if (!DATA) return wait4data('safari', 'safari-sub'); primeKeyboard(); startSafari(); });
 $('filters-btn').addEventListener('click', () => openDlg('dlg-filters'));
 $('help-btn').addEventListener('click', () => openDlg('dlg-help'));
-$('stats-btn').addEventListener('click', () => { renderStats(); show('s-stats'); });
+$('stats-btn').addEventListener('click', () => { if (store.last) statTab = store.last.mode === 'daily' ? 'daily' : 'safari'; renderStats(); show('s-stats'); }); // opens on what was played last
 const goHome = () => { renderHome(); show('s-home'); };
 $('home-btn').addEventListener('click', goHome);
 $('home2-btn').addEventListener('click', goHome);
