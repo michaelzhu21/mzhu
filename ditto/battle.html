@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battle Royal · ditto.io</title>
+<meta name="description" content="Battle Royal: a multiplayer Pokémon answer game for up to 8 players. Everyone gets the same prompt, takes turns naming an answer nobody has said yet, and loses a life when the clock runs out. Lose every life and you're caught. Last trainer standing wins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=3">
+<style>
+a.logo{color:inherit;text-decoration:none}
+.wrap{max-width:560px;margin:0 auto;display:grid;gap:14px}
+.screen.on .wrap>*{animation:rise .5s var(--ease) backwards}
+.screen.on .wrap>:nth-child(2){animation-delay:.04s}.screen.on .wrap>:nth-child(3){animation-delay:.08s}.screen.on .wrap>:nth-child(4){animation-delay:.12s}.screen.on .wrap>:nth-child(5){animation-delay:.16s}
+.wrap h1{font-size:clamp(34px,7vw,50px);margin:10px 0 0;line-height:1.02}
+.fld{display:grid;gap:6px}
+.fld span{font-weight:700;font-size:14px;color:var(--mut)}
+.txt{min-height:54px;width:100%;border-radius:18px;border:1.5px solid var(--line);background:var(--field);padding:10px 16px;font-size:18px;font-weight:600;transition:border-color .2s,box-shadow .2s}
+.txt:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,51,66,.16);outline:none}
+.mode.make .ball{color:#2a1018}
+.joinbox{display:grid;gap:12px;border-radius:28px;padding:18px 20px;background:var(--card);box-shadow:var(--shadow)}
+.joinbox .mt{font:600 24px/1.1 var(--hf)}
+.joinbox .ms{color:var(--mut);font-size:15px;margin:3px 0 0}
+.joinrow{display:flex;gap:10px}
+.codein{flex:1;min-height:56px;border-radius:18px;border:1.5px solid var(--line);background:var(--field);padding:8px 14px;font:700 26px var(--hf);text-align:center;text-transform:uppercase;transition:border-color .2s,box-shadow .2s}
+.codein:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,51,66,.16);outline:none}
+.codein::placeholder{font-weight:600;font-size:18px;text-transform:none;color:var(--mut)}
+.joinrow .btn{min-height:56px}
+.fb.ok{color:var(--mut)}
+.rules{display:grid;gap:8px;margin:0;padding:0;list-style:none;color:var(--mut);font-size:15px}
+.rules li{display:flex;gap:10px;align-items:baseline}
+.rules li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--red);transform:translateY(-2px)}
+.btn:disabled{opacity:.5;cursor:default}
+/* lobby */
+.box{border-radius:28px;background:var(--card);box-shadow:var(--shadow);padding:18px 20px}
+.box h2{font-size:21px;display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.box h2 small{font:600 14px Figtree,sans-serif;color:var(--mut)}
+.k{margin:0;font-weight:700;font-size:14px;color:var(--mut)}
+.codebox{text-align:center}
+.codetiles{display:flex;justify-content:center;gap:8px;margin:8px 0 14px}
+.codetiles b{display:grid;place-items:center;width:clamp(52px,15vw,64px);height:clamp(60px,17vw,74px);border-radius:16px;background:var(--soft);font:700 clamp(32px,9vw,42px)/1 var(--hf)}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plist li{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 4px 4px 2px}
+.plist .av{width:40px;height:40px;font-size:18px}
+.plist .who{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.plist .tag{font-size:12px;font-weight:700;color:var(--mut);background:var(--soft);border-radius:99px;padding:2px 9px;margin-left:6px;white-space:nowrap}
+.plist .kick{margin-left:auto;--press:.88;background:var(--soft);border:0;border-radius:50%;min-width:40px;min-height:40px;font-weight:700;color:var(--mut)}
+.plist .open{color:var(--mut);font-weight:600}
+.plist .open .av{background:none;border:2px dashed var(--line);box-shadow:none}
+.set{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0;padding-top:0}
+.set .lbl{font-weight:700}
+.set .lbl small{display:block;font-weight:500;font-size:13.5px;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts .tg{min-width:52px;padding:6px 12px}
+.opts .tg:disabled{cursor:default}
+.ro .opts .tg[aria-pressed=false]{opacity:.45}
+.wait{color:var(--mut);text-align:center;font-weight:600;margin:4px 0}
+.wide{min-height:60px;font-size:19px;width:100%}
+.watchers{color:var(--mut);font-size:14px;text-align:center;margin:0}
+/* avatars */
+.av{position:relative;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--pc,#888);color:#fff;font:700 20px/1 var(--hf);box-shadow:0 6px 14px -8px rgba(20,10,50,.55)}
+/* match */
+.pcard .cbody{padding:18px 20px 16px}
+.pcard .prompt{margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip.sw{background:var(--red);color:#fff}
+.table{position:relative;height:clamp(300px,64vw,370px);margin:4px 0}
+.table::before{content:"";position:absolute;inset:23% 20%;border-radius:50%;background:var(--card);box-shadow:var(--shadow)}
+.seat{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:3px;width:78px;text-align:center;transition:opacity .35s}
+.seat .nm{font-weight:700;font-size:13px;line-height:1.2;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .meta{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--mut);line-height:1}
+.lv{display:flex;gap:2.5px}
+.lv i{width:7px;height:7px;border-radius:50%;background:var(--miss)}
+.lv i.on{background:#2fa86a}
+.lv.one i.on{background:var(--red)}
+.seat .ring{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg);pointer-events:none}
+.ring circle{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round}
+.seat.cur .av{box-shadow:0 0 0 3px var(--solid),0 10px 22px -8px rgba(236,51,66,.7)}
+.seat.cur .nm{color:light-dark(var(--red),#ff8a95)}
+.seat.gone{opacity:.55}
+.seat.gone .av{background:none;box-shadow:none;font-size:42px}
+.seat.away .nm::after{content:" · away";font-weight:600;color:var(--mut)}
+.seat .you{position:absolute;top:-7px;right:-12px;background:var(--ink);color:var(--solid);font:700 10px/1 Figtree,sans-serif;border-radius:99px;padding:3px 6px}
+.tball{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;font-size:38px;transition:transform .55s var(--spring);z-index:2}
+.tball .ball{display:block;filter:drop-shadow(0 6px 8px rgba(30,20,70,.3))}
+.tball.hot{animation:wobble .32s ease-in-out infinite}
+.tmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38%;text-align:center;font-size:14.5px;line-height:1.3;z-index:1}
+.tmsg>div{animation:rise .3s var(--ease) both}
+.tmsg .ball{font-size:18px;vertical-align:-4px;margin:0 3px}
+.tmsg .gain{display:block;font:700 20px var(--hf)}
+.tmsg .bad{color:light-dark(var(--red),#ff8a95)}
+.turn{padding:16px 18px}
+.turn.mine{box-shadow:0 0 0 2px var(--red),var(--shadow)}
+.th{display:flex;align-items:baseline;gap:10px}
+.th h2{font-size:22px;min-width:0;overflow-wrap:anywhere}
+.th .secs{margin-left:auto;font:700 28px/1 var(--hf);font-variant-numeric:tabular-nums}
+.th .secs.low{color:var(--red)}
+.turn .timer{margin:10px 0 0}
+.turn .form{margin-top:12px}
+.turn .form input{min-height:54px;font-size:19px}
+.turn .form .btn{min-height:54px}
+.turn .form .btn[aria-disabled=true]{opacity:.5}
+.turn .fb{margin-top:8px}
+.tries{margin:6px 0 0;color:var(--mut);font-size:14.5px}
+.saidbox h3{font:700 15px Figtree,sans-serif;margin:0 0 8px;color:var(--mut)}
+.saidlist{display:flex;flex-wrap:wrap;gap:6px}
+.sc{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border-radius:99px;padding:4px 11px 4px 6px;font-weight:600;font-size:14px}
+.sc .ball{font-size:17px}
+.sc.new{animation:rise .35s var(--ease) both}
+.sc .by{color:var(--mut);font-weight:500;font-size:12.5px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+/* results */
+.over{text-align:center}
+.over h1{font-size:clamp(36px,8vw,54px);margin:6px 0 4px}
+.over .av{width:72px;height:72px;font-size:32px;margin:6px auto 0}
+.stand{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;text-align:left}
+.stand li{display:grid;grid-template-columns:28px auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:4px 8px;border-radius:16px}
+.stand li:first-child{background:var(--soft)}
+.stand .pl{font:700 17px var(--hf);color:var(--mut);text-align:center}
+.stand .av{width:38px;height:38px;font-size:17px;margin:0}
+.stand .who{font-weight:700;overflow-wrap:anywhere}
+.stand .who small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.stand .spts{font:700 18px var(--hf);text-align:right}
+.stand .spts small{display:block;font:600 12px Figtree,sans-serif;color:var(--mut)}
+.banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--solid);border-radius:99px;padding:9px 18px;font-weight:700;font-size:14.5px;box-shadow:var(--shadow);animation:rise .3s var(--ease) both;max-width:calc(100vw - 24px);text-align:center}
+#win-av{position:relative}
+#help-tiers{display:grid;gap:6px;margin:4px 0 12px}
+#help-tiers div{display:flex;align-items:center;gap:10px;font-weight:600}
+#help-tiers .ball{font-size:24px}
+#help-tiers span{margin-left:auto;color:var(--mut)}
+@media (max-width:420px){
+  .seat{width:70px}.seat .nm{max-width:70px;font-size:12.5px}
+  .av{width:42px;height:42px;font-size:18px}
+  .box{padding:16px}
+  .tmsg{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<header>
+  <div class="bar">
+    <a class="logo" href="./" aria-label="ditto.io home"><span id="logo-ball"></span><span>ditto<b>.io</b></span></a>
+    <nav class="nav">
+      <button class="nb" id="help-btn" aria-label="How Battle Royal works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.7 2.6c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ENTRY -->
+  <section class="screen on" id="s-entry">
+    <div class="wrap">
+      <div>
+        <h1>Battle Royal</h1>
+        <p class="sub" style="margin-top:10px">Up to 8 trainers, one prompt. Take turns naming an answer nobody has said. Run out the clock and lose a life. Lose them all and you're caught.</p>
+      </div>
+      <label class="fld"><span>Your name</span><input class="txt" id="name" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Trainer"></label>
+      <button class="mode daily make" id="create-btn" disabled>
+        <span id="create-icon"></span>
+        <span><span class="mt">Create a room</span><span class="ms">Get a 4-character code to share. You set the rules.</span></span>
+        <span class="go" aria-hidden="true">›</span>
+      </button>
+      <form class="joinbox" id="join-form" autocomplete="off">
+        <div><div class="mt">Join a room</div><p class="ms">Enter the code your host shared.</p></div>
+        <div class="joinrow">
+          <input class="codein" id="code-in" maxlength="4" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Room code">
+          <button class="btn go" id="join-btn" type="submit" disabled>Join</button>
+        </div>
+      </form>
+      <p class="fb" id="entry-fb" role="status"></p>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section class="screen" id="s-lobby">
+    <div class="wrap">
+      <div class="box codebox">
+        <p class="k">Room code</p>
+        <div class="codetiles" id="tiles" aria-live="polite"></div>
+        <div class="acts"><button class="btn" id="copy-btn">Copy invite link</button><button class="btn" id="share-btn" hidden>Share</button></div>
+      </div>
+      <div class="box">
+        <h2>Trainers <small id="count"></small></h2>
+        <ol class="plist" id="lob-players"></ol>
+      </div>
+      <div class="box" id="settings">
+        <h2>Rules <small id="rules-note"></small></h2>
+        <div id="set-rows"></div>
+      </div>
+      <div>
+        <button class="btn go wide" id="start-btn" hidden>Start the battle</button>
+        <p class="wait" id="lob-wait" hidden></p>
+      </div>
+      <div class="acts"><button class="link" id="leave-btn">Leave room</button></div>
+    </div>
+  </section>
+
+  <!-- MATCH -->
+  <section class="screen" id="s-match">
+    <div class="wrap">
+      <div class="card pcard"><div class="cbody">
+        <div class="chips"><span class="chip" id="m-cat"></span><span class="chip" id="m-n"></span><span class="chip sw" id="m-sw" hidden></span></div>
+        <h2 class="prompt" id="m-prompt"></h2>
+        <p class="hint" id="m-hint"></p>
+      </div></div>
+      <div class="table" id="table"><div class="tball" id="tball"></div><div class="tmsg" id="tmsg" aria-live="polite"></div></div>
+      <div class="card turn" id="turn">
+        <div class="th"><h2 id="turn-h"></h2><span class="secs" id="secs"></span></div>
+        <div class="timer" id="timer"><i id="tfill"></i></div>
+        <p class="tries" id="tries"></p>
+        <form class="form" id="ans-form" autocomplete="off">
+          <input id="ans" placeholder="Your answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+          <button class="btn go" id="ans-btn" type="submit">Say it</button>
+        </form>
+        <p class="fb" id="ans-fb" role="status"></p>
+      </div>
+      <div class="box saidbox"><h3 id="said-h">Said so far</h3><div class="saidlist" id="said"></div></div>
+      <p class="watchers" id="watchers" hidden></p>
+      <div class="acts"><button class="link" id="leave2-btn">Leave room</button></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="s-over">
+    <div class="wrap">
+      <div class="box over">
+        <p class="k">Last trainer standing</p>
+        <div id="win-av"></div>
+        <h1 id="win-name"></h1>
+        <ol class="stand" id="stand"></ol>
+      </div>
+      <div>
+        <button class="btn go wide" id="again-btn" hidden>Back to the lobby</button>
+        <p class="wait" id="over-wait" hidden>Waiting for the host to set up the next battle.</p>
+      </div>
+      <div class="acts"><button class="link" id="leave3-btn">Leave room</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg-help" aria-labelledby="help-title">
+  <div class="dh"><h2 id="help-title">Battle Royal</h2><button class="x" data-close aria-label="Close">✕</button></div>
+  <div class="db">
+    <ul class="rules">
+      <li>One player creates a room and shares its 4-character code. Up to 8 trainers can join.</li>
+      <li>Everyone gets the same prompt. On your turn, name an answer that fits before your time runs out.</li>
+      <li>No repeats: once an answer is said, it's gone for the rest of that prompt. Wrong guesses only cost time.</li>
+      <li>Run out of time and you lose a life. Lose every life and you're caught, out of the battle.</li>
+      <li>After someone is caught, everyone left gets one more turn, then a new prompt comes in.</li>
+      <li>Rarer answers score more points, and points can earn lives back (the host sets how many).</li>
+      <li>Last trainer standing wins.</li>
+    </ul>
+    <h3>Points per answer</h3>
+    <div id="help-tiers"></div>
+    <p class="fine">Rooms connect through a free public relay, so keep the tab open while you play, especially if you're hosting. Names and answers pass through that relay.</p>
+  </div>
+</dialog>
+<div class="banner" id="banner" role="status" hidden></div>
+<input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
+
+<script src="core.js?v=2"></script>
+<script src="net.js?v=1"></script>
+<script>
+{
+// ---------------- identity ----------------
+const params = new URLSearchParams(location.search);
+const ME = (() => { let id = sessionStorage.getItem('br.me'); if (!id) { id = 'u' + Math.random().toString(36).slice(2, 11); sessionStorage.setItem('br.me', id); } return id; })();
+const NAME_KEY = 'ditto.br.name';
+const COLORS = ['#ec4a52', '#3a7ff0', '#e0a100', '#8c4ef0', '#23a36a', '#f0702a', '#df4fa0', '#1fa9bd'];
+const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+$('name').value = localStorage.getItem(NAME_KEY) || '';
+$('logo-ball').innerHTML = ball(0);
+$('create-icon').innerHTML = ball(0);
+$('help-tiers').innerHTML = TIERS.map((t, i) => '<div>' + ball(i) + t.name + '<span>' + t.pts + '</span></div>').join('');
+
+// ---------------- screens & scenery ----------------
+let screen = 's-entry';
+function show(id) {
+  if (id === screen) return;
+  const was = $(screen), now = $(id); screen = id;
+  for (const s of document.querySelectorAll('.screen')) { s.classList.remove('after'); s.classList.toggle('on', s.id === id); }
+  if (was && !reduced) { was.classList.add('off'); now.classList.add('after'); clearTimeout(was.offT); was.offT = setTimeout(() => was.classList.remove('off'), 220); }
+  window.scrollTo(0, 0);
+}
+function scene(k, live) {
+  document.body.dataset.sky = k;
+  document.body.classList.toggle('calm', !live);
+  if (k !== skyK) showBiome(k);
+}
+function banner(text) { const b = $('banner'); b.hidden = !text; if (text) b.textContent = text; }
+const avatar = (p, cls) => '<span class="av' + (cls ? ' ' + cls : '') + '" style="--pc:' + COLORS[p.c % COLORS.length] + '" aria-hidden="true">' + esc(Array.from(p.name)[0].toUpperCase()) + '</span>';
+
+// ---------------- room state ----------------
+// S is the last state everyone sees; H is the host's own copy, which it changes and broadcasts.
+let room = null, role = null, S = null, H = null, clock = { ends: 0, pause: 0, at: 0 }, lastSt = 0, seenQ = 0, saidSeen = 0;
+const SESS = 'br.sess';
+const DEF = { max: 8, secs: 15, lives: 3, bonus: 200 };
+const OPT = { secs: [8, 10, 15, 20, 30], lives: [1, 2, 3, 4, 5], bonus: [0, 100, 150, 200, 300, 500] };
+const pl = id => S && S.pl.find(p => p.id === id);
+const nameOf = id => { const p = pl(id); return p ? p.name : 'Someone'; };
+
+// ---------------- host engine ----------------
+function newPlayer(id, name) {
+  const used = new Set(H.pl.map(p => p.c)); let c = 0; while (used.has(c)) c++;
+  let n = cleanName(name) || 'Trainer', k = 2; const base = n;
+  while (H.pl.some(p => p.name.toLowerCase() === n.toLowerCase())) n = base.slice(0, 12) + ' ' + k++;
+  return { id, name: n, c, lives: 0, pts: 0, bank: 0, out: 0, ans: 0, wait: false, away: false, left: false, seen: Date.now() };
+}
+function hostInit(code) {
+  const prefs = JSON.parse(localStorage.getItem('ditto.br.set') || 'null') || {};
+  H = { code, host: ME, dv: DATA.built, phase: 'lobby', set: Object.assign({}, DEF, prefs), pl: [], m: null, win: null, q: 0, out: 0 };
+  H.pl.push(newPlayer(ME, $('name').value));
+  H.recent = [];
+}
+const hp = id => H.pl.find(p => p.id === id);
+const inMatch = () => H.m ? H.m.order.map(hp).filter(p => p && !p.out) : [];
+function ev(e) { e.q = ++H.q; H.m.evs.push(e); if (H.m.evs.length > 8) H.m.evs.shift(); }
+function hostMsg(msg) {
+  const id = msg.from; if (!id || id === ME) return;
+  const p = hp(id); if (p) { p.seen = Date.now(); if (p.away) { p.away = false; dirty(); } }
+  switch (msg.t) {
+    case 'probe': cast(); break;
+    case 'join': {
+      if (p) { p.left = false; dirty(); break; }
+      if (H.pl.filter(x => !x.left).length >= H.set.max) { room.send({ t: 'full', to: id }); break; }
+      const np = newPlayer(id, msg.name); np.wait = H.phase !== 'lobby';
+      H.pl.push(np);
+      if (H.m && np.wait) ev({ k: 'join', p: id });
+      dirty(); break;
+    }
+    case 'ans': if (p) act(id, String(msg.text || '').slice(0, 60)); break;
+    case 'bye': if (p) leave(id); break;
+    case 'drop': if (p) { p.seen = 0; p.away = true; dirty(); } break;
+  }
+}
+function leave(id) {
+  const p = hp(id); if (!p) return;
+  if (H.phase !== 'play' || p.wait) { H.pl = H.pl.filter(x => x !== p); return dirty(); }
+  p.left = true;
+  if (!p.out) {
+    p.out = ++H.out; ev({ k: 'left', p: id });
+    if (inMatch().length <= 1) return finish();
+    if (H.m.turn === id) return next(false);
+  }
+  dirty();
+}
+function pickPrompt() {
+  const pool = PROMPTS.filter(p => p.ease >= 25 && !H.recent.includes(p.i));
+  const p = pool[Math.floor(Math.random() * pool.length)];
+  H.recent.push(p.i); if (H.recent.length > 300) H.recent.shift();
+  return p.i;
+}
+function newPrompt() {
+  const m = H.m;
+  m.p = pickPrompt(); m.pt = PROMPTS[m.p].t; m.said = []; m.sw = null; m.n++; m.last = null;
+  m.pause = Date.now() + 3200;
+  ev({ k: 'new' });
+}
+function startMatch() {
+  H.pl = H.pl.filter(p => !p.left);
+  if (H.pl.length < 2) return;
+  for (const p of H.pl) Object.assign(p, { wait: false, lives: H.set.lives, pts: 0, bank: 0, out: 0, ans: 0 });
+  H.out = 0; H.win = null; H.phase = 'play';
+  const order = shuffled(H.pl.map(p => p.id), Date.now() & 0xffffff);
+  H.m = { order, n: 0, said: [], evs: [], turn: order[0], p: 0, pt: '', sw: null, last: null, ends: 0, pause: 0 };
+  newPrompt();
+  H.m.ends = H.m.pause + H.set.secs * 1000;
+  dirty();
+}
+function nextAlive(cur) {
+  const o = H.m.order, i = o.indexOf(cur);
+  for (let k = 1; k <= o.length; k++) { const p = hp(o[(i + k) % o.length]); if (p && !p.out) return p.id; }
+  return cur;
+}
+// count: this turn counts toward the "one more cycle" after a catch
+function next(count) {
+  const m = H.m;
+  if (count && m.sw != null) m.sw--;
+  if ((m.sw != null && m.sw <= 0) || m.said.length >= PROMPTS[m.p].ids.length) newPrompt();
+  m.turn = nextAlive(m.turn); m.last = null;
+  m.ends = Math.max(Date.now(), m.pause) + H.set.secs * 1000;
+  dirty();
+}
+function act(id, text) {
+  const m = H.m, p = hp(id);
+  if (H.phase !== 'play' || !p || p.out || p.wait || !text) return;
+  if (m.turn !== id) return room && id !== ME && room.send({ t: 'rej', to: id, msg: 'Not your turn yet.' });
+  if (Date.now() < m.pause) return;
+  const P = PROMPTS[m.p], j = judge(text, P);
+  let msg = null;
+  if (!j.ok) msg = j.msg;
+  else { const s = m.said.find(x => x[0] === j.id); if (s) msg = ENT[j.id].n + ' was already said' + (s[1] === id ? ' by you.' : ' by ' + hp(s[1]).name + '.'); }
+  if (msg) { m.last = { p: id, x: text, msg, q: ++H.q }; return dirty(); }
+  const t = tierOf(P.rank.get(j.id), P.ids.length, P.poke), pts = TIERS[t].pts;
+  m.said.push([j.id, id, t]); p.pts += pts; p.ans++;
+  ev({ k: 'ans', p: id, a: j.id, t });
+  if (H.set.bonus) {
+    p.bank += pts;
+    while (p.bank >= H.set.bonus) { p.bank -= H.set.bonus; if (p.lives < 9) { p.lives++; ev({ k: 'life', p: id }); } }
+  }
+  next(true);
+}
+function timeout(id) {
+  const p = hp(id), m = H.m;
+  p.lives = Math.max(0, p.lives - 1);
+  if (p.lives > 0) { ev({ k: 'miss', p: id }); return next(true); }
+  p.out = ++H.out; ev({ k: 'caught', p: id });
+  if (inMatch().length <= 1) return finish();
+  const left = inMatch().length;
+  m.sw = m.sw == null ? left : Math.min(m.sw, left);
+  next(false);
+}
+function finish() {
+  H.phase = 'over';
+  const alive = inMatch();
+  H.win = alive.length ? alive[0].id : (H.pl.filter(p => !p.wait).sort((a, b) => b.out - a.out)[0] || {}).id;
+  if (H.m) H.m.turn = null;
+  dirty();
+}
+function toLobby() {
+  H.phase = 'lobby'; H.m = null; H.win = null;
+  H.pl = H.pl.filter(p => !p.left);
+  for (const p of H.pl) Object.assign(p, { wait: false, lives: 0, pts: 0, bank: 0, out: 0, ans: 0 });
+  dirty();
+}
+let castT = 0, lastCast = 0;
+function dirty() { if (!castT) castT = setTimeout(cast, 0); }
+function cast() {
+  clearTimeout(castT); castT = 0; lastCast = Date.now();
+  const s = Object.assign({}, H, { recent: undefined });
+  const msg = { t: 'st', now: Date.now(), s };
+  if (room) room.send(msg);
+  try { sessionStorage.setItem('br.H', JSON.stringify(H)); } catch (e) {}
+  apply(JSON.parse(JSON.stringify(s)), msg.now);
+}
+function hostTick() {
+  if (role !== 'host' || !H) return;
+  const now = Date.now();
+  if (H.phase === 'play' && H.m.turn && now >= H.m.ends) timeout(H.m.turn);
+  for (const p of H.pl) if (p.id !== ME && !p.left) { const away = now - p.seen > 13000; if (away !== p.away) { p.away = away; dirty(); } }
+  // a trainer gone from the lobby for a minute loses their seat
+  if (H.phase === 'lobby') { const n = H.pl.length; H.pl = H.pl.filter(p => p.id === ME || now - p.seen < 60000); if (H.pl.length !== n) dirty(); }
+  if (now - lastCast > 2500) cast();
+}
+setInterval(hostTick, 200);
+
+// ---------------- connecting ----------------
+function saveSess() { sessionStorage.setItem(SESS, JSON.stringify({ code: room.code, role, broker: room.broker })); }
+function setUrl(code) {
+  const u = new URL(location.href);
+  if (code) u.searchParams.set('r', code); else u.searchParams.delete('r');
+  history.replaceState(null, '', u);
+}
+function wire() {
+  room.onstatus = st => {
+    if (st === 'reconnecting') banner('Connection lost. Reconnecting…');
+    else { banner(''); if (role === 'guest') room.send({ t: 'join', name: $('name').value }); else cast(); }
+  };
+  room.onmsg = role === 'host' ? hostMsg : guestMsg;
+  saveSess(); setUrl(room.code);
+}
+async function create() {
+  const name = cleanName($('name').value);
+  if (!name) { $('name').focus(); return entryFb('Pick a name first.'); }
+  localStorage.setItem(NAME_KEY, name);
+  entryFb('Opening a room…', true); $('create-btn').disabled = true;
+  try { room = await hostRoom(ME); }
+  catch (e) { $('create-btn').disabled = false; return entryFb('Couldn\'t reach the game relay. Check your connection and try again.'); }
+  role = 'host'; hostInit(room.code); wire(); entryFb('');
+  $('create-btn').disabled = false;
+  cast();
+}
+async function join(code) {
+  const name = cleanName($('name').value);
+  if (!name) { $('name').focus(); return entryFb('Pick a name first.'); }
+  code = cleanCode(code);
+  if (code.length !== 4) return entryFb('Room codes are 4 characters.');
+  localStorage.setItem(NAME_KEY, name);
+  entryFb('Looking for room ' + code + '…', true); $('join-btn').disabled = true;
+  const r = await joinRoom(code, ME, { name });
+  $('join-btn').disabled = false;
+  if (!r) return entryFb('No room with code ' + code + '. Check the code, or ask the host if the room is still open.');
+  if (r.first.t === 'full') { r.room.close(); return entryFb('Room ' + code + ' is full.'); }
+  room = r.room; role = 'guest'; wire(); entryFb('');
+  guestMsg(r.first);
+}
+let hostGoneT = 0;
+function guestMsg(msg) {
+  if (role !== 'guest' || (msg.to && msg.to !== ME)) return;
+  switch (msg.t) {
+    case 'st':
+      clearTimeout(hostGoneT); hostGoneT = 0; banner('');
+      if (msg.s.dv && msg.s.dv !== DATA.built) { sessionStorage.setItem('br.dv', msg.s.dv); return outOfRoom('This room is on a newer version of the game. Reload the page, then join again.', true); }
+      if (!msg.s.pl.some(p => p.id === ME)) return outOfRoom('You were removed from the room.');
+      apply(msg.s, msg.now); break;
+    case 'rej': flash(msg.msg); break;
+    case 'full': outOfRoom('That room is full.'); break;
+    case 'closed': outOfRoom('The host closed the room.'); break;
+    case 'gone':
+      banner('The host lost connection. Waiting for them to come back…');
+      clearTimeout(hostGoneT); hostGoneT = setTimeout(() => outOfRoom('The host left, so the room closed.'), 45000);
+      break;
+  }
+}
+function outOfRoom(why, reload) {
+  if (room) { room.onmsg = null; room.onstatus = null; room.close(role === 'guest' ? { t: 'bye' } : { t: 'closed' }); }
+  room = null; role = null; S = null; H = null;
+  sessionStorage.removeItem(SESS); sessionStorage.removeItem('br.H');
+  setUrl(null); banner(''); show('s-entry'); scene(0, false);
+  entryFb(why || '');
+  if (reload) { $('entry-fb').innerHTML = esc(why) + ' <button class="link" id="reload-btn">Reload</button>'; $('reload-btn').onclick = () => location.reload(); }
+}
+setInterval(() => {
+  if (role === 'guest' && room) {
+    room.send({ t: 'ping' });
+    if (S && Date.now() - lastSt > 9000 && !hostGoneT && $('banner').hidden) banner('Waiting for the host…');
+  }
+}, 4000);
+function entryFb(t, calm) { const f = $('entry-fb'); f.textContent = t; f.classList.toggle('ok', !!calm); }
+
+// ---------------- rendering ----------------
+function apply(s, now) {
+  const prev = S; S = s; lastSt = Date.now();
+  if (s.m) {
+    const t = performance.now();
+    clock = { ends: t + (s.m.ends - now), pause: t + (s.m.pause - now), at: t };
+  }
+  if (s.phase === 'lobby') { show('s-lobby'); renderLobby(); scene(0, false); }
+  else if (s.phase === 'play') { show('s-match'); renderMatch(prev); scene((s.m.n - 1) % BIOMES.length, true); }
+  else { const fresh = screen !== 's-over'; show('s-over'); renderOver(fresh); }
+}
+function renderLobby() {
+  const me = role === 'host', live = S.pl.filter(p => !p.left);
+  $('tiles').innerHTML = S.code.split('').map(c => '<b>' + esc(c) + '</b>').join('');
+  $('count').textContent = live.length + ' of ' + S.set.max;
+  let h = live.map(p => '<li>' + avatar(p) + '<span class="who">' + esc(p.name) + (p.id === S.host ? '<span class="tag">Host</span>' : '') + (p.id === ME ? '<span class="tag">You</span>' : '') + (p.away ? '<span class="tag">Away</span>' : '') + '</span>' +
+    (me && p.id !== ME ? '<button class="kick" data-kick="' + esc(p.id) + '" aria-label="Remove ' + esc(p.name) + '">✕</button>' : '') + '</li>').join('');
+  if (live.length < S.set.max) h += '<li class="open"><span class="av"></span>' + (live.length < 2 ? 'Waiting for at least one more trainer' : (S.set.max - live.length) + ' open ' + (S.set.max - live.length === 1 ? 'seat' : 'seats')) + '</li>';
+  $('lob-players').innerHTML = h;
+  renderSettings(me, live.length);
+  $('rules-note').textContent = me ? '' : 'Set by the host';
+  $('start-btn').hidden = !me; $('start-btn').disabled = live.length < 2;
+  $('lob-wait').hidden = me; $('lob-wait').textContent = 'Waiting for ' + nameOf(S.host) + ' to start the battle.';
+}
+function renderSettings(me, n) {
+  const s = S.set;
+  const row = (key, label, note, opts, fmt) => '<div class="set' + (me ? '' : ' ro') + '"><div class="lbl">' + label + (note ? '<small>' + note + '</small>' : '') + '</div><div class="opts" role="group" aria-label="' + label + '">' +
+    opts.map(v => '<button class="tg" data-set="' + key + '" data-v="' + v + '" aria-pressed="' + (s[key] === v) + '"' + (me ? '' : ' disabled') + (key === 'max' && v < n ? ' disabled' : '') + '>' + fmt(v) + '</button>').join('') + '</div></div>';
+  $('set-rows').innerHTML =
+    row('max', 'Room size', 'Most trainers who can join', [2, 3, 4, 5, 6, 7, 8], v => v) +
+    row('secs', 'Time per turn', 'Seconds to give an answer', OPT.secs, v => v + 's') +
+    row('lives', 'Lives', 'Misses before you\'re caught', OPT.lives, v => v) +
+    row('bonus', 'Earn a life every', 'Points from your answers', OPT.bonus, v => v ? v + ' pts' : 'Off');
+}
+$('set-rows').addEventListener('click', e => {
+  const b = e.target.closest('[data-set]'); if (!b || role !== 'host' || H.phase !== 'lobby') return;
+  H.set[b.dataset.set] = +b.dataset.v;
+  localStorage.setItem('ditto.br.set', JSON.stringify(H.set));
+  dirty();
+});
+$('lob-players').addEventListener('click', e => {
+  const b = e.target.closest('[data-kick]'); if (!b || role !== 'host') return;
+  room.send({ t: 'kick', to: b.dataset.kick });
+  H.pl = H.pl.filter(p => p.id !== b.dataset.kick); dirty();
+});
+$('start-btn').addEventListener('click', () => { if (role === 'host') startMatch(); });
+$('again-btn').addEventListener('click', () => { if (role === 'host') toLobby(); });
+
+// seats sit around an oval table, turn order clockwise from the top
+function seatPos(i, n) {
+  const a = (n === 2 ? Math.PI : -Math.PI / 2) + 2 * Math.PI * i / n;
+  return [50 + 39 * Math.cos(a), 50 + 37 * Math.sin(a)];
+}
+function renderMatch(prev) {
+  const m = S.m, P = PROMPTS[m.p];
+  if (!P || P.t !== m.pt) return outOfRoom('This room is on a different version of the game. Reload the page, then join again.', true);
+  const me = pl(ME), myTurn = m.turn === ME, newPrompt = !prev || !prev.m || prev.m.n !== m.n;
+  if (newPrompt) {
+    $('m-cat').textContent = CAT_LABEL[P.cat] || P.cat;
+    $('m-n').textContent = 'Prompt ' + m.n;
+    const pe = $('m-prompt'); pe.innerHTML = nobr(P.t); pe.className = 'prompt' + (P.t.length > 110 ? ' xlong' : P.t.length > 70 ? ' long' : '');
+    $('m-hint').textContent = P.h; saidSeen = 0;
+    const card = document.querySelector('.pcard'); card.classList.remove('shake'); if (prev && prev.m) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = 'rise .45s var(--ease) both'; }
+  }
+  $('m-sw').hidden = m.sw == null;
+  if (m.sw != null) $('m-sw').textContent = m.sw <= 1 ? 'Last turn on this prompt' : 'New prompt in ' + m.sw + ' turns';
+  // seats
+  const order = m.order.map(id => pl(id)).filter(Boolean), tb = $('table');
+  for (const el of tb.querySelectorAll('.seat')) if (!order.some(p => p.id === el.dataset.id)) el.remove();
+  order.forEach((p, i) => {
+    let el = tb.querySelector('.seat[data-id="' + CSS.escape(p.id) + '"]');
+    if (!el) { el = document.createElement('div'); el.className = 'seat'; el.dataset.id = p.id; tb.appendChild(el); }
+    const [x, y] = seatPos(i, order.length);
+    el.style.setProperty('--x', x.toFixed(2)); el.style.setProperty('--y', y.toFixed(2));
+    const cur = m.turn === p.id;
+    el.className = 'seat' + (cur ? ' cur' : '') + (p.out ? ' gone' : '') + (p.away && !p.out ? ' away' : '');
+    const lives = Array.from({ length: Math.max(S.set.lives, p.lives) }, (_, k) => '<i' + (k < p.lives ? ' class="on"' : '') + '></i>').join('');
+    el.innerHTML = (p.out ? '<span class="av" aria-hidden="true">' + ball(p.left ? 'plain' : 0) + '</span>' : avatar(p)) +
+      (cur ? '<svg class="ring" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>' : '') +
+      (p.id === ME ? '<span class="you">You</span>' : '') +
+      '<span class="nm">' + esc(p.name) + '</span>' +
+      (p.out ? '<span class="meta">' + (p.left ? 'Left' : 'Caught') + '</span>' : '<span class="meta"><span class="lv' + (p.lives === 1 ? ' one' : '') + '" aria-label="' + p.lives + (p.lives === 1 ? ' life' : ' lives') + '">' + lives + '</span>' + p.pts + '</span>');
+    el.setAttribute('aria-label', p.name + (p.out ? (p.left ? ', left' : ', caught') : ', ' + p.lives + ' lives, ' + p.pts + ' points') + (cur ? ', turn now' : ''));
+  });
+  // the hot ball sits in front of whoever's turn it is
+  const ti = order.findIndex(p => p.id === m.turn), tball = $('tball');
+  if (!tball.innerHTML) tball.innerHTML = ball(0);
+  if (ti >= 0) { const [x, y] = seatPos(ti, order.length), w = tb.clientWidth, h = tb.clientHeight; tball.style.transform = 'translate(' + ((x - 50) / 100 * w * 0.55).toFixed(1) + 'px,' + ((y - 50) / 100 * h * 0.5).toFixed(1) + 'px)'; }
+  // latest event in the middle of the table
+  let e = m.evs[m.evs.length - 1], plus = '';
+  // an answer that also earns a life shows as one moment
+  if (e && e.k === 'life') { const a = m.evs[m.evs.length - 2]; if (a && a.k === 'ans' && a.p === e.p && a.q === e.q - 1) { plus = '<br>and earned a life'; e = Object.assign({}, a, { q: e.q }); } }
+  if (e && e.q !== seenQ) {
+    seenQ = e.q;
+    const who = '<b>' + esc(e.p === ME ? 'You' : nameOf(e.p)) + '</b>';
+    const html = e.k === 'ans' ? who + '<br>' + ball(e.t) + esc(ENT[e.a].n) + '<span class="gain">+' + TIERS[e.t].pts + '</span>' + plus
+      : e.k === 'miss' ? who + '<br><span class="bad">ran out of time</span><span class="gain bad">−1 life</span>'
+      : e.k === 'caught' ? '<span class="gain">Gotcha!</span>' + who + ' ' + (e.p === ME ? 'were' : 'was') + ' caught'
+      : e.k === 'life' ? who + '<br>earned a life'
+      : e.k === 'left' ? who + ' left the battle'
+      : e.k === 'join' ? who + ' joins next battle'
+      : '<span class="gain">New prompt</span>' + (m.n > 1 ? 'Fresh answers, same lives' : 'Get ready');
+    $('tmsg').innerHTML = '<div>' + html + '</div>';
+    if (e.k === 'ans' && prev) { const seat = tb.querySelector('.seat[data-id="' + CSS.escape(e.p) + '"] .av'); if (seat) { bloom(seat, e.t); if (e.t >= 3) burst(seat, e.t); } }
+  }
+  // said so far, newest first
+  const said = m.said;
+  $('said-h').textContent = said.length ? 'Said so far · ' + said.length : 'Nothing said yet';
+  if (said.length !== saidSeen) {
+    $('said').innerHTML = said.slice().reverse().map(([a, by, t], k) => '<span class="sc' + (k === 0 && said.length > saidSeen ? ' new' : '') + '" title="' + esc(nameOf(by)) + '">' + ball(t) + esc(ENT[a].n) + '<span class="by">' + esc(by === ME ? 'you' : nameOf(by)) + '</span></span>').join('');
+    saidSeen = said.length;
+  }
+  // turn panel
+  const turn = $('turn'), form = $('ans-form');
+  const canPlay = me && !me.out && !me.wait;
+  turn.classList.toggle('mine', myTurn);
+  $('turn-h').textContent = myTurn && canPlay ? 'Your turn' : nameOf(m.turn) + '\'s turn';
+  form.hidden = !canPlay;
+  $('ans-btn').setAttribute('aria-disabled', String(!myTurn));
+  const last = m.last;
+  const status = !me || me.wait ? 'You\'ll join the next battle.' : me.out ? (me.left ? 'You left this battle.' : 'You were caught. Watch the rest!') : '';
+  $('tries').textContent = last && last.p === m.turn && last.p !== ME ? '✕ ' + last.x + ' · ' + last.msg : status || (!myTurn ? 'Type ahead, then send it when your turn comes.' : '');
+  if (last && last.p === ME && last.q !== flash.q) { flash.q = last.q; flash(last.msg); }
+  if (myTurn && (!prev || !prev.m || prev.m.turn !== ME)) {
+    $('ans-fb').textContent = '';
+    if (!coarse || document.activeElement === $('ans')) $('ans').focus({ preventScroll: true });
+    if (navigator.vibrate && coarse) try { navigator.vibrate(40); } catch (er) {}
+  }
+  const wait = S.pl.filter(p => p.wait);
+  $('watchers').hidden = !wait.length;
+  $('watchers').textContent = wait.length ? 'Joining the next battle: ' + wait.map(p => p.name).join(', ') : '';
+  tick();
+}
+function flash(t) {
+  const f = $('ans-fb'); f.textContent = t;
+  const fm = $('ans-form'); fm.classList.remove('shake'); void fm.offsetWidth; fm.classList.add('shake');
+}
+function tick() {
+  if (!S || S.phase !== 'play') return;
+  const now = performance.now(), pausing = now < clock.pause;
+  const left = Math.max(0, (clock.ends - now) / 1000), full = S.set.secs;
+  const frac = pausing ? 1 : Math.min(1, left / full);
+  $('secs').textContent = pausing ? '' : Math.ceil(left);
+  $('secs').classList.toggle('low', !pausing && left <= 3);
+  $('tfill').style.transform = 'scaleX(' + frac + ')';
+  $('timer').classList.toggle('low', !pausing && left <= 3);
+  const ring = document.querySelector('.seat.cur .ring circle');
+  if (ring) ring.style.strokeDashoffset = (100 - frac * 100).toFixed(1);
+  $('tball').classList.toggle('hot', !pausing && left <= 3 && left > 0 && !reduced);
+}
+(function loop() { tick(); requestAnimationFrame(loop); })();
+window.addEventListener('resize', () => { if (S && S.phase === 'play') renderMatch(S); });
+
+$('ans-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!S || S.phase !== 'play') return;
+  const inp = $('ans'), text = inp.value.trim(); if (!text) return;
+  const m = S.m;
+  if (m.turn !== ME) return flash('Hold on, it\'s ' + nameOf(m.turn) + '\'s turn.');
+  if (performance.now() < clock.pause) return flash('Get ready, the prompt just changed.');
+  const P = PROMPTS[m.p], j = judge(text, P);
+  if (j.ok) {
+    const s = m.said.find(x => x[0] === j.id);
+    if (s) flash(ENT[j.id].n + ' was already said' + (s[1] === ME ? ' by you.' : ' by ' + nameOf(s[1]) + '.'));
+    else { inp.value = ''; $('ans-fb').textContent = ''; }
+  } else flash(j.msg);
+  if (role === 'host') act(ME, text); else room.send({ t: 'ans', text });
+  inp.select();
+});
+function renderOver(fresh) {
+  const w = pl(S.win);
+  $('win-av').innerHTML = w ? avatar(w) : '';
+  $('win-name').textContent = w ? (w.id === ME ? 'You win!' : w.name) : 'No one';
+  const ranked = S.pl.filter(p => !p.wait).sort((a, b) => (a.id === S.win ? -1 : b.id === S.win ? 1 : 0) || (b.out - a.out) || (b.pts - a.pts));
+  $('stand').innerHTML = ranked.map((p, i) => '<li><span class="pl">' + (i + 1) + '</span>' + avatar(p) + '<span class="who">' + esc(p.name) + (p.id === ME ? ' (you)' : '') +
+    '<small>' + (p.id === S.win ? 'Winner' : p.left ? 'Left the battle' : 'Caught') + ' · ' + p.ans + (p.ans === 1 ? ' answer' : ' answers') + '</small></span>' +
+    '<span class="spts">' + p.pts + '<small>points</small></span></li>').join('');
+  $('again-btn').hidden = role !== 'host';
+  $('over-wait').hidden = role === 'host';
+  if (fresh) setTimeout(() => burst($('win-av'), 4), 300);
+}
+
+// ---------------- entry & wiring ----------------
+const codeIn = $('code-in');
+codeIn.addEventListener('input', () => { const c = cleanCode(codeIn.value); if (codeIn.value !== c) codeIn.value = c; });
+$('join-form').addEventListener('submit', e => { e.preventDefault(); join(codeIn.value); });
+$('create-btn').addEventListener('click', create);
+$('name').addEventListener('change', () => localStorage.setItem(NAME_KEY, cleanName($('name').value)));
+$('copy-btn').addEventListener('click', async () => {
+  const u = new URL(location.href); u.search = ''; u.searchParams.set('r', S.code);
+  if (params.get('broker')) u.searchParams.set('broker', params.get('broker'));
+  try { await navigator.clipboard.writeText(u.href); $('copy-btn').textContent = 'Link copied'; } catch (e) { $('copy-btn').textContent = u.href; }
+  setTimeout(() => { $('copy-btn').textContent = 'Copy invite link'; }, 1800);
+});
+if (navigator.share && coarse) {
+  $('share-btn').hidden = false;
+  $('share-btn').addEventListener('click', () => { const u = new URL(location.href); u.search = '?r=' + S.code; navigator.share({ title: 'ditto.io Battle Royal', text: 'Join my Battle Royal room: ' + S.code, url: u.href }).catch(() => {}); });
+}
+const leaveRoom = btn => {
+  if (role === 'host' && S && S.pl.filter(p => !p.left).length > 1 && btn.dataset.sure !== '1') {
+    btn.dataset.sure = '1'; const was = btn.textContent; btn.textContent = 'Close the room for everyone?';
+    setTimeout(() => { btn.dataset.sure = ''; btn.textContent = was; }, 3500); return;
+  }
+  btn.dataset.sure = ''; btn.textContent = 'Leave room';
+  outOfRoom('');
+};
+for (const id of ['leave-btn', 'leave2-btn', 'leave3-btn']) $(id).addEventListener('click', e => leaveRoom(e.currentTarget));
+window.addEventListener('pagehide', () => { if (room && role === 'guest') room.send({ t: 'drop' }); });
+$('help-btn').addEventListener('click', () => { const d = $('dlg-help'); if (!d.open) d.showModal(); });
+$('dlg-help').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === e.currentTarget) e.currentTarget.close(); });
+
+// reload-safe: a tab that reloads mid-room rejoins as the same trainer (hosts resume hosting)
+async function resume() {
+  let sess = null; try { sess = JSON.parse(sessionStorage.getItem(SESS) || 'null'); } catch (e) {}
+  const want = cleanCode(params.get('r'));
+  if (sess && sess.code === want) {
+    entryFb('Rejoining room ' + sess.code + '…', true);
+    if (sess.role === 'host') {
+      try { H = JSON.parse(sessionStorage.getItem('br.H') || 'null'); } catch (e) {}
+      if (H) {
+        H.recent = H.recent || [];
+        try { room = await new Room(sess.code, 'host', ME).open(sess.broker); role = 'host'; wire(); entryFb(''); for (const p of H.pl) p.seen = Date.now(); if (H.m) H.m.ends = Math.max(H.m.ends, Date.now() + 5000); return cast(); }
+        catch (e) { H = null; }
+      }
+    } else { const name = $('name').value; if (cleanName(name)) return join(sess.code); }
+    entryFb('');
+  }
+  if (want) { codeIn.value = want; entryFb(cleanName($('name').value) ? 'Tap Join to enter room ' + want + '.' : 'Pick a name, then tap Join to enter room ' + want + '.', true); }
+}
+loadData(() => {
+  $('create-btn').disabled = false; $('join-btn').disabled = false;
+  resume();
+}, () => entryFb('Couldn\'t load the Pokédex. Reload to try again.'), sessionStorage.getItem('br.dv') ? 'data.js?v=' + sessionStorage.getItem('br.dv') : 'data.js');
+}
+</script>
+</body>
+</html>

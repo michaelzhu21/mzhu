@@ -9,6 +9,18 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 - After each answer you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Shiny, and a scrolling list of every accepted answer, each labelled with its ball. Search the list, or show one rarity at a time (each filter shows how many answers it holds).
 - Leaving mid-set keeps your place (the daily clock keeps running). **Stats** are kept separately for the Daily Encounter and the Safari Zone, in your browser only.
 
+## Battle Royal
+
+A multiplayer mode on its own page (`battle.html`, linked from the home header). Up to 8 trainers sit around one table and share one prompt.
+
+- **Rooms:** one trainer creates a room and gets a 4-character code (letters and digits, no look-alikes such as O/0 or I/1). Others type the code to join, or open the invite link the host can copy or share.
+- **Turns:** on your turn, name an accepted answer before your clock runs out. An answer already said on this prompt doesn't count, and you can keep trying until time is up. Answers score the same points as in solo play.
+- **Lives:** running out of time costs a life; at 0 you're caught and watch the rest of the match. After someone is caught, the prompt changes once every remaining trainer has had one more turn.
+- **Bonus lives:** every so many points earns a life back (the host sets the amount, or turns it off).
+- **Host settings:** room size (2 to 8), seconds per turn, starting lives, and points per bonus life. The last trainer standing wins.
+
+Rooms run without a game server: the host's browser keeps the match, and messages pass through a free public MQTT relay (EMQX, with HiveMQ and Mosquitto as fallbacks). The host needs to keep their tab open, and reloading the page rejoins the same room. Names and answers travel through that public relay, so don't use anything private as a name.
+
 ## Rarity
 
 Each prompt's answers are ranked from most to least likely for a typical fan to say:
@@ -27,7 +39,12 @@ Each prompt's answers are ranked from most to least likely for a typical fan to 
 
 ## Play
 
-Open `index.html` in a browser, or serve the folder from any static host. It needs `data.js` beside it.
+Serve the folder from any static host (or open `index.html` directly). Files:
+
+- `index.html`: Daily Encounter and Safari Zone.
+- `battle.html`: Battle Royal. `net.js` holds its rooms and the relay client.
+- `core.js` and `site.css`: the answer judge, rarity tiers, biomes and styles both pages share.
+- `data.js`: every prompt and answer (generated, see below).
 
 ## Rebuilding the data
 
@@ -41,6 +58,6 @@ cd build && npm install && npm run fetch
 node build.js --report
 ```
 
-The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families4.js is the newest batch) and `build/lib/world.js`.
+The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families8.js is the newest batch) and `build/lib/world.js`.
 
 A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company.
