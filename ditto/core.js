@@ -27,9 +27,6 @@ function keepInView(input, top) {
 }
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
-// the crossfade between pages can be cut short by the browser (a fast second tap, say); that's fine, so don't report it
-for (const ev of ['pageswap', 'pagereveal']) addEventListener(ev, e => { const vt = e.viewTransition; if (vt) for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p && p.catch(() => {}); });
-
 // keeps the game files on the device after the first visit, so later visits open at once and offline
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 

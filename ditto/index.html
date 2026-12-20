@@ -22,6 +22,10 @@
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=7f8cc722">
 <link rel="preload" href="data.js?v=1dd23b47" as="script">
+<script>
+// a crossfade between pages that the browser cuts short (a quick second tap or back) is fine: don't report it
+addEventListener('unhandledrejection', e => { const r = e.reason; if (r instanceof DOMException && /transition/i.test(r.message)) e.preventDefault(); });
+</script>
 <script type="speculationrules">{"prefetch":[{"urls":["battle.html"],"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -146,7 +150,7 @@
   </div>
 </dialog>
 
-<script src="core.js?v=7b5210f4"></script>
+<script src="core.js?v=31e6a4e7"></script>
 <script>
 {
 // ---------------- run constants ----------------
