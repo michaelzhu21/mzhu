@@ -107,6 +107,8 @@ a.logo{color:inherit;text-decoration:none}
 .turn .form input{min-height:54px;font-size:19px}
 .turn .form .btn{min-height:54px}
 .turn .form .btn[aria-disabled=true]{opacity:.5}
+.turn .form.queued input{border-color:#2fa86a;box-shadow:0 0 0 4px rgba(47,168,106,.18)}
+.turn .fb.ok{color:light-dark(#1d7f4e,#6fdca4)}
 .turn .fb{margin-top:8px}
 .tries{margin:6px 0 0;color:var(--mut);font-size:14.5px}
 .saidbox h3{font:700 15px Figtree,sans-serif;margin:0 0 8px;color:var(--mut)}
@@ -253,7 +255,7 @@ a.logo{color:inherit;text-decoration:none}
   <div class="db">
     <ul class="rules">
       <li>One player creates a room and shares its 4-character code. Up to 8 trainers can join.</li>
-      <li>Everyone gets the same prompt. On your turn, name an answer that fits before your time runs out.</li>
+      <li>Everyone gets the same prompt. On your turn, name an answer that fits before your time runs out. You can type ahead: press Enter early and your answer goes the moment your turn starts.</li>
       <li>No repeats: once an answer is said, it's gone for the rest of that prompt. Wrong guesses only cost time.</li>
       <li>Run out of time and you lose a life. Lose every life and you're caught, out of the battle.</li>
       <li>After someone is caught, everyone left gets one more turn, then a new prompt comes in.</li>
@@ -595,6 +597,7 @@ function renderMatch(prev) {
     $('m-n').textContent = 'Prompt ' + m.n;
     const pe = $('m-prompt'); pe.innerHTML = nobr(P.t); pe.className = 'prompt' + (P.t.length > 110 ? ' xlong' : P.t.length > 70 ? ' long' : '');
     $('m-hint').textContent = P.h; saidSeen = -1;
+    if (queued && queued.n !== m.n) unqueue('The prompt changed, so your answer wasn\'t sent.');
     const card = document.querySelector('.pcard'); card.classList.remove('shake'); if (prev && prev.m) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = 'rise .45s var(--ease) both'; }
   }
   $('m-sw').hidden = m.sw == null;
@@ -653,7 +656,7 @@ function renderMatch(prev) {
   $('ans-btn').setAttribute('aria-disabled', String(!myTurn));
   const last = m.last;
   const status = !me || me.wait ? 'You\'ll join the next battle.' : me.out ? (me.left ? 'You left this battle.' : 'You were caught. Watch the rest!') : '';
-  $('tries').textContent = last && last.p === m.turn && last.p !== ME ? '✕ ' + last.x + ' · ' + last.msg : status || (!myTurn ? 'Type ahead, then send it when your turn comes.' : '');
+  $('tries').textContent = last && last.p === m.turn && last.p !== ME ? '✕ ' + last.x + ' · ' + last.msg : status || (!myTurn ? 'Type ahead and press Enter: it goes the moment your turn starts.' : '');
   if (last && last.p === ME && last.q !== flash.q) { flash.q = last.q; flash(last.msg); }
   if (myTurn && (!prev || !prev.m || prev.m.turn !== ME)) {
     $('ans-fb').textContent = '';
@@ -680,7 +683,7 @@ function catchAt(id, t) {
   if (seat) { bloom(seat, t); if (t >= 3) burst(seat, t); }
 }
 function flash(t) {
-  const f = $('ans-fb'); f.textContent = t;
+  const f = $('ans-fb'); f.textContent = t; f.classList.remove('ok');
   const fm = $('ans-form'); fm.classList.remove('shake'); void fm.offsetWidth; fm.classList.add('shake');
 }
 // The countdown bar runs as one CSS transition per turn (on the compositor). The ring around the
@@ -708,6 +711,10 @@ function tick() {
   $('secs').classList.toggle('low', low);
   $('timer').classList.toggle('low', low);
   $('tball').classList.toggle('hot', low && left > 0 && !reduced);
+  if (queued && S.m.turn === ME && !pausing) {
+    if (queued.n !== S.m.n) unqueue('');
+    else { const text = queued.text; unqueue(''); send(text); }
+  }
   const ring = document.querySelector('.seat.cur .ring circle');
   if (ring) { const off = String(pausing ? 0 : Math.round(100 - Math.min(1, left / S.set.secs) * 100)); if (ring._off !== off) { ring._off = off; ring.style.strokeDashoffset = off; } }
 }
@@ -716,18 +723,38 @@ window.addEventListener('resize', () => { if (S && S.phase === 'play') renderMat
 
 // on phones, tapping "Say it" keeps focus (and the keyboard) on the answer box
 $('ans-btn').addEventListener('pointerdown', e => { if (coarse) e.preventDefault(); });
+// An answer typed before your turn is checked at once; if it's good it waits and goes the moment
+// your turn starts (it's dropped if you change the text or the prompt changes).
+let queued = null;
+const dupMsg = (id, s) => ENT[id].n + ' was already said' + (s[1] === ME ? ' by you.' : ' by ' + nameOf(s[1]) + '.');
+function unqueue(msg) { if (!queued) return; queued = null; $('ans-form').classList.remove('queued'); $('ans-fb').classList.remove('ok'); if (msg != null) $('ans-fb').textContent = msg; }
 $('ans-form').addEventListener('submit', e => {
   e.preventDefault();
   if (!S || S.phase !== 'play') return;
   const inp = $('ans'), text = inp.value.trim(); if (!text) return;
-  const m = S.m;
-  if (m.turn !== ME) return flash('Hold on, it\'s ' + nameOf(m.turn) + '\'s turn.');
-  if (performance.now() < clock.pause) return flash('Get ready, the prompt just changed.');
+  const m = S.m, me = pl(ME);
+  if (!me || me.out || me.wait) return;
+  if (m.turn !== ME || performance.now() < clock.pause) {
+    const j = judge(text, PROMPTS[m.p]);
+    if (!j.ok) return flash(j.msg);
+    const s = m.said.find(x => x[0] === j.id);
+    if (s) return flash(dupMsg(j.id, s));
+    queued = { text, n: m.n };
+    $('ans-form').classList.add('queued');
+    $('ans-fb').textContent = ENT[j.id].n + (m.turn === ME ? ' is ready: it goes when the clock starts.' : ' is ready: it goes the moment your turn starts.');
+    $('ans-fb').classList.add('ok');
+    return;
+  }
+  send(text);
+});
+$('ans').addEventListener('input', () => { if (queued && $('ans').value.trim() !== queued.text) unqueue(''); });
+function send(text) {
+  const inp = $('ans'), m = S.m;
   if (pending && performance.now() - pending.at < 2500) return;
   const P = PROMPTS[m.p], j = judge(text, P);
   if (j.ok) {
     const s = m.said.find(x => x[0] === j.id);
-    if (s) flash(ENT[j.id].n + ' was already said' + (s[1] === ME ? ' by you.' : ' by ' + nameOf(s[1]) + '.'));
+    if (s) flash(dupMsg(j.id, s));
     else {
       inp.value = ''; $('ans-fb').textContent = '';
       if (role === 'guest') {
@@ -740,7 +767,7 @@ $('ans-form').addEventListener('submit', e => {
   } else flash(j.msg);
   if (role === 'host') act(ME, text); else room.send({ t: 'ans', text });
   inp.select();
-});
+}
 function renderOver(fresh) {
   const w = pl(S.win);
   $('win-av').innerHTML = w ? avatar(w) : '';

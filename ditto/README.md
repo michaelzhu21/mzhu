@@ -14,10 +14,10 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 A multiplayer mode on its own page (`battle.html`, linked from the home header). Up to 8 trainers sit around one table and share one prompt.
 
 - **Rooms:** one trainer creates a room and gets a 4-character code (letters and digits, no look-alikes such as O/0 or I/1). Others type the code to join, or open the invite link the host can copy or share.
-- **Turns:** on your turn, name an accepted answer before your clock runs out. An answer already said on this prompt doesn't count, and you can keep trying until time is up. Answers score the same points as in solo play.
+- **Turns:** on your turn, name an accepted answer before your clock runs out. An answer already said on this prompt doesn't count, and you can keep trying until time is up. Answers score the same points as in solo play. You can type ahead: an answer entered before your turn is checked right away and sent the moment your turn starts.
 - **Lives:** running out of time costs a life; at 0 you're caught and watch the rest of the match. After someone is caught, the prompt changes once every remaining trainer has had one more turn.
 - **Bonus lives:** every so many points earns a life back (the host sets the amount, or turns it off).
-- **Host settings:** room size (2 to 8), seconds per turn, starting lives, and points per bonus life. The last trainer standing wins.
+- **Host settings:** room size (2 to 8), seconds per turn, starting lives, and points per bonus life. The last trainer standing wins, and the host can start a rematch straight from the results.
 
 Rooms run without a game server: the host's browser keeps the match, and messages pass through a free public MQTT relay (EMQX, with HiveMQ and Mosquitto as fallbacks). The host needs to keep their tab open, and reloading the page rejoins the same room. Names and answers travel through that public relay, so don't use anything private as a name.
 

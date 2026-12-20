@@ -470,6 +470,8 @@ function showResults(run, fresh) {
   setSky(score, true);
   const sc = $('d-score'); sc.dataset.v = fresh ? 0 : score; sc.textContent = fresh ? 0 : score;
   if (fresh) {
+    // with a keyboard, Enter on the results goes straight to the next set (or copies the daily result)
+    if (!coarse) setTimeout(() => { if (view === 'done' && !document.querySelector('dialog[open]')) $('primary-btn').focus({ preventScroll: true }); }, 450);
     setTimeout(() => countTo(sc, score, 900), 150);
     const top = Math.max(-1, ...res.map(r => r.tier));
     if (run.best || top === 4) setTimeout(() => burst(sc.parentNode, run.best ? 4 : top), 1050);
