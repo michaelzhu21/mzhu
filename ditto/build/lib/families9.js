@@ -44,3 +44,13 @@ fam('learns-both-2', () => [
     ids: D.species.filter(s => s.learn.has(a) && s.learn.has(b)).map(sp),
     score: i => { const s = E.list[i].ref; let x = 0; if (iconic.has(s.name)) x += 10; if (s.types.includes(A.type)) x += 3; if (s.types.includes(B.type)) x += 3; return pop(i) + x; } };
 }).filter(Boolean));
+
+// Places and people by first letter: towns, landmarks and characters from the games and anime.
+// Every group has well-known answers on both sides (Saffron City and Misty, Pallet Town and Brock…).
+fam('world-letters', () => {
+  const pool = E.list.map((e, i) => ({ e, i })).filter(x => x.e.k === 'l' || x.e.k === 'c');
+  return [['S', 'C', 'M'], ['P', 'A', 'B'], ['G', 'L', 'R', 'T'], ['D', 'F', 'H', 'K', 'V', 'W']].map(cs => ({
+    cat: 'world', text: 'Name a place or character that starts with ' + or(cs),
+    hint: 'Towns, cities, landmarks and people from the games or anime all count, but not numbered routes. Go by the full name: Professor Oak starts with P, Mt. Moon with M.',
+    ids: pool.filter(x => cs.includes(letters(x.e.n)[0])).map(x => x.i), score: pop, max: 900 }));
+});
