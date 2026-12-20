@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=1bae170d">
+<link rel="stylesheet" href="site.css?v=f45c2292">
 <link rel="preload" href="data.js?v=155c3540" as="script">
 </head>
 <body>
@@ -61,7 +61,7 @@
           <p class="hint" id="p-hint"></p>
           <div id="ask-ui">
             <form class="form" id="guess-form" autocomplete="off">
-              <input id="guess" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Type an answer" aria-label="Your answer">
+              <input id="guess" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Your answer" aria-label="Your answer">
               <button class="btn go" type="submit">Submit</button>
             </form>
             <div class="under">
@@ -107,7 +107,7 @@
       <p class="fine">Stats are kept in this browser.</p>
     </div>
   </section>
-  <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" enterkeyhint="next">
+  <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
   <div class="loading" id="loading">Loading the Pokédex…</div>
 </main>
 
@@ -133,7 +133,7 @@
   </div>
 </dialog>
 
-<script src="core.js?v=ea557b08"></script>
+<script src="core.js?v=e25a36a9"></script>
 <script>
 {
 // ---------------- run constants ----------------
@@ -293,7 +293,7 @@ function ask() {
   $('p-text').innerHTML = nobr(p.t);
   $('p-text').classList.toggle('long', p.t.length > 70 && p.t.length <= 120);
   $('p-text').classList.toggle('xlong', p.t.length > 120);
-  $('p-hint').textContent = p.h; $('p-hint').hidden = false;
+  $('p-hint').innerHTML = nobr(p.h); $('p-hint').hidden = false;
   $('fb').textContent = '';
   $('res-ui').hidden = true; $('res-ui').innerHTML = '';
   $('ask-ui').hidden = false;

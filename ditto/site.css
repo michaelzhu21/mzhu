@@ -356,4 +356,8 @@ dialog.closing::backdrop{animation:fade .17s ease reverse both}
   .drow{grid-template-columns:118px minmax(0,1fr) 36px}
   .legend div{font-size:12px}
 }
+@media (max-width:380px){
+  .form input{padding:10px 14px;font-size:18px}
+  .form .btn{padding:8px 14px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

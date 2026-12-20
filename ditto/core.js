@@ -17,7 +17,8 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 // iOS only opens the keyboard for focus inside a tap: hold it open on a hidden field until the answer box appears
 const primeKeyboard = () => { if (coarse) try { $('kb').focus({ preventScroll: true }); } catch (e) {} };
 const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
-const nobr = s => esc(s).replace(/[^\s(]+-[^\s,)]+/g, '<span class="nw">$&</span>');
+// keeps hyphenated words whole, and a dangling "Normal- or" on one line
+const nobr = s => esc(s).replace(/[^\s(]+-[^\s,)]+/g, '<span class="nw">$&</span>').replace(/([^\s>]+-) (or|and|to|nor) /g, '<span class="nw">$1 $2</span> ');
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
 // keeps the game files on the device after the first visit, so later visits open at once and offline
@@ -325,7 +326,7 @@ function answerBrowser(pd, p, mine) {
   const mixed = new Set(all.map(x => KIND_TAG[ENT[x.id].k])).size > 1;
   pd.insertAdjacentHTML('beforeend',
     '<div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>' +
-    '<input type="search" placeholder="Search all ' + n + ' answers" aria-label="Search the answers for this prompt" autocomplete="off" spellcheck="false"></div>' +
+    '<input type="search" placeholder="Search all ' + n + ' answers" aria-label="Search the answers for this prompt" autocomplete="off" autocorrect="off" spellcheck="false"></div>' +
     '<div class="tf" role="group" aria-label="Show one rarity">' +
     '<button type="button" aria-pressed="true" data-t="-1" aria-label="All rarities, ' + n + ' answers"><span class="all">All</span><b>' + n + '</b></button>' +
     TIERS.map((T, t) => '<button type="button" aria-pressed="false" data-t="' + t + '" style="--tc:' + T.hex + '" title="' + T.name + '" aria-label="' + T.name + ', ' + counts[t] + (counts[t] === 1 ? ' answer' : ' answers') + '">' + icon(t) + '<b>' + counts[t] + '</b></button>').join('') +
