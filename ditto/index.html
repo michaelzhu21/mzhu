@@ -503,7 +503,7 @@ function showResults(run, fresh) {
   const badge = $('d-badge');
   badge.hidden = !(run.best || sh);
   badge.textContent = run.best ? 'New best!' + (sh ? ' · ' + sh + ' Shiny' : '') : sh + ' Shiny find' + (sh > 1 ? 's' : '');
-  $('primary-btn').textContent = run.mode === 'daily' ? 'Copy result' : 'Next set';
+  $('primary-btn').textContent = run.mode === 'daily' ? (navigator.share && coarse ? 'Share result' : 'Copy result') : 'Next set';
   $('toast').textContent = '';
   $('d-rows').innerHTML = res.map((r, k) => {
     const T = r.tier >= 0 ? TIERS[r.tier] : null;
@@ -548,6 +548,8 @@ function shareText(run) {
 $('primary-btn').addEventListener('click', async () => {
   if (shownRun.mode !== 'daily') { G = null; primeKeyboard(); return startSafari(); }
   const t = $('toast'); clearTimeout(t.byeT); t.classList.remove('bye'); t.textContent = '';
+  // phones get the share sheet; a cancelled share is just that
+  if (navigator.share && coarse) { try { return await navigator.share({ text: shareText(shownRun) }); } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(shareText(shownRun)); t.classList.remove('long'); t.textContent = 'Copied'; }
   catch (e) { t.classList.add('long'); t.textContent = shareText(shownRun); } // no clipboard: show the text to copy by hand
   if (!t.classList.contains('long')) t.byeT = setTimeout(() => { t.classList.add('bye'); t.byeT = setTimeout(() => { t.textContent = ''; t.classList.remove('bye'); }, 220); }, 2600);
