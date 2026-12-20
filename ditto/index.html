@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=f45c2292">
+<link rel="stylesheet" href="site.css?v=0d1b696c">
 <link rel="preload" href="data.js?v=155c3540" as="script">
 </head>
 <body>
@@ -133,7 +133,7 @@
   </div>
 </dialog>
 
-<script src="core.js?v=e25a36a9"></script>
+<script src="core.js?v=7b8ca576"></script>
 <script>
 {
 // ---------------- run constants ----------------
@@ -318,6 +318,7 @@ function ask() {
     f.style.transition = 'transform ' + Math.round(left * 1000) + 'ms linear,background .3s'; f.style.transform = 'scaleX(0)';
     run(); tick = setInterval(run, 100);
   } else { $('timer').classList.add('spent'); $('secs').hidden = true; }
+  keepInView(inp, $('p-text'));
   setTimeout(() => { if (G && G.phase === 'ask') inp.focus(); }, 40);
 }
 function run() {

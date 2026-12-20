@@ -19,6 +19,12 @@ const primeKeyboard = () => { if (coarse) try { $('kb').focus({ preventScroll: t
 const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
 // keeps hyphenated words whole, and a dangling "Normal- or" on one line
 const nobr = s => esc(s).replace(/[^\s(]+-[^\s,)]+/g, '<span class="nw">$&</span>').replace(/([^\s>]+-) (or|and|to|nor) /g, '<span class="nw">$1 $2</span> ');
+// When a phone's keyboard comes up, the browser scrolls the answer box into view. This widens the
+// box's scroll margin up to the prompt, so the prompt stays on screen above the keyboard too.
+function keepInView(input, top) {
+  const d = input.getBoundingClientRect().top - top.getBoundingClientRect().top + 10;
+  input.style.scrollMarginTop = top.offsetParent ? Math.max(0, Math.min(Math.round(d), 230)) + 'px' : '';
+}
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 
 // keeps the game files on the device after the first visit, so later visits open at once and offline
