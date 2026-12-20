@@ -348,9 +348,22 @@ function newPlayer(id, name) {
   while (H.pl.some(p => p.name.toLowerCase() === n.toLowerCase())) n = base.slice(0, 12) + ' ' + k++;
   return { id, name: n, c, lives: 0, pts: 0, bank: 0, out: 0, ans: 0, wait: false, away: false, left: false, seen: Date.now() };
 }
+// Two copies of the game can share a room when they have the same entities and every prompt the host
+// can deal, in the same order: the host sends a key for each, and deals only from its own prompts.
+// (A build that only stores the data differently, or adds prompts at the end, still plays with older ones.)
+const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+let entKey = null; const promptKeys = new Map();
+const ekey = () => entKey || (entKey = fnv(ENT.map(e => e.k + e.n).join('|')));
+const pkey = n => { if (!promptKeys.has(n)) promptKeys.set(n, fnv(PROMPTS.slice(0, n).map(p => p.t + '#' + p.poke).join('|'))); return promptKeys.get(n); };
+// 0: can play; 1: this copy is older than the room's; 2: the room's host is on an older copy
+function versus(s) {
+  if (!s.ek) return !s.dv || s.dv === DATA.built ? 0 : 2;
+  if (s.np > PROMPTS.length) return 1;
+  return s.ek === ekey() && s.pk === pkey(s.np) ? 0 : 2;
+}
 function hostInit(code) {
   const prefs = JSON.parse(localStorage.getItem('ditto.br.set') || 'null') || {};
-  H = { code, host: ME, ep: 0, dv: DATA.built, phase: 'lobby', set: Object.assign({}, DEF, prefs), pl: [], m: null, win: null, q: 0, out: 0 };
+  H = { code, host: ME, ep: 0, dv: DATA.built, ek: ekey(), np: PROMPTS.length, pk: pkey(PROMPTS.length), phase: 'lobby', set: Object.assign({}, DEF, prefs), pl: [], m: null, win: null, q: 0, out: 0 };
   H.pl.push(newPlayer(ME, $('name').value));
   H.recent = [];
 }
@@ -387,7 +400,7 @@ function leave(id) {
   dirty();
 }
 function pickPrompt() {
-  const pool = PROMPTS.filter(p => p.ease >= 25 && !H.recent.includes(p.i));
+  const pool = PROMPTS.filter(p => p.i < (H.np || PROMPTS.length) && p.ease >= 25 && !H.recent.includes(p.i));
   const p = pool[Math.floor(Math.random() * pool.length)];
   H.recent.push(p.i); if (H.recent.length > 300) H.recent.shift();
   return p.i;
@@ -548,7 +561,9 @@ function guestMsg(msg) {
     case 'st':
       if (!msg.s || !newerHost(msg)) return;
       goneAt = 0; banner('');
-      if (msg.s.dv && msg.s.dv !== DATA.built) { sessionStorage.setItem('br.dv', msg.s.dv); return outOfRoom('This room is on a newer version of the game. Reload the page, then join again.', true); }
+      { const vs = versus(msg.s);
+        if (vs === 1) { sessionStorage.setItem('br.dv', msg.s.dv); return outOfRoom('This room is on a newer version of the game. Reload the page, then join again.', true); }
+        if (vs === 2) return outOfRoom('The host is on an older version of the game. Ask them to reload the page and open a new room.'); }
       if (!msg.s.pl.some(p => p.id === ME)) return outOfRoom('You were removed from the room.');
       apply(msg.s, msg.now); break;
     case 'rej': pending = null; flash(msg.msg); break;
