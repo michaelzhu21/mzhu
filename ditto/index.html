@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ditto.io</title>
-<meta name="description" content="Pokémon trivia where every prompt has hundreds of right answers. The rarer yours, the better the catch: Poké Ball up to Master Ball, and one Shiny per prompt.">
+<meta name="description" content="Pokémon trivia where every prompt has hundreds of right answers. The rarer yours, the better the catch: Poké Ball up to Master Ball, and only one answer per prompt earns the Master Ball.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,17 +12,19 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ditto.io">
 <meta property="og:title" content="ditto.io">
-<meta property="og:description" content="Pokémon trivia where every prompt has hundreds of right answers. The rarer yours, the better the catch: Poké Ball up to Master Ball, and one Shiny per prompt.">
+<meta property="og:description" content="Pokémon trivia where every prompt has hundreds of right answers. The rarer yours, the better the catch: Poké Ball up to Master Ball, and only one answer per prompt earns the Master Ball.">
 <meta property="og:image" content="https://michaelzhu21.github.io/ditto.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, with one Shiny answer per prompt. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a scenic backdrop: as a run's score climbs, the scene travels from a grassy route through a pine forest, the coast, a crystal cave, desert dunes, snowy peaks and a volcano to ruins above the clouds, each with a few small moving touches such as falling leaves, fireflies, gulls, snowflakes, embers and stars; each catch sends one soft glow out from the ball. A rare-answer game in the vein of Krillion.">
+<meta name="claude:search" content="ditto.io is a Pokémon trivia game where every prompt has hundreds of right answers and rarer answers score more, from Poké Ball up to Master Ball, which only one answer per prompt earns. Play the Daily Encounter or endless Safari Zone practice sets, each seven timed prompts on types, matchups, moves, learnsets, stats, Pokédex facts, Abilities, items, places and characters. Soft rounded cards over a scenic backdrop: as a run's score climbs, the scene travels from a grassy route through a pine forest, the coast, a crystal cave, desert dunes, snowy peaks and a volcano to ruins above the clouds, each with a few small moving touches such as falling leaves, fireflies, gulls, snowflakes, embers and stars; after each answer, a small creature stands in for it and the ball it earned is thrown at it. A rare-answer game in the vein of Krillion.">
 <link rel="preload" href="fonts/outfit-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=ad343312">
-<link rel="preload" href="data.js?v=4f8fe6c8" as="script">
+<link rel="stylesheet" href="site.css?v=b935c771">
+<link rel="preload" href="data.js?v=1abbf47f" as="script">
 <script>
+// animations on, off, or up to the player (core.js explains), set before anything is drawn
+{ let m = null; try { m = localStorage.getItem('ditto.motion'); } catch (e) {} document.documentElement.dataset.motion = m || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ask' : 'on'); }
 // a crossfade between pages that the browser cuts short (a quick second tap or back) is fine: don't report it
 addEventListener('unhandledrejection', e => { const r = e.reason; if (r instanceof DOMException && /transition/i.test(r.message)) e.preventDefault(); });
 </script>
@@ -58,8 +60,9 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
         <span class="go" aria-hidden="true">›</span>
       </button>
       <div class="row-links"><button class="link" id="filters-btn">Safari filters</button></div>
+      <div class="mo-note"><span>Animations are off because this device asks for less motion.</span><button class="tg" data-mo="on">Turn on</button></div>
       <div class="legend" id="legend"></div>
-      <p class="legend-note">Every prompt hides exactly one Shiny.</p>
+      <p class="legend-note">Only one answer per prompt earns the Master Ball.</p>
     </div>
   </section>
 
@@ -134,8 +137,9 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
     <p>Every prompt has hundreds of right answers: Pokémon, moves, Abilities, items, places or people. Type one before the timer runs out. Wrong guesses only cost time, and small typos are forgiven.</p>
     <p>The rarer your answer, the better the catch:</p>
     <div id="help-tiers"></div>
-    <p>Each prompt has exactly one Shiny: its single rarest answer. After a set you can look through every answer and check any other you were thinking of.</p>
+    <p>Only one answer per prompt earns the Master Ball: the single rarest. After a set you can look through every answer and check any other you were thinking of.</p>
     <p><b>Daily Encounter</b> is one set a day, the same for everyone. <b>Safari Zone</b> is endless practice, one set at a time. <b>Elite 4</b> is multiplayer: open a room, share its code, and take turns on one prompt until only one trainer is left.</p>
+    <div class="mo"><span>Animations<small>Tap the screen to skip a catch.</small></span><div role="group" aria-label="Animations"><button class="tg" data-mo="on" aria-pressed="true">On</button><button class="tg" data-mo="off" aria-pressed="false">Off</button></div></div>
     <p class="fine">A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company. Data from Pokémon Showdown and PokeAPI.</p>
   </div>
 </dialog>
@@ -150,7 +154,8 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
   </div>
 </dialog>
 
-<script src="core.js?v=31e6a4e7"></script>
+<script src="core.js?v=d096e57c"></script>
+<script src="catch.js?v=06829d66"></script>
 <script>
 {
 // ---------------- run constants ----------------
@@ -257,6 +262,7 @@ function safariSet() {
 let G = null, tick = null, deadline = 0, busy = false, view = 'home';
 
 function show(id) {
+  if (playing && id !== 's-play') hurry(); // leaving mid-catch
   view = id.slice(2); document.body.dataset.view = view;
   if (id === 's-home' || id === 's-stats') setSky(0);
   const was = document.querySelector('.screen.on'), now = $(id);
@@ -396,9 +402,9 @@ function resolve(id, timeout) {
 }
 
 // waits in the reveal; a tap on the card or Enter skips the rest of them
-let skipWait = null;
+let skipWait = null, playing = null; // playing: the catch on screen
 const wait = ms => G.hurry || reduced ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, ms); skipWait = () => { clearTimeout(t); r(); }; });
-function hurry() { if (G && G.phase === 'reveal' && busy && !G.hurry) { G.hurry = true; if (skipWait) skipWait(); } }
+function hurry() { if (G && G.phase === 'reveal' && busy && !G.hurry) { G.hurry = true; if (skipWait) skipWait(); if (playing) playing.skip(); } }
 async function reveal(r) {
   G.hurry = false; G.revealStart = performance.now(); $('kb').value = '';
   // phones keep the keyboard up (its Next key moves on); elsewhere the answer box lets go of focus
@@ -407,18 +413,27 @@ async function reveal(r) {
   await wait(140);
   $('ask-ui').classList.remove('out'); $('p-hint').classList.remove('out');
   $('ask-ui').hidden = true; $('p-hint').hidden = true;
-  const last = G.at + 1 >= G.list.length;
+  const last = G.at + 1 >= G.list.length, mine = G;
   const box = $('res-ui');
-  box.innerHTML = '<div class="catch"><div class="bw" id="bw">' + ball(r.tier >= 0 ? 'plain' : 'miss') + '</div><div id="rtxt"></div></div>' +
+  box.innerHTML = '<div class="catch"><div class="bw" id="bw">' + ball(r.tier) + '</div><div id="rtxt"></div></div>' +
     '<div class="next" id="next-row" hidden><button class="btn go" id="next-btn">' + (last ? 'See results' : 'Next prompt') + '</button></div>';
-  box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+  box.hidden = false; box.classList.remove('in');
   const bw = $('bw');
-  if (r.tier >= 0) { bw.classList.add('wob'); await wait(560); }
-  bw.classList.remove('wob');
-  bw.innerHTML = ball(r.tier); bw.classList.add('done');
+  if (r.tier >= 0 && !reduced && !G.hurry) {
+    document.body.classList.add('catching');
+    playing = catchScene(ENT[BYNAME.get(r.k + '|' + r.n)], r.tier, () => {
+      document.body.classList.remove('catching');
+      const c = bw.getBoundingClientRect();
+      return { x: c.left + c.width / 2, y: c.top + c.height / 2, size: c.width };
+    });
+    await playing.done;
+    playing = null; document.body.classList.remove('catching');
+    if (G !== mine) return;
+  } else { void box.offsetWidth; box.classList.add('in'); }
+  bw.classList.add('done');
   const T = r.tier >= 0 ? TIERS[r.tier] : null;
   $('rtxt').innerHTML = T
-    ? '<div class="tname' + (r.tier === 4 ? ' sh' : '') + '" style="--c:' + T.c + '">' + T.name + (r.tier === 4 ? '!' : '') + '<span class="pts">+' + T.pts + '</span></div><p class="said">You said <b>' + esc(r.n) + '</b></p>'
+    ? '<div class="tname" style="--c:' + T.c + '">' + T.name + '<span class="pts">+' + T.pts + '</span></div><p class="said">You said <b>' + esc(r.n) + '</b></p>'
     : '<div class="tname miss">' + (r.timeout ? 'Time\'s up' : 'It got away') + '<span class="pts">+0</span></div><p class="said">Every answer is on the results screen.</p>';
   $('rtxt').classList.add('in');
   if (T) {
@@ -429,7 +444,7 @@ async function reveal(r) {
     bloom(bw, r.tier);
     const was = +document.body.dataset.sky || 0;
     if (setSky(total(G.results), true) > was && !reduced) { const b = $('score-box'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl'); }
-    const plus = document.createElement('span'); plus.className = 'plus'; plus.style.setProperty('--c', r.tier === 4 ? TIERS[4].hex : T.hex); plus.textContent = '+' + T.pts;
+    const plus = document.createElement('span'); plus.className = 'plus'; plus.style.setProperty('--c', T.hex); plus.textContent = '+' + T.pts;
     $('score-box').appendChild(plus); setTimeout(() => plus.remove(), 1000);
   }
   renderPips(G.at);
@@ -505,9 +520,9 @@ function showResults(run, fresh) {
   const avg = res.length ? score / res.length : 0;
   $('d-verdict').textContent = VERDICT.find(v => avg >= v[0])[1];
   const sh = res.filter(r => r.tier === 4).length;
-  const badge = $('d-badge');
+  const badge = $('d-badge'), mb = sh === 1 ? 'Master Ball catch' : sh + ' Master Balls';
   badge.hidden = !(run.best || sh);
-  badge.textContent = run.best ? 'New best!' + (sh ? ' · ' + sh + ' Shiny' : '') : sh + ' Shiny find' + (sh > 1 ? 's' : '');
+  badge.textContent = run.best ? 'New best!' + (sh ? ' · ' + mb : '') : mb;
   $('primary-btn').textContent = run.mode === 'daily' ? (navigator.share && coarse ? 'Share result' : 'Copy result') : 'Next set';
   $('toast').textContent = '';
   $('d-rows').innerHTML = res.map((r, k) => {
@@ -541,7 +556,7 @@ $('d-rows').addEventListener('toggle', e => {
   const rank = id != null && p.rank.has(id) ? p.rank.get(id) + 1 : null;
   const rk = rank == null ? n + ' answers fit.' : rank === 1 ? 'The most common of ' + n + ' answers.' : rank === n ? 'The single rarest of ' + n + ' answers.' : 'The ' + ord(rank) + ' most common of ' + n + ' answers.';
   pd.innerHTML = '<p class="rk">' + rk + '</p><div class="cols"><div class="col"><h4>' + ball(0) + 'Most common</h4><p>' + p.ids.slice(0, counts[0]).map(i => esc(ENT[i].n)).join(', ') + '</p></div>' +
-    '<div class="col"><h4>' + ball(4) + 'The Shiny</h4><p>' + esc(ENT[p.ids[n - 1]].n) + '</p></div></div>';
+    '<div class="col"><h4>' + ball(4) + 'The Master Ball</h4><p>' + esc(ENT[p.ids[n - 1]].n) + '</p></div></div>';
   answerBrowser(pd, p, id);
 }, true);
 function shareText(run) {
@@ -602,20 +617,20 @@ function renderStats() {
     const st = streaks(), recs = st.keys.map(k => store.daily[k]);
     if (!recs.length) { $('st-body').innerHTML = '<p class="empty">Finish a Daily Encounter to start your stats.</p>'; return; }
     const scores = recs.map(r => r.score || 0);
-    tiles = [[recs.length, 'Played'], [st.cur, 'Streak'], [st.best, 'Best streak'], [Math.max(...scores), 'Best'], [Math.round(scores.reduce((a, b) => a + b, 0) / scores.length), 'Average'], [recs.reduce((a, r) => a + r.results.filter(x => x.tier === 4).length, 0), 'Shinies']];
+    tiles = [[recs.length, 'Played'], [st.cur, 'Streak'], [st.best, 'Best streak'], [Math.max(...scores), 'Best'], [Math.round(scores.reduce((a, b) => a + b, 0) / scores.length), 'Average'], [recs.reduce((a, r) => a + r.results.filter(x => x.tier === 4).length, 0), 'Master Balls']];
     tiers = [0, 0, 0, 0, 0, 0]; for (const r of recs) for (const x of r.results) tiers[x.tier >= 0 ? x.tier : 5]++;
     uniq = new Set(recs.flatMap(r => r.results.filter(x => x.n).map(x => x.n))).size;
   } else {
     const pr = store.practice;
     if (!pr.sets && !pr.tiers.some(Boolean)) { $('st-body').innerHTML = '<p class="empty">Finish a Safari Zone set to start your stats.</p>'; return; }
-    tiles = [[pr.sets, 'Sets'], [pr.best, 'Best set'], [pr.sets ? Math.round(pr.pts / pr.sets) : 0, 'Average'], [pr.tiers[4], 'Shinies'], [pr.tiers[3], 'Master Balls'], [pr.tiers.slice(0, 5).reduce((a, b) => a + b, 0), 'Catches']];
+    tiles = [[pr.sets, 'Sets'], [pr.best, 'Best set'], [pr.sets ? Math.round(pr.pts / pr.sets) : 0, 'Average'], [pr.tiers[4], 'Master Balls'], [pr.tiers[3], 'Dusk Balls'], [pr.tiers.slice(0, 5).reduce((a, b) => a + b, 0), 'Catches']];
     tiers = pr.tiers;
     uniq = (pr.caught || []).length;
   }
   const max = Math.max(1, ...tiers);
   $('st-body').innerHTML = '<div class="tiles">' + tiles.map(([v, l]) => '<div><b>' + v + '</b><span>' + l + '</span></div>').join('') + '</div>' +
     (uniq ? '<p class="dexline"><b>' + uniq + '</b> different answer' + (uniq === 1 ? '' : 's') + ' caught</p>' : '') +
-    '<div class="dist"><h3>Catches by ball</h3>' + TIERS.map((t, i) => '<div class="drow"><span class="nm">' + ball(i) + t.name + '</span><i class="' + (i === 4 ? 'sh' : '') + '" style="--c:' + t.c + ';width:' + Math.max(1.5, tiers[i] / max * 100) + '%"></i><em>' + tiers[i] + '</em></div>').join('') +
+    '<div class="dist"><h3>Catches by ball</h3>' + TIERS.map((t, i) => '<div class="drow"><span class="nm">' + ball(i) + t.name + '</span><i style="--c:' + t.c + ';width:' + Math.max(1.5, tiers[i] / max * 100) + '%"></i><em>' + tiers[i] + '</em></div>').join('') +
     '<div class="drow"><span class="nm">' + ball(-1) + 'Got away</span><i style="--c:var(--miss);width:' + Math.max(1.5, tiers[5] / max * 100) + '%"></i><em>' + tiers[5] + '</em></div></div>';
 }
 $('tab-daily').addEventListener('click', () => { statTab = 'daily'; renderStats(); });
@@ -676,6 +691,7 @@ $('home2-btn').addEventListener('click', goHome);
 $('guess-form').addEventListener('submit', submit);
 $('skip-btn').addEventListener('click', () => { if (G && G.phase === 'ask' && !busy) resolve(null, false); });
 $('card').addEventListener('pointerdown', () => { if (view === 'play') hurry(); });
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.cs.big')) { e.preventDefault(); hurry(); } });
 // on phones, tapping Submit or Skip shouldn't pull focus off the answer box (the keyboard would drop and come back)
 for (const b of [$('guess-form').querySelector('button'), $('skip-btn')]) b.addEventListener('pointerdown', e => { if (coarse) e.preventDefault(); });
 document.addEventListener('keydown', e => {

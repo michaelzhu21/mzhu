@@ -91,30 +91,30 @@ for (const c of kept) {
   famStats[c.fam].kept++;
 }
 
-// ---------- pick each prompt's Shiny ----------
-// The Shiny is one of the rarest answers, spread out so no single deep cut is the
-// Shiny everywhere. Prompts with the fewest rare candidates choose first.
-// A prompt that was in the last build keeps its Shiny (when that answer is still in it),
+// ---------- pick each prompt's Master Ball answer ----------
+// It is one of the rarest answers, spread out so no single deep cut is the
+// Master Ball everywhere. Prompts with the fewest rare candidates choose first.
+// A prompt that was in the last build keeps its Master Ball (when that answer is still in it),
 // so adding prompts doesn't reshuffle answers players have already seen.
-const prevShiny = new Map();
+const prevTop = new Map();
 try {
   const box = {};
   new Function('window', fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8'))(box);
-  for (const p of box.DITTO.p) { const ids = IDS.decode(p[4], box.DITTO.v, p[7]); const e = box.DITTO.e[ids[ids.length - 1]]; prevShiny.set(p[0], e[0] + '|' + e[1]); }
+  for (const p of box.DITTO.p) { const ids = IDS.decode(p[4], box.DITTO.v, p[7]); const e = box.DITTO.e[ids[ids.length - 1]]; prevTop.set(p[0], e[0] + '|' + e[1]); }
 } catch (e) { /* first build */ }
 const entByKey = new Map(E.list.map((e, i) => [e.k + '|' + e.n, i]));
 // Only while it's still one of the rarest answers (bottom quarter); otherwise pick again.
-const pinnedShiny = c => { const id = entByKey.get(prevShiny.get(c.text)); const r = id == null ? -1 : c.ids.indexOf(id); return r >= Math.floor(c.ids.length * 0.75) ? id : null; };
-const shinyCount = new Map();
+const pinnedTop = c => { const id = entByKey.get(prevTop.get(c.text)); const r = id == null ? -1 : c.ids.indexOf(id); return r >= Math.floor(c.ids.length * 0.75) ? id : null; };
+const topCount = new Map();
 const order = final.map((c, k) => k).sort((a, b) => final[a].ids.length - final[b].ids.length || hash(final[a].text) - hash(final[b].text));
-order.sort((a, b) => (pinnedShiny(final[a]) == null) - (pinnedShiny(final[b]) == null));
+order.sort((a, b) => (pinnedTop(final[a]) == null) - (pinnedTop(final[b]) == null));
 let pinnedN = 0;
 for (const k of order) {
   const c = final[k], n = c.ids.length;
-  const pin = pinnedShiny(c);
+  const pin = pinnedTop(c);
   if (pin != null) {
     c.ids = c.ids.filter(i => i !== pin).concat(pin);
-    shinyCount.set(pin, (shinyCount.get(pin) || 0) + 1); pinnedN++;
+    topCount.set(pin, (topCount.get(pin) || 0) + 1); pinnedN++;
     continue;
   }
   const K = Math.max(12, Math.round(n * 0.08));
@@ -123,13 +123,13 @@ for (const k of order) {
   const pool = plain.length ? plain.slice(-K) : c.ids.slice(n - K);
   let best = null, bestKey = Infinity;
   for (const id of pool) {
-    const key = (shinyCount.get(id) || 0) * 1e10 + hash(c.text + '#' + id);
+    const key = (topCount.get(id) || 0) * 1e10 + hash(c.text + '#' + id);
     if (key < bestKey) { bestKey = key; best = id; }
   }
   c.ids = c.ids.filter(i => i !== best).concat(best);
-  shinyCount.set(best, (shinyCount.get(best) || 0) + 1);
+  topCount.set(best, (topCount.get(best) || 0) + 1);
 }
-console.log('kept Shiny', pinnedN, 'distinct shinies', shinyCount.size, 'max reuse', Math.max(...shinyCount.values()));
+console.log('kept Master Ball', pinnedN, 'distinct ones', topCount.size, 'max reuse', Math.max(...topCount.values()));
 
 // ---------- output ----------
 const used = new Set(); for (const c of final) for (const i of c.ids) used.add(i);
@@ -168,7 +168,11 @@ for (const p of prompts) if (p[1] < 0) throw new Error('bad category for ' + p[0
 const built = new Date().toISOString().slice(0, 10) + '.' + crypto.createHash('sha1').update(JSON.stringify([ents, prompts])).digest('hex').slice(0, 6);
 // o: every entity id, most famous first; the game lists the answers inside a tier in this order
 const fame = E.list.map((e, i) => i).sort((a, b) => E.list[b].pop - E.list[a].pop || (E.list[a].n < E.list[b].n ? -1 : E.list[a].n > E.list[b].n ? 1 : a - b));
-const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), p: prompts }) + ';\n';
+// s: each Pokémon's body shape and main color, one letter each, for the creature in the catch (catch.js has the same lists)
+const SHAPES = ['ball', 'squiggle', 'fish', 'arms', 'blob', 'upright', 'legs', 'quadruped', 'wings', 'tentacles', 'heads', 'humanoid', 'bug-wings', 'armor'];
+const DEX = ['Red', 'Blue', 'Yellow', 'Green', 'Black', 'Brown', 'Purple', 'Gray', 'White', 'Pink'];
+const looks = E.list.filter(e => e.k === 'p').map(e => [SHAPES.indexOf(e.ref.shape), DEX.indexOf(e.ref.color)].map(i => { if (i < 0) throw new Error('no look for ' + e.n); return String.fromCharCode(97 + i); }).join('')).join('');
+const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), s: looks, p: prompts }) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'data.js'), out);
 
 console.log('candidates', cands.length, 'kept', final.length, 'dupes', dupes, 'entities', ents.length, 'bytes', out.length);
@@ -180,7 +184,7 @@ console.log('answers: min', sizes[0], 'median', sizes[sizes.length >> 1], 'max',
 if (REPORT) {
   const lines = final.map(c => {
     const n = c.ids.length; const nm = i => E.list[i].n;
-    return `[${c.fam}] ${c.text} (${n})\n   common: ${c.ids.slice(0, 3).map(nm).join(', ')}\n   uncommon: ${c.ids.slice(3, 9).map(nm).join(', ')}…\n   shiny: ${nm(c.ids[n - 1])}`;
+    return `[${c.fam}] ${c.text} (${n})\n   common: ${c.ids.slice(0, 3).map(nm).join(', ')}\n   uncommon: ${c.ids.slice(3, 9).map(nm).join(', ')}…\n   master: ${nm(c.ids[n - 1])}`;
   });
   fs.writeFileSync(path.join(__dirname, 'cache', 'report.txt'), lines.join('\n'));
   console.log('wrote cache/report.txt');

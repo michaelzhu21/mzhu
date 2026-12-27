@@ -6,7 +6,8 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 
 - **Daily Encounter:** 7 prompts, 25 seconds each (a few more for long prompts), the same for everyone on a given day; a new set arrives at local midnight. Type answers until one fits or the clock runs out. Wrong or unrecognized answers cost nothing but time. The best possible score is 700.
 - **Safari Zone:** endless practice in sets of 7. Optional filters for topic, generation and timer (25 s, 45 s or off).
-- After each answer you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Shiny, and a scrolling list of every accepted answer, each labelled with its ball. Search the list, or show one rarity at a time (each filter shows how many answers it holds).
+- After each answer, a small creature stands in for it and the ball it earned is thrown at it: it opens, takes the creature in, drops, wobbles and clicks shut. Common catches are over sooner, and a tap, Enter or typing on skips it.
+- After that you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Master Ball answer, and a scrolling list of every accepted answer, each labelled with its ball. Search the list, or show one rarity at a time (each filter shows how many answers it holds).
 - Leaving mid-set keeps your place (the daily clock keeps running). **Stats** are kept separately for the Daily Encounter and the Safari Zone, in your browser only.
 
 ## Elite 4
@@ -21,6 +22,10 @@ A multiplayer mode on its own page (`battle.html`, linked from the home header).
 
 Rooms run without a game server: the host's browser keeps the match, and messages pass through a free public MQTT relay (EMQX, with HiveMQ and Mosquitto as fallbacks). Reloading the page rejoins the same room. If the host drops out (the relay reports them gone, or nothing comes from them for 9 seconds while everyone else's link works), the next trainer in the room takes over as host where the match stands, and a host who comes back rejoins as a trainer. Each guest also nudges the host when a turn's clock runs out, so a host tab in the background, whose timers the browser slows, doesn't stall the match. Copies of the game from different deploys can share a room as long as the guest has every prompt the host can deal; otherwise whoever is out of date is told to reload. Names and answers travel through that public relay, so don't use anything private as a name.
 
+## Animations
+
+They follow the device's reduced-motion setting unless the player chooses: **How to play** has an On/Off switch on both pages, and the home page offers to turn them on when the device has them off. The choice is kept in the browser.
+
 ## Rarity
 
 Each prompt's answers are ranked from most to least likely for a typical fan to say:
@@ -30,8 +35,8 @@ Each prompt's answers are ranked from most to least likely for a typical fan to 
 | Poké Ball | 10 | The household names at the top: usually 2 to 9, set per prompt |
 | Great Ball | 30 | Next 20% |
 | Ultra Ball | 60 | Next 35% |
-| Master Ball | 85 | The rest, bar one |
-| Shiny | 100 | Exactly one: the rarest answer |
+| Dusk Ball | 85 | The rest, bar one |
+| Master Ball | 100 | Exactly one: the rarest answer |
 
 ## Prompts
 
@@ -43,6 +48,7 @@ Serve the folder from any static host (or open `index.html` directly). Files:
 
 - `index.html`: Daily Encounter and Safari Zone.
 - `battle.html`: Elite 4. `net.js` holds its rooms and the relay client.
+- `catch.js`: the catch animation, full screen in solo and on the table in Elite 4. The creatures are original drawings: one per body shape, in the Pokémon's main color, and one for each other kind of answer.
 - `core.js` and `site.css`: the answer judge, rarity tiers, biomes and styles both pages share.
 - `data.js`: every prompt and answer (generated, see below).
 - `404.html`: what GitHub Pages shows for an address that doesn't exist, with links back into the game.
@@ -63,14 +69,14 @@ cd build && npm install && npm run fetch
 node build.js --report
 ```
 
-Then stamp the pages, so browsers fetch the changed files instead of cached ones (run this after editing any page, `site.css`, `core.js` or `net.js` too):
+Then stamp the pages, so browsers fetch the changed files instead of cached ones (run this after editing any page, `site.css`, `core.js`, `catch.js` or `net.js` too):
 
 ```bash
 node stamp.js
 ```
 
-The report goes to `build/cache/report.txt`: each prompt with its top answers and its Shiny. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families9.js is the newest batch) and `build/lib/world.js`. Add new prompts in a new family at the end of the newest batch file, so they come after every existing prompt in `data.js`: the Daily Encounter deals each slot from a fixed order and puts later prompts at the end of its cycle (`DAILY_BASE` in `index.html`), which keeps days already dealt unchanged.
+The report goes to `build/cache/report.txt`: each prompt with its top answers and its Master Ball answer. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families9.js is the newest batch) and `build/lib/world.js`. Add new prompts in a new family at the end of the newest batch file, so they come after every existing prompt in `data.js`: the Daily Encounter deals each slot from a fixed order and puts later prompts at the end of its cycle (`DAILY_BASE` in `index.html`), which keeps days already dealt unchanged.
 
-`data.js` stores each prompt's Poké Ball answers in order, its Great, Ultra and Master Ball answers as three sorted sets (gaps between ids), and its Shiny (`build/lib/ids.js`). Tiers, and so scores, are exact; inside a tier the game lists answers by overall fame (`DITTO.o`). This keeps the gzipped file near 315 KB.
+`data.js` stores each prompt's Poké Ball answers in order, its Great, Ultra and Dusk Ball answers as three sorted sets (gaps between ids), and its Master Ball answer (`build/lib/ids.js`). `DITTO.s` holds each Pokémon's body shape and main color for the catch. Tiers, and so scores, are exact; inside a tier the game lists answers by overall fame (`DITTO.o`). This keeps the gzipped file near 315 KB.
 
 A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company.

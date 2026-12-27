@@ -2,8 +2,8 @@
 // so JSON never escapes it; a plain id is two characters (92 x 92 = 8464 ids).
 //
 // v3 (current) stores what the game scores, not the exact order: the Poké Ball answers in rank
-// order, then the Great, Ultra and Master Ball answers as three sets, then the Shiny.
-//   <2 chars per Poké Ball id> <set> ' ' <set> ' ' <set> ' ' <2-char Shiny id>
+// order, then the Great, Ultra and Dusk Ball answers as three sets, then the Master Ball.
+//   <2 chars per Poké Ball id> <set> ' ' <set> ' ' <set> ' ' <2-char Master Ball id>
 // A set is its ids in ascending order, each written as the gap from the one before (id - prev - 1)
 // in base 46: characters 0-45 end a number, 46-91 carry a higher digit. Sorted gaps are small and
 // repetitive, which roughly halves the gzipped file. The game lists each set by the global fame
@@ -14,7 +14,7 @@ const N = A.length, AT = new Map(A.map((ch, k) => [ch, k])), B = N >> 1;
 function encode(ids) {
   return ids.map(i => { if (i >= N * N) throw new Error('id too large for the 2-character code: ' + i); return A[Math.floor(i / N)] + A[i % N]; }).join('');
 }
-// the same tiers as core.js: Poké Ball count set per prompt, one Shiny, the rest split 20 / 35 / 45 by rank
+// the same tiers as core.js: Poké Ball count set per prompt, one Master Ball, the rest split 20 / 35 / 45 by rank
 function tierOf(rank, n, k) {
   if (rank < k) return 0;
   if (rank === n - 1) return 4;

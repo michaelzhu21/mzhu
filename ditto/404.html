@@ -6,8 +6,10 @@
 <title>Page not found · ditto.io</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" data-href="site.css?v=ad343312">
+<link rel="stylesheet" data-href="site.css?v=b935c771">
 <script>
+// animations on, off, or up to the player (core.js explains), set before anything is drawn
+{ let m = null; try { m = localStorage.getItem('ditto.motion'); } catch (e) {} document.documentElement.dataset.motion = m || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ask' : 'on'); }
 // GitHub Pages shows this page for any missing address, however deep, so the page's files load from the
 // site's root (set here, before they're requested: plain relative links would point under the missing path)
 {
@@ -17,7 +19,7 @@
 addEventListener('unhandledrejection', e => { const r = e.reason; if (r instanceof DOMException && /transition/i.test(r.message)) e.preventDefault(); });
 </script>
 </head>
-<body data-src="core.js?v=31e6a4e7">
+<body data-src="core.js?v=d096e57c">
 <div class="sky" id="sky" aria-hidden="true"></div>
 <header>
   <div class="bar">

@@ -5,14 +5,25 @@ const TIERS = [
   { name: 'Poké Ball', pts: 10, c: 'var(--t0)', hex: '#ec4a52', emo: '🔴' },
   { name: 'Great Ball', pts: 30, c: 'var(--t1)', hex: '#3a7ff0', emo: '🔵' },
   { name: 'Ultra Ball', pts: 60, c: 'var(--t2)', hex: '#e8a400', emo: '🟡' },
-  { name: 'Master Ball', pts: 85, c: 'var(--t3)', hex: '#8c4ef0', emo: '🟣' },
-  { name: 'Shiny', pts: 100, c: 'var(--t3)', hex: '#ff6fd0', emo: '✨' },
+  { name: 'Dusk Ball', pts: 85, c: 'var(--t3)', hex: '#1f9d62', emo: '🟢' },
+  { name: 'Master Ball', pts: 100, c: 'var(--t4)', hex: '#8c4ef0', emo: '🟣' },
 ];
 const CAT_LABEL = { types: 'Types', matchups: 'Matchups', learnsets: 'Learnsets', moves: 'Moves', stats: 'Stats & size', pokedex: 'Pokédex', names: 'Names', abilities: 'Abilities', items: 'Items', world: 'People & places' };
 const KIND_WORD = { p: 'a Pokémon', f: 'a Pokémon', m: 'a move', a: 'an Ability', i: 'an item', l: 'a place', c: 'a character', z: 'a Z-Move or Max Move' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Animations: the player's own choice, or else what the device asks for ('ask': it wants less motion and
+// the player hasn't said otherwise, so the home page offers to turn them on). site.css reads data-motion.
+let reduced = false;
+function setMotion(choice) {
+  try { if (choice) localStorage.setItem('ditto.motion', choice); else choice = localStorage.getItem('ditto.motion'); } catch (e) {}
+  const m = choice || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ask' : 'on');
+  document.documentElement.dataset.motion = m; reduced = m !== 'on';
+  for (const b of document.querySelectorAll('[data-mo]')) b.setAttribute('aria-pressed', String((b.dataset.mo === 'on') === !reduced));
+}
+setMotion();
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => setMotion());
+document.addEventListener('click', e => { const b = e.target.closest('[data-mo]'); if (b) setMotion(b.dataset.mo); });
 const coarse = matchMedia('(pointer: coarse)').matches;
 // iOS only opens the keyboard for focus inside a tap: hold it open on a hidden field until the answer box appears
 const primeKeyboard = () => { if (coarse) try { $('kb').focus({ preventScroll: true }); } catch (e) {} };
@@ -36,6 +47,7 @@ const BALLS = [
   { top: '#ec3342', marks: '' },
   { top: '#3a7ff0', marks: '<path d="M7 14.5 13.5 9.5 15 13z M33 14.5 26.5 9.5 25 13z" fill="#ec3342"/>' },
   { top: '#2b2a3a', marks: '<path d="M11.5 8.5v10M28.5 8.5v10" stroke="#ffc400" stroke-width="3.6" stroke-linecap="round"/>' },
+  { top: '#239a63', marks: '<path d="M12.6 4.2a17.5 17.5 0 0 1 14.8 0L24.6 12.6h-9.2z" fill="#1d2b2a"/><path d="M4.4 15.6 9.2 7.8l4.4 6.4-2.4 4.2z M35.6 15.6 30.8 7.8l-4.4 6.4 2.4 4.2z" fill="#ff8a2b"/>' },
   { top: '#8c4ef0', marks: '<circle cx="11.5" cy="12.5" r="3.2" fill="#ff7ab8"/><circle cx="28.5" cy="12.5" r="3.2" fill="#ff7ab8"/>' },
 ];
 const SPECIAL = {
@@ -43,9 +55,7 @@ const SPECIAL = {
   plain: { top: '#cfd3d9', marks: '' },
   miss: { top: '#aab0b8', marks: '' },
 };
-let gid = 0;
 function ball(t, extra) {
-  if (t === 4) { const g = 'shg' + (++gid); return '<svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf3d"/><stop offset=".5" stop-color="#ff6fd0"/><stop offset="1" stop-color="#5fd6ff"/></linearGradient></defs><path d="M20 1.5C21.6 13 27 18.4 38.5 20 27 21.6 21.6 27 20 38.5 18.4 27 13 21.6 1.5 20 13 18.4 18.4 13 20 1.5Z" fill="url(#' + g + ')" stroke="' + STROKE + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 5.5c.4 2.6 1.4 3.6 4 4-2.6.4-3.6 1.4-4 4-.4-2.6-1.4-3.6-4-4 2.6-.4 3.6-1.4 4-4Z" fill="#ffcf3d" stroke="' + STROKE + '" stroke-width="1.4"/></svg>'; }
   const b = typeof t === 'string' ? SPECIAL[t] : t < 0 ? SPECIAL.miss : BALLS[t];
   return '<svg class="ball' + (extra ? ' ' + extra : '') + '" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="#fff"/><path d="M2.5 20a17.5 17.5 0 0 1 35 0z" fill="' + b.top + '"/>' + b.marks +
     '<path d="M8.6 14.2a12.6 12.6 0 0 1 8.2-7.4" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
@@ -95,8 +105,8 @@ function loadData(done, fail, src) {
 }
 
 // How answers are stored is in build/lib/ids.js. v3: the Poké Ball ids in order, then the Great,
-// Ultra and Master Ball sets as gaps between sorted ids (listed here most famous first, by DATA.o),
-// then the Shiny. v2 was every id in rank order, two characters each; v1 was base 36.
+// Ultra and Dusk Ball sets as gaps between sorted ids (listed here most famous first, by DATA.o),
+// then the Master Ball. v2 was every id in rank order, two characters each; v1 was base 36.
 const ID_AT = new Int16Array(128).fill(-1); { let k = 0; for (let c = 33; c < 127; c++) if (c !== 34 && c !== 92) ID_AT[c] = k++; }
 let FAME = null;
 const id2 = (r, i) => ID_AT[r.charCodeAt(i)] * 92 + ID_AT[r.charCodeAt(i + 1)];
@@ -122,7 +132,7 @@ function ids(p) {
   return p.ids;
 }
 // tiers: the prompt's most common answers are Poké Ball (how many is set per prompt, usually
-// 2 to 9), exactly one Shiny, the rest split 20 / 35 / 45 by rank
+// 2 to 9), exactly one Master Ball, the rest split 20 / 35 / 45 by rank
 function tierOf(rank, n, k) {
   if (rank < k) return 0;
   if (rank === n - 1) return 4;
@@ -353,7 +363,7 @@ function bloom(host, t) {
 // Every accepted answer, most common first, in a scrolling list: search it, or show one rarity.
 const KIND_TAG = { p: 'Pokémon', f: 'Pokémon', m: 'Move', a: 'Ability', i: 'Item', l: 'Place', c: 'Character' };
 const ICON = [];
-const icon = t => t === 4 ? ball(4) : (ICON[t] = ICON[t] || ball(t));
+const icon = t => ICON[t] = ICON[t] || ball(t);
 function answerBrowser(pd, p, mine) {
   const n = p.ids.length, counts = tierCounts(n, p.poke);
   const all = p.ids.map((id, r) => ({ id, r, t: tierOf(r, n, p.poke) }));
@@ -417,7 +427,7 @@ function answerBrowser(pd, p, mine) {
 function burst(host, t) {
   if (reduced) return;
   const n = [0, 6, 9, 12, 16][t];
-  const cols = t === 4 ? ['#ffcf3d', '#ff6fd0', '#5fd6ff'] : [TIERS[t].hex];
+  const cols = t === 4 ? ['#8c4ef0', '#ff7ab8', '#ffcf3d'] : [TIERS[t].hex];
   for (let i = 0; i < n; i++) {
     const s = document.createElement('i');
     s.className = 'spark' + (t === 4 && i % 3 === 0 ? ' st' : '');
