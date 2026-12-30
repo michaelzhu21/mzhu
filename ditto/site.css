@@ -26,6 +26,8 @@ button:active:not(:disabled),summary:active{transform:scale(var(--press,.93));tr
 .btn.go:focus-visible{outline:none;box-shadow:0 0 0 3px var(--solid),0 0 0 5.5px rgba(236,51,66,.45)}
 h1,h2,h3{font-family:var(--hf);line-height:1.06;margin:0;font-weight:700;letter-spacing:-.01em}
 .ball{width:1em;height:1em;display:inline-block;vertical-align:middle;flex:none;color:var(--bk)}
+img.ball{object-fit:contain;user-select:none;-webkit-user-drag:none}
+.ball[data-b=miss]{filter:grayscale(1);opacity:.55}
 
 /* sky: the run travels through eight places as the score climbs; each is layered scenery plus a few small sprites */
 .sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
@@ -384,26 +386,22 @@ dialog.closing::backdrop{animation:fade .17s ease reverse both}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
 
-/* the catch (catch.js): an answer's creature, the ball thrown at it, and the click */
-.fig{display:block;width:100%;height:100%;overflow:visible;stroke:var(--bk);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
-.fig .b{fill:var(--b)}.fig .s{fill:color-mix(in srgb,var(--b) 74%,#2a2840)}.fig .h{fill:color-mix(in srgb,var(--b) 40%,#fff)}.fig .n{fill:none}.fig .sk{fill:#f3c9a4}.fig .k{fill:#f6b23c}
-.fig .o{fill:none;stroke-width:21}.fig .i{fill:none;stroke:var(--b);stroke-width:14.2}.fig .ey{fill:var(--ey,#1b1930);stroke:none}
+/* the catch (catch.js): an answer's sprite, the ball thrown at it, and the click */
 .cs{position:absolute;inset:0;z-index:3;pointer-events:none}
 .cs.big{position:fixed;z-index:4;pointer-events:auto;overflow:hidden;touch-action:manipulation}
 .cs i{position:absolute;display:block}
 .cs-at{position:absolute;width:0;height:0}
 .cs-mon{position:absolute;left:calc(var(--S) * -.5);bottom:0;width:var(--S);height:calc(var(--S) * .94);transform-origin:50% 100%;opacity:0}
 .cs-lit{position:absolute;inset:0;opacity:0}
-.cs-lit .fig *{fill:color-mix(in srgb,var(--tc) 22%,#fff)!important;stroke:color-mix(in srgb,var(--tc) 22%,#fff)!important}
-.cs-lit .fig .n,.cs-lit .fig .o,.cs-lit .fig .i{fill:none!important}
+.cs canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .cs-shade{left:calc(var(--S) * -.42);top:calc(var(--S) * -.06);width:calc(var(--S) * .84);height:calc(var(--S) * .14);border-radius:50%;background:radial-gradient(closest-side,light-dark(rgba(20,10,50,.32),rgba(0,0,0,.6)),transparent);opacity:0}
 .cs-x{position:absolute;left:calc(var(--B) * -.5);top:calc(var(--B) * -.5);width:var(--B);height:var(--B);opacity:0}
 .cs-y,.cs-r{width:100%;height:100%}
 .cs-r{position:relative}
 .cs-r i{inset:0;font-size:var(--B);line-height:0}
 .cs-r .ball{display:block}
-.cb-t{clip-path:inset(0 0 48% 0);transform-origin:6% 52%}
-.cb-b{clip-path:inset(48% 0 0 0)}
+.cb-t{clip-path:inset(0 0 38.8% 0);transform-origin:6% 61%}
+.cb-b{clip-path:inset(61% 0 0 0)}
 .cs-hit{left:calc(var(--S) * -.7);top:calc(var(--S) * -1.2);width:calc(var(--S) * 1.4);height:calc(var(--S) * 1.4);border-radius:50%;background:radial-gradient(closest-side,#fff 30%,color-mix(in srgb,var(--tc) 50%,transparent) 62%,transparent);opacity:0}
 .cs-ring{left:calc(var(--S) * -.75);top:calc(var(--S) * -.95);width:calc(var(--S) * 1.5);height:calc(var(--S) * 1.5);border-radius:50%;border:calc(var(--S) * .045) solid var(--tc);opacity:0}
 .cs-sp{left:-8px;width:16px;height:16px;margin-top:-8px;background:var(--tc);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}

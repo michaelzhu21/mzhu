@@ -19,8 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/outfit-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=b935c771">
-<link rel="preload" href="data.js?v=1abbf47f" as="script">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="site.css?v=740f1741">
+<link rel="preload" href="data.js?v=b6613ada" as="script">
 <style>
 .wrap{max-width:560px;margin:0 auto;display:grid;gap:14px}
 .screen.on .wrap>*{animation:rise .5s var(--ease) backwards}
@@ -312,8 +313,8 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
 <div class="banner" id="banner" role="status" hidden></div>
 <input id="kb" class="kb" type="text" tabindex="-1" aria-hidden="true" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
 
-<script src="core.js?v=d096e57c"></script>
-<script src="catch.js?v=06829d66"></script>
+<script src="core.js?v=57586346"></script>
+<script src="catch.js?v=d889ec28"></script>
 <script src="net.js?v=e1a8bef3"></script>
 <script>
 {
@@ -921,7 +922,7 @@ $('ans-form').addEventListener('submit', e => {
   send(text);
 });
 $('ans').addEventListener('pointerdown', () => { if (PHONE.matches) keepInView($('ans'), $('m-prompt')); else $('ans').style.scrollMarginTop = ''; });
-$('ans').addEventListener('input', () => { if (queued && $('ans').value.trim() !== queued.text) unqueue(''); });
+$('ans').addEventListener('input', () => { if (!reduced && DATA) readyArt($('ans').value); if (queued && $('ans').value.trim() !== queued.text) unqueue(''); });
 function send(text) {
   const inp = $('ans'), m = S.m;
   if (pending && performance.now() - pending.at < 2500) return;

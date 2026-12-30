@@ -42,6 +42,23 @@ const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 // ---------------- balls ----------------
+// The games' own art, from PokeAPI's sprite collection: jsDelivr's copy first, GitHub's if that fails.
+// If neither loads (offline on a first visit), a drawn ball takes its place.
+const SPRITE_HOSTS = ['https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/', 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/'];
+const BALL_FILE = ['poke-ball', 'great-ball', 'ultra-ball', 'dusk-ball', 'master-ball'], BALL_ALT = { safari: 'safari-ball', plain: 'premier-ball', miss: 'premier-ball' };
+const ballKey = t => typeof t === 'number' && t < 0 ? 'miss' : t;
+const ballFile = t => 'items/' + (BALL_ALT[t] || BALL_FILE[t]) + '.png';
+function ball(t) {
+  t = ballKey(t);
+  return '<img class="ball" data-b="' + t + '" alt="" width="40" height="40" draggable="false" crossorigin="anonymous" src="' + SPRITE_HOSTS[0] + ballFile(t).replace('items/', 'items/dream-world/') + '">';
+}
+document.addEventListener('error', e => {
+  const im = e.target; if (!im.dataset || !im.dataset.b) return;
+  if (im.src.startsWith(SPRITE_HOSTS[0])) { im.src = SPRITE_HOSTS[1] + im.src.slice(SPRITE_HOSTS[0].length); return; }
+  const d = document.createElement('div'), b = im.dataset.b; d.innerHTML = drawnBall(/^\d$/.test(b) ? +b : b);
+  if (im.getAttribute('style')) d.firstChild.setAttribute('style', im.getAttribute('style'));
+  im.replaceWith(d.firstChild);
+}, true);
 const STROKE = 'currentColor';
 const BALLS = [
   { top: '#ec3342', marks: '' },
@@ -55,9 +72,9 @@ const SPECIAL = {
   plain: { top: '#cfd3d9', marks: '' },
   miss: { top: '#aab0b8', marks: '' },
 };
-function ball(t, extra) {
+function drawnBall(t) {
   const b = typeof t === 'string' ? SPECIAL[t] : t < 0 ? SPECIAL.miss : BALLS[t];
-  return '<svg class="ball' + (extra ? ' ' + extra : '') + '" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="#fff"/><path d="M2.5 20a17.5 17.5 0 0 1 35 0z" fill="' + b.top + '"/>' + b.marks +
+  return '<svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="#fff"/><path d="M2.5 20a17.5 17.5 0 0 1 35 0z" fill="' + b.top + '"/>' + b.marks +
     '<path d="M8.6 14.2a12.6 12.6 0 0 1 8.2-7.4" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
     '<circle cx="20" cy="20" r="17.5" fill="none" stroke="' + STROKE + '" stroke-width="2"/><path d="M2.5 20h12.2M25.3 20h12.2" stroke="' + STROKE + '" stroke-width="2"/><circle cx="20" cy="20" r="5.3" fill="#fff" stroke="' + STROKE + '" stroke-width="2"/></svg>';
 }

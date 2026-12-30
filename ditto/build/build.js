@@ -168,11 +168,25 @@ for (const p of prompts) if (p[1] < 0) throw new Error('bad category for ' + p[0
 const built = new Date().toISOString().slice(0, 10) + '.' + crypto.createHash('sha1').update(JSON.stringify([ents, prompts])).digest('hex').slice(0, 6);
 // o: every entity id, most famous first; the game lists the answers inside a tier in this order
 const fame = E.list.map((e, i) => i).sort((a, b) => E.list[b].pop - E.list[a].pop || (E.list[a].n < E.list[b].n ? -1 : E.list[a].n > E.list[b].n ? 1 : a - b));
-// s: each Pokémon's body shape and main color, one letter each, for the creature in the catch (catch.js has the same lists)
-const SHAPES = ['ball', 'squiggle', 'fish', 'arms', 'blob', 'upright', 'legs', 'quadruped', 'wings', 'tentacles', 'heads', 'humanoid', 'bug-wings', 'armor'];
-const DEX = ['Red', 'Blue', 'Yellow', 'Green', 'Black', 'Brown', 'Purple', 'Gray', 'White', 'Pink'];
-const looks = E.list.filter(e => e.k === 'p').map(e => [SHAPES.indexOf(e.ref.shape), DEX.indexOf(e.ref.color)].map(i => { if (i < 0) throw new Error('no look for ' + e.n); return String.fromCharCode(97 + i); }).join('')).join('');
-const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), s: looks, p: prompts }) + ';\n';
+// art: which game sprite belongs to each answer (catch.js turns these into addresses), in the order of its kind.
+// lib/art.json has every file by name. Only what the game can't work out itself is shipped: f = forms' PokeAPI ids,
+// i = items (0: the name as a slug, null: no sprite exists), c = trainers (1: the plain name, 0: none),
+// b = the part of each trainer's picture that isn't empty (left, top, right, bottom, a character each; their host doesn't
+// let a page measure it), m = moves' types.
+const ART = require('./lib/art.json');
+const TYPE18 = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
+const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const plain = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+const kind = k => E.list.filter(e => e.k === k);
+const art = {
+  f: kind('f').map(e => ART.forms[e.n] || 0),
+  i: kind('i').map(e => { const f = ART.items[e.n]; return !f ? null : f === slug(e.n) ? 0 : f; }),
+  c: kind('c').map(e => { const f = ART.characters[e.n]; return !f ? 0 : f === plain(e.n) ? 1 : f; }),
+  b: kind('c').map(e => ART.trainerBoxes[ART.characters[e.n] || 'unknown'].map(v => String.fromCharCode(35 + v)).join('')).join('').replace(/\\/g, '~'),
+  m: kind('m').map(e => String.fromCharCode(97 + Math.max(0, TYPE18.indexOf(e.ref.type)))).join(''),
+};
+kind('p').forEach((e, i) => { if (e.ref.num !== i + 1) throw new Error('Pokémon out of Pokédex order: ' + e.n); });
+const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), art, p: prompts }) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'data.js'), out);
 
 console.log('candidates', cands.length, 'kept', final.length, 'dupes', dupes, 'entities', ents.length, 'bytes', out.length);

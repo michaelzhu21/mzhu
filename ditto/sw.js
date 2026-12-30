@@ -3,6 +3,7 @@
 // copy is the fallback when offline or very slow. Files stamped with ?v= (see build/stamp.js) never
 // change, so they come straight from the cache, and older stamps of the same file are dropped.
 const CACHE = 'ditto-1';
+const SPRITES = /^https:\/\/(cdn\.jsdelivr\.net\/gh\/PokeAPI\/sprites|raw\.githubusercontent\.com\/PokeAPI\/sprites|play\.pokemonshowdown\.com\/sprites)[@/]/;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -19,6 +20,8 @@ self.addEventListener('fetch', e => {
     if (url.searchParams.has('v')) return e.respondWith(kept(req, url));
     return;
   }
+  // game sprites never change either
+  if (req.destination === 'image' && SPRITES.test(req.url)) e.respondWith(kept(req));
 });
 
 async function kept(req, url) {

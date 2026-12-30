@@ -6,7 +6,7 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 
 - **Daily Encounter:** 7 prompts, 25 seconds each (a few more for long prompts), the same for everyone on a given day; a new set arrives at local midnight. Type answers until one fits or the clock runs out. Wrong or unrecognized answers cost nothing but time. The best possible score is 700.
 - **Safari Zone:** endless practice in sets of 7. Optional filters for topic, generation and timer (25 s, 45 s or off).
-- After each answer, a small creature stands in for it and the ball it earned is thrown at it: it opens, takes the creature in, drops, wobbles and clicks shut. Common catches are over sooner, and a tap, Enter or typing on skips it.
+- After each answer, its game sprite stands in the scene and the ball it earned is thrown at it: it opens, takes the answer in, drops, wobbles and clicks shut. Common catches are over sooner, and a tap, Enter or typing on skips it.
 - After that you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Master Ball answer, and a scrolling list of every accepted answer, each labelled with its ball. Search the list, or show one rarity at a time (each filter shows how many answers it holds).
 - Leaving mid-set keeps your place (the daily clock keeps running). **Stats** are kept separately for the Daily Encounter and the Safari Zone, in your browser only.
 
@@ -48,7 +48,7 @@ Serve the folder from any static host (or open `index.html` directly). Files:
 
 - `index.html`: Daily Encounter and Safari Zone.
 - `battle.html`: Elite 4. `net.js` holds its rooms and the relay client.
-- `catch.js`: the catch animation, full screen in solo and on the table in Elite 4. The creatures are original drawings: one per body shape, in the Pokémon's main color, and one for each other kind of answer.
+- `catch.js`: the catch animation, full screen in solo and on the table in Elite 4. Sprites load from their hosts when needed and aren't stored in this repo: Pokémon, items and balls from PokeAPI's sprite collection (through jsDelivr, or GitHub if that fails), trainers from Pokémon Showdown. Moves show their type's TM, Abilities an Ability Capsule, places a Town Map, and people without a game sprite a silhouette. If nothing loads, balls are drawn and the throw plays with the name alone.
 - `core.js` and `site.css`: the answer judge, rarity tiers, biomes and styles both pages share.
 - `data.js`: every prompt and answer (generated, see below).
 - `404.html`: what GitHub Pages shows for an address that doesn't exist, with links back into the game.
@@ -77,6 +77,6 @@ node stamp.js
 
 The report goes to `build/cache/report.txt`: each prompt with its top answers and its Master Ball answer. Popularity ratings live in `build/lib/fame.js`; prompt families in `build/lib/families*.js` (families9.js is the newest batch) and `build/lib/world.js`. Add new prompts in a new family at the end of the newest batch file, so they come after every existing prompt in `data.js`: the Daily Encounter deals each slot from a fixed order and puts later prompts at the end of its cycle (`DAILY_BASE` in `index.html`), which keeps days already dealt unchanged.
 
-`data.js` stores each prompt's Poké Ball answers in order, its Great, Ultra and Dusk Ball answers as three sorted sets (gaps between ids), and its Master Ball answer (`build/lib/ids.js`). `DITTO.s` holds each Pokémon's body shape and main color for the catch. Tiers, and so scores, are exact; inside a tier the game lists answers by overall fame (`DITTO.o`). This keeps the gzipped file near 315 KB.
+`data.js` stores each prompt's Poké Ball answers in order, its Great, Ultra and Dusk Ball answers as three sorted sets (gaps between ids), and its Master Ball answer (`build/lib/ids.js`). `DITTO.art` says which sprite belongs to each answer, from `build/lib/art.json`. Tiers, and so scores, are exact; inside a tier the game lists answers by overall fame (`DITTO.o`). This keeps the gzipped file near 315 KB.
 
 A fan-made game, not affiliated with Nintendo, Game Freak or The Pokémon Company.
