@@ -97,6 +97,8 @@ function indexData() {
   });
   KEYS = [...INDEX.keys()];
   PROMPTS.forEach(p => BYTEXT.set(p.t, p.i));
+  // runs saved before a prompt was reworded still find it
+  for (const [t, i] of Object.entries(DATA.was || {})) if (!BYTEXT.has(t)) BYTEXT.set(t, i);
   ENT.forEach((e, i) => { const k = e.k + '|' + e.n; if (!BYNAME.has(k)) BYNAME.set(k, i); });
 }
 // each page names its data file in a preload link, so the download starts with the page

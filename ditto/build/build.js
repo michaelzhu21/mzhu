@@ -16,6 +16,7 @@ require('./lib/families8');
 require('./lib/families9');
 require('./lib/aliases');
 const { families } = require('./lib/families');
+const word = require('./lib/wording');
 
 const MIN = 200, MAX = 650;
 const REPORT = process.argv.includes('--report');
@@ -100,7 +101,9 @@ const prevTop = new Map();
 try {
   const box = {};
   new Function('window', fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8'))(box);
-  for (const p of box.DITTO.p) { const ids = IDS.decode(p[4], box.DITTO.v, p[7]); const e = box.DITTO.e[ids[ids.length - 1]]; prevTop.set(p[0], e[0] + '|' + e[1]); }
+  // a prompt whose wording changed is still found by the text its family gave it
+  const was = Object.fromEntries(Object.entries(box.DITTO.was || {}).map(([k, i]) => [box.DITTO.p[i][0], k]));
+  for (const p of box.DITTO.p) { const ids = IDS.decode(p[4], box.DITTO.v, p[7]); const e = box.DITTO.e[ids[ids.length - 1]]; prevTop.set(was[p[0]] || p[0], e[0] + '|' + e[1]); }
 } catch (e) { /* first build */ }
 const entByKey = new Map(E.list.map((e, i) => [e.k + '|' + e.n, i]));
 // Only while it's still one of the rarest answers (bottom quarter); otherwise pick again.
@@ -157,11 +160,18 @@ function genTags(c) {
 }
 const CATS = ['types', 'matchups', 'learnsets', 'moves', 'stats', 'pokedex', 'names', 'abilities', 'items', 'world'];
 const FAMS = [...new Set(final.map(c => c.fam))];
-const prompts = final.map(c => {
+// c.text stays the family's own text (scores and Master Balls hang on it); lib/wording.js decides what is shown.
+// was: the earlier text of each prompt that reads differently now, so runs saved with it still open.
+const was = {}, shownTexts = new Set();
+const prompts = final.map((c, k) => {
+  const { text, hint } = word(c);
+  if (shownTexts.has(text)) throw new Error('two prompts read the same: ' + text);
+  shownTexts.add(text);
+  if (text !== c.text) was[c.text] = k;
   // ease: how many answers are household names (higher = friendlier prompt), capped at 99
   const ease = Math.min(99, c.ids.filter(i => E.list[i].pop >= 81).length);
   // the answers by tier (lib/ids.js)
-  return [c.text, CATS.indexOf(c.cat), c.hint || '', genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), IDS.encodeTiers(c.ids, c.poke), FAMS.indexOf(c.fam), ease, c.poke];
+  return [text, CATS.indexOf(c.cat), hint, genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), IDS.encodeTiers(c.ids, c.poke), FAMS.indexOf(c.fam), ease, c.poke];
 });
 for (const p of prompts) if (p[1] < 0) throw new Error('bad category for ' + p[0]);
 // built: the day plus a short hash of the content, so two builds on one day still differ
@@ -186,7 +196,7 @@ const art = {
   m: kind('m').map(e => String.fromCharCode(97 + Math.max(0, TYPE18.indexOf(e.ref.type)))).join(''),
 };
 kind('p').forEach((e, i) => { if (e.ref.num !== i + 1) throw new Error('Pokémon out of Pokédex order: ' + e.n); });
-const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), art, p: prompts }) + ';\n';
+const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), art, was, p: prompts }) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'data.js'), out);
 
 console.log('candidates', cands.length, 'kept', final.length, 'dupes', dupes, 'entities', ents.length, 'bytes', out.length);
