@@ -22,7 +22,7 @@
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="site.css?v=740f1741">
-<link rel="preload" href="data.js?v=6af406d5" as="script">
+<link rel="preload" href="data.js?v=02259534" as="script">
 <script>
 // animations on, off, or up to the player (core.js explains), set before anything is drawn
 { let m = null; try { m = localStorage.getItem('ditto.motion'); } catch (e) {} document.documentElement.dataset.motion = m || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'ask' : 'on'); }
@@ -155,7 +155,7 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
   </div>
 </dialog>
 
-<script src="core.js?v=3f488bfa"></script>
+<script src="core.js?v=67bccf4b"></script>
 <script src="catch.js?v=d889ec28"></script>
 <script>
 {
@@ -193,47 +193,18 @@ function boot() {
   restoreView();
   // a mode tapped while the Pokédex was still loading starts now
   if (pending) { const go = pending; pending = null; go === 'daily' ? startDaily() : startSafari(); }
+  // read the rare answers ahead in small steps, so starting a Safari Zone set stays instant
+  let k = 0; const idle = window.requestIdleCallback || (f => setTimeout(f, 60));
+  const step = () => { for (const end = Math.min(k + 100, PROMPTS.length); k < end; k++) rareIds(PROMPTS[k]); if (k < PROMPTS.length) idle(step); };
+  idle(step);
 }
 
 // ---------------- prompt selection ----------------
-const SLOTS = [['types'], ['matchups'], ['learnsets'], ['pokedex'], ['stats'], ['moves'], ['names', 'world', 'items', 'abilities']];
-const DAILY_SKIP = new Set(['shape', 'type-shape', 'dexnum', 'move-names', 'mixed']);
-// Spelling games (first letters, last letters, letters inside) stay in the Safari Zone.
-const SPELLING = /\b(starts? with|starting with|ends? in|the letters? |no letter )|"[A-Z]{2}"/;
-const slotOrder = [];
-// Each slot walks its own fixed shuffle one step per day, dealing prompt families round-robin.
-// The daily order never changes for days already dealt: prompts added after the first DAILY_BASE
-// (new prompts always come after the old ones in the data) join the end of each slot's cycle.
-const DAILY_BASE = 1172;
-function slotList(s) {
-  if (slotOrder[s]) return slotOrder[s];
-  const old = new Map(), add = new Map();
-  for (const p of PROMPTS) {
-    if (!SLOTS[s].includes(p.cat) || p.ease < 10 || DAILY_SKIP.has(DATA.fams[p.fam]) || /Conquest/.test(p.t) || SPELLING.test(p.t)) continue;
-    const fams = p.i < DAILY_BASE ? old : add;
-    if (!fams.has(p.fam)) fams.set(p.fam, []);
-    fams.get(p.fam).push(p.i);
-  }
-  // one shuffled deck per family, dealt round-robin so neighbouring days differ in topic
-  const deal = (fams, seed, fseed) => {
-    const decks = shuffled([...fams.values()].map((a, k) => shuffled(a, fseed + k)), seed);
-    const total = decks.reduce((a, b) => a + b.length, 0), out = [];
-    for (let r = 0; out.length < total; r++) for (const d of decks) if (r < d.length) out.push(d[r]);
-    return out;
-  };
-  return (slotOrder[s] = deal(old, 4242 + s, 7001 + s * 131).concat(deal(add, 5151 + s, 9001 + s * 131)));
-}
+// The daily sets are planned ahead by build/lib/daily.js: DATA.d is 7 prompts a day, two characters each.
 function dailyPrompts(n) {
-  const used = new Set(), famUsed = new Set(), out = [];
-  SLOTS.forEach((cats, s) => {
-    const list = slotList(s);
-    for (let k = 0; k < list.length; k++) {
-      const p = PROMPTS[list[(n + k) % list.length]];
-      if (used.has(p.i) || famUsed.has(p.fam)) continue;
-      used.add(p.i); famUsed.add(p.fam); out.push(p.i); break;
-    }
-  });
-  return out.sort((a, b) => PROMPTS[b].ease - PROMPTS[a].ease);
+  const d = DATA.d, days = d.length / (2 * ROUND), at = (n % days + days) % days * 2 * ROUND, out = [];
+  for (let i = 0; i < ROUND; i++) out.push(id2(d, at + 2 * i));
+  return out;
 }
 const prefs = Object.assign({ cats: Object.keys(CAT_LABEL), gen: 0, timer: 25 }, store.prefs.safari || {});
 function safariPool() {
@@ -247,14 +218,37 @@ function safariSet() {
   let pool = safariPool().filter(p => !todays.has(p.i));
   const freshPool = pool.filter(p => !recent.has(p.t));
   if (freshPool.length >= ROUND) pool = freshPool;
-  // spread a set across topics: one prompt per family, at most two per category, then relax
-  const deck = shuffled(pool, (Math.random() * 2 ** 31) | 0), out = [], fams = new Set(), cats = {};
-  for (const cap of [1, 2, 99]) for (const p of deck) {
-    if (out.length === ROUND) break;
-    if (out.includes(p.i) || (cats[p.cat] || 0) >= cap || (fams.has(p.fam) && cap < 99)) continue;
-    out.push(p.i); fams.add(p.fam); cats[p.cat] = (cats[p.cat] || 0) + 1;
+  return dealSet(pool);
+}
+// A rare answer shouldn't pay again and again in one set, so prompts are picked to share as few Dusk Ball
+// answers as possible: from a few random starting prompts, keep adding the one that repeats the fewest, and
+// play the best set. A set also mixes 3 or 4 Pokémon prompts with moves, items, Abilities, places and people,
+// one prompt per family and at most two per category. When the filters leave too little choice, those give way.
+const kindOf = p => p.cat === 'items' ? 'x' : p.cat === 'world' ? 'w' : { m: 'm', a: 'x' }[ENT[rareIds(p)[0]].k] || 'p';
+function dealSet(pool) {
+  const deck = shuffled(pool, (Math.random() * 2 ** 31) | 0), near = deck.slice(0, 300);
+  let best = [], bestCost = Infinity;
+  for (let t = 0; t < Math.min(8, deck.length); t++) {
+    const seen = new Uint8Array(ENT.length), set = [], kinds = {}, cats = {}, fams = new Set();
+    const room = [{ p: 4, m: 1, x: 1, w: 1 }, { p: 3, m: 2, x: 1, w: 1 }, { p: 4, m: 2, x: 1, w: 0 }, { p: 4, m: 2, x: 0, w: 1 }][Math.floor(Math.random() * 4)];
+    let cost = 0;
+    const add = p => {
+      set.push(p); fams.add(p.fam); cats[p.cat] = (cats[p.cat] || 0) + 1; const k = kindOf(p); kinds[k] = (kinds[k] || 0) + 1;
+      for (const id of rareIds(p)) seen[id] = 1;
+    };
+    add(deck[t]);
+    while (set.length < ROUND && set.length < deck.length) {
+      let pick = null, low = Infinity;
+      for (let loose = 0; loose < 3 && !pick; loose++) for (const p of loose ? deck : near) {
+        if (set.includes(p) || (loose < 2 && fams.has(p.fam)) || (!loose && ((cats[p.cat] || 0) >= 2 || (kinds[kindOf(p)] || 0) >= room[kindOf(p)]))) continue;
+        let n = 0; for (const id of rareIds(p)) n += seen[id];
+        if (n < low) { low = n; pick = p; if (!n) break; }
+      }
+      cost += low; add(pick);
+    }
+    if (cost < bestCost) { bestCost = cost; best = set; }
   }
-  return out.sort((a, b) => PROMPTS[b].ease - PROMPTS[a].ease);
+  return best.sort((a, b) => b.ease - a.ease).map(p => p.i);
 }
 
 // ---------------- runs ----------------
@@ -501,7 +495,7 @@ function finish() {
     const pr = store.practice;
     run.best = pr.sets > 0 && score > pr.best;
     pr.sets++; pr.pts += score; pr.best = Math.max(pr.best, score);
-    pr.recent = pr.recent.concat(G.rec.texts).slice(-400);
+    pr.recent = pr.recent.concat(G.rec.texts).slice(-250);
     pr.cur = null;
   }
   G.phase = 'done';

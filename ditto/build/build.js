@@ -1,5 +1,5 @@
 // Builds ../data.js (window.DITTO) from the families in lib/.
-// Usage: node build.js [--report]
+// Usage: node build.js [--report] [--replan]   (--replan: see lib/daily.js)
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -14,9 +14,11 @@ require('./lib/families6');
 require('./lib/families7');
 require('./lib/families8');
 require('./lib/families9');
+require('./lib/families10');
 require('./lib/aliases');
 const { families } = require('./lib/families');
 const word = require('./lib/wording');
+const planDays = require('./lib/daily');
 
 const MIN = 200, MAX = 650;
 const REPORT = process.argv.includes('--report');
@@ -174,6 +176,8 @@ const prompts = final.map((c, k) => {
   return [text, CATS.indexOf(c.cat), hint, genTags(c).concat((c.tags || []).filter(t => !/^g\d$/.test(t))).join(','), IDS.encodeTiers(c.ids, c.poke), FAMS.indexOf(c.fam), ease, c.poke];
 });
 for (const p of prompts) if (p[1] < 0) throw new Error('bad category for ' + p[0]);
+// d: the Daily Encounter's prompts, 7 a day from its first day on
+const days = planDays(final.map((c, k) => ({ text: c.text, shown: prompts[k][0], cat: c.cat, fam: c.fam, ids: c.ids, poke: c.poke, ease: prompts[k][6] })), i => E.list[i].k, E.list.length, process.argv.includes('--replan'));
 // built: the day plus a short hash of the content, so two builds on one day still differ
 const built = new Date().toISOString().slice(0, 10) + '.' + crypto.createHash('sha1').update(JSON.stringify([ents, prompts])).digest('hex').slice(0, 6);
 // o: every entity id, most famous first; the game lists the answers inside a tier in this order
@@ -196,7 +200,7 @@ const art = {
   m: kind('m').map(e => String.fromCharCode(97 + Math.max(0, TYPE18.indexOf(e.ref.type)))).join(''),
 };
 kind('p').forEach((e, i) => { if (e.ref.num !== i + 1) throw new Error('Pokémon out of Pokédex order: ' + e.n); });
-const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), art, was, p: prompts }) + ';\n';
+const out = 'window.DITTO=' + JSON.stringify({ v: 3, built, cats: CATS, fams: FAMS, e: ents, o: IDS.encode(fame), art, was, d: IDS.encode(days.flat()), p: prompts }) + ';\n';
 fs.writeFileSync(path.join(__dirname, '..', 'data.js'), out);
 
 console.log('candidates', cands.length, 'kept', final.length, 'dupes', dupes, 'entities', ents.length, 'bytes', out.length);

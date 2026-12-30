@@ -150,6 +150,15 @@ function ids(p) {
   }
   return p.ids;
 }
+// just the Dusk Ball and Master Ball answers, read straight from the stored text, so comparing hundreds of prompts is cheap
+function rareIds(p) {
+  if (!p.rare) {
+    const [, , set, top] = p.raw.split(' '), out = [id2(top, 0)];
+    for (let i = 0, prev = -1, hi = 0; i < set.length; i++) { const d = ID_AT[set.charCodeAt(i)]; if (d >= 46) hi = hi * 46 + d - 46; else { prev += hi * 46 + d + 1; out.push(prev); hi = 0; } }
+    p.rare = out;
+  }
+  return p.rare;
+}
 // tiers: the prompt's most common answers are Poké Ball (how many is set per prompt, usually
 // 2 to 9), exactly one Master Ball, the rest split 20 / 35 / 45 by rank
 function tierOf(rank, n, k) {

@@ -36,6 +36,13 @@ const RENAME = {
 
 // ---------- hints: the first rule that matches the family's wording ----------
 const HINTS = [
+  // a stretch of generations plus one more thing (lib/families10.js)
+  [/introduced in Generations? .*that can learn/, 'Any game and any method. The generation is the one the Pokémon first appeared in.'],
+  [/introduced in Generations? .*(weak to|resists)/, 'Go by typing alone. The generation is the one it first appeared in.'],
+  [/introduced in Generations? .*(with a (base|higher|catch)|tall$|weighs)/, t => (/catch/.test(t) ? 'The lower the rate, the harder the catch.' : /tall|weighs/.test(t) ? 'As listed in the Pokédex.' : /total/.test(t) ? 'All six base stats added up.' : /than/.test(t) ? 'Ties don\'t count.' : 'Base stats, not stats at level 100.') + ' Regional forms don\'t count here.'],
+  [/^Name a (dual|single)-type Pokémon introduced/, t => (/dual/.test(t) ? 'Exactly two types.' : 'Exactly one type.') + ' Go by when the species first appeared.'],
+  [/introduced in Generations? .*isn't legendary/, 'Ultra Beasts and Paradox Pokémon don\'t count either.'],
+  [/introduced in Generations? .*evolves or has evolved/, 'The rest of its line can be from any generation.'],
   // prompts with a catch of their own
   [/^Name a signature/, 'A whole evolution line can share it.'],
   [/^Name a Pokémon that isn't legendary/, 'Ultra Beasts and Paradox Pokémon don\'t count either. ' + FORMS],
@@ -43,6 +50,7 @@ const HINTS = [
   [/defensive Ability/, 'It helps the Pokémon take a hit. Hidden Abilities count.'],
   [/shares one typing/, 'It has to be part of a line that evolves.'],
   [/^Name a battle item/, 'Something a Pokémon holds for its effect. Evolution items don\'t count.'],
+  [/^Name a held item or a (medicine|type of ball|Z-Crystal|key item)|^Name a held item, a/, 'Berries, Mega Stones, Plates and Gems don\'t count as held items.'],
   [/^Name a held item or a Berry/, 'No Mega Stones, Z-Crystals, Plates or Gems.'],
   [/^Name a held item or a Mega Stone/, 'No Berries.'],
   [/^Name a key item or story item/, 'Old games count too.'],
@@ -67,7 +75,10 @@ const HINTS = [
   [/doesn't make contact$/, 'The user never touches the target.'],
   [/side effect$/, 'Something can happen on top of the damage.'],
   [/PP( or less)?$/, 'Current PP, before any PP Ups.'],
-  [/^Name a move introduced/, 'Go by the games it first appeared in.'],
+  [/^Name a contact move/, 'The user has to touch the target.'],
+  [/^Name a move that skips/, 'It has no accuracy number at all.'],
+  [/^Name a (physical|special|damaging) move that isn't/, 'It has to deal damage.'],
+  [/^Name a (damaging|physical|status or special|) ?move introduced/, 'Go by the games it first appeared in.'],
   [/^Name a move with a one-word name/, 'A hyphenated name is one word.'],
   [/^Name an? (move|item|Ability) with a two-word name/, 'Exactly two words.'],
   [/^Name a move that was a TM in/, 'The DLC counts.'],
@@ -132,7 +143,8 @@ const HINTS = [
   [/^Name a Pokémon that can have/, 'Hidden Abilities count.'],
   [/three possible Abilities/, 'All three have to be different.'],
   [/^Name an Ability that a Pokémon from/, 'Regional forms of older Pokémon don\'t count.'],
-  [/^Name an Ability that isn't/, 'Go by the games it first appeared in.'],
+  [/^Name an Ability that a/, 'Hidden Abilities count.'],
+  [/^Name an Ability (that isn't|introduced)/, 'Go by the games it first appeared in.'],
   [/^Name an Ability with the letter/, 'Anywhere in the name.'],
   [/^Name an Ability$/, 'Any generation.'],
   // items, places and people
@@ -143,9 +155,12 @@ const HINTS = [
   [/made for one type/, 'It does nothing for anyone else.'],
   [/^Name an? (Berry|Mega Stone|key item|medicine)/, 'Any game counts.'],
   [/^Name a (cave|place from any)/, 'Any region counts.'],
+  [/^Name a place that isn't/, 'Any region counts.'],
   [/^Name a place in/, 'Any game set there.'],
   [/^Name a human character/, 'They need a name of their own.'],
   [/^Name a (game )?character/, 'Main series and spin-offs both count.'],
+  [/city, town or village$/, 'Any region and any game.'],
+  [/^Name a villain|^Name a Gym Leader, an/, 'From any game, or the anime version of them.'],
   [/^Name a Gym Leader/, 'From any game, or the anime version of them.'],
 ];
 function wordHint(c, text) {
