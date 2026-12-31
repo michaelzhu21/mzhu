@@ -8,6 +8,8 @@ A Pokémon trivia game where every prompt has hundreds of right answers, and the
 - **Safari Zone:** endless practice in sets of 7. Optional filters for topic, generation and timer (25 s, 45 s or off).
 - After each answer, its game sprite stands in the scene and the ball it earned is thrown at it: it opens, takes the answer in, drops, wobbles and clicks shut. Common catches are over sooner, and a tap, Enter or typing on skips it.
 - After that you only see the ball you caught. The full breakdown comes at the end of the set: your answer's rank, the most common answers, the Master Ball answer, and a scrolling list of every accepted answer, each labelled with its ball. Search the list, or show one rarity at a time (each filter shows how many answers it holds).
+- As the score climbs, the run moves through new places: the next one sweeps past behind the caught ball. The Daily Encounter has eight; the Safari Zone has six of its own, with Pokémon from the games roaming them. A Pokémon that would answer the prompt on screen is never shown.
+- Each kind of run has its own entrance. The clock starts after it, and a tap or Enter skips it.
 - Leaving mid-set keeps your place (the daily clock keeps running). **Stats** are kept separately for the Daily Encounter and the Safari Zone, in your browser only.
 
 ## Elite 4
@@ -49,6 +51,7 @@ Serve the folder from any static host (or open `index.html` directly). Files:
 - `index.html`: Daily Encounter and Safari Zone.
 - `battle.html`: Elite 4. `net.js` holds its rooms and the relay client.
 - `catch.js`: the catch animation, full screen in solo and on the table in Elite 4. Sprites load from their hosts when needed and aren't stored in this repo: Pokémon, items and balls from PokeAPI's sprite collection (through jsDelivr, or GitHub if that fails), trainers from Pokémon Showdown. Moves show their type's TM, Abilities an Ability Capsule, places a Town Map, and people without a game sprite a silhouette. If nothing loads, balls are drawn and the throw plays with the name alone.
+- `places.js`: solo runs only. The Safari Zone's places and its roaming Pokémon, the two entrances, and the trip to a new place.
 - `core.js` and `site.css`: the answer judge, rarity tiers, biomes and styles both pages share.
 - `data.js`: every prompt and answer (generated, see below).
 - `404.html`: what GitHub Pages shows for an address that doesn't exist, with links back into the game.
@@ -69,7 +72,7 @@ cd build && npm install && npm run fetch
 node build.js --report
 ```
 
-Then stamp the pages, so browsers fetch the changed files instead of cached ones (run this after editing any page, `site.css`, `core.js`, `catch.js` or `net.js` too):
+Then stamp the pages, so browsers fetch the changed files instead of cached ones (run this after editing any page, `site.css`, `core.js`, `catch.js`, `places.js` or `net.js` too):
 
 ```bash
 node stamp.js

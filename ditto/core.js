@@ -235,6 +235,8 @@ function shuffled(arr, seed) { const r = mulberry(seed), a = arr.slice(); for (l
 // A run travels through eight places as its score climbs; home and stats rest on the first.
 const BIOMES = ['route', 'forest', 'coast', 'cave', 'desert', 'snow', 'volcano', 'summit'];
 const SKY = [0, 40, 110, 190, 280, 380, 480, 590];
+// each kind of run has its own list of places: [names, points that reach them]. places.js adds the Safari Zone's.
+const PLACES = { run: [BIOMES, SKY], daily: [BIOMES, SKY] };
 const R = n => Math.round(n);
 const rng = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 // scenery is drawn in a 1200 x 400 box pinned to the bottom of the screen (phones see the middle third)
@@ -327,6 +329,7 @@ const SCENES = {
       '<rect class="z1" x="' + (x - 17) + '" y="284" width="34" height="9" rx="2"/>').join('') +
     path('z2', cloudbank(r, 326, 70, 130)) + path('z3', cloudbank(r, 366, 90, 160))),
 };
+const DRESS = {}; // what stands in front of a place's scenery, if anything (places.js)
 // sprites per place, and per kind: size px, seconds per loop, and where on screen they start (top %)
 const SPRITES = {
   route: [['leaf', 5], ['petal', 3], ['cloud', 2]], forest: [['fly', 9], ['leaf', 3]], coast: [['bird', 3], ['glint', 8], ['cloud', 2]],
@@ -339,11 +342,12 @@ const KIND = {
   mote: [2, 4, 9, 16, 20, 90], wisp: [8, 14, 5, 9, 60, 96], tumble: [16, 22, 14, 18, 90, 92], flake: [3, 7, 9, 16, -4, -3],
   ember: [3, 5, 6, 10, 100, 101], ash: [2, 4, 12, 18, -4, -3], star: [2, 5, 2, 4.5, 3, 60], shoot: [90, 130, 9, 13, 6, 30],
 };
+const placeName = k => typeof k === 'number' ? BIOMES[k] : k;
 function biomeEl(k) {
-  const sky = $('sky');
-  let el = sky.querySelector('.b-' + BIOMES[k]);
+  const sky = $('sky'), name = placeName(k);
+  let el = sky.querySelector('.b-' + name);
   if (el) return el;
-  const name = BIOMES[k], r = rng(k * 7919 + 11);
+  const r = rng(Object.keys(SCENES).indexOf(name) * 7919 + 11);
   let spr = '';
   for (const [kind, n] of SPRITES[name]) {
     const [s0, s1, d0, d1, y0, y1] = KIND[kind];
@@ -354,28 +358,32 @@ function biomeEl(k) {
   }
   el = document.createElement('div');
   el.className = 'biome b-' + name; el.hidden = true;
-  el.innerHTML = SCENES[name](r) + '<div class="spr">' + spr + '</div>';
+  el.innerHTML = SCENES[name](r) + (DRESS[name] ? DRESS[name](r) : '') + '<div class="spr">' + spr + '</div>';
   sky.appendChild(el);
   return el;
 }
-let skyK = -1;
-function showBiome(k) {
-  const el = biomeEl(k), prev = skyK >= 0 && skyK !== k ? biomeEl(skyK) : null;
-  skyK = k;
+let skyK = -1, skyEl = null;
+// cut: swap at once instead of fading over (something else hides the change)
+function showBiome(k, cut) {
+  const el = biomeEl(k), prev = skyEl !== el ? skyEl : null;
+  skyK = k; skyEl = el;
   clearTimeout(el.offT);
   for (const b of $('sky').querySelectorAll('.biome')) b.style.zIndex = b === el ? 2 : 1;
   el.hidden = false;
+  if (cut) for (const b of [el, prev]) if (b) b.style.transition = 'none';
   if (!el.classList.contains('on')) { void el.offsetWidth; el.classList.add('on'); }
-  if (prev) { clearTimeout(prev.offT); prev.offT = setTimeout(() => { prev.classList.remove('on'); prev.hidden = true; }, reduced ? 0 : 1400); }
+  if (cut) { if (prev) { clearTimeout(prev.offT); prev.classList.remove('on'); prev.hidden = true; } void el.offsetWidth; for (const b of [el, prev]) if (b) b.style.transition = ''; }
+  else if (prev) { clearTimeout(prev.offT); prev.offT = setTimeout(() => { prev.classList.remove('on'); prev.hidden = true; }, reduced ? 0 : 1400); }
 }
 // run: true while a run (or its results) is on screen; then the sprites move
-function setSky(pts, run) {
-  let k = 0; while (k + 1 < SKY.length && pts >= SKY[k + 1]) k++;
+const placeAt = (pts, zone) => { const at = PLACES[zone || 'run'][1]; let k = 0; while (k + 1 < at.length && pts >= at[k + 1]) k++; return k; };
+function setSky(pts, run, zone, cut) {
+  const names = PLACES[zone || 'run'][0], k = placeAt(pts, zone);
   document.body.dataset.sky = k;
   document.body.classList.toggle('calm', !run);
-  if (k !== skyK) showBiome(k);
+  if (names[k] !== placeName(skyK)) showBiome(names[k], cut);
   // draw the next place ahead of time, while the page is idle, so reaching it costs no frame
-  if (run && k + 1 < BIOMES.length && !$('sky').querySelector('.b-' + BIOMES[k + 1])) (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => biomeEl(k + 1));
+  if (run && k + 1 < names.length && !$('sky').querySelector('.b-' + names[k + 1])) (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => biomeEl(names[k + 1]));
   return k;
 }
 setSky(0, false);

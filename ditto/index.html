@@ -21,7 +21,7 @@
 <link rel="preload" href="fonts/outfit-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="site.css?v=740f1741">
+<link rel="stylesheet" href="site.css?v=4ba0d731">
 <link rel="preload" href="data.js?v=02259534" as="script">
 <script>
 // animations on, off, or up to the player (core.js explains), set before anything is drawn
@@ -48,22 +48,16 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
   <!-- HOME -->
   <section class="screen on" id="s-home">
     <div class="home">
-      <h1>Name the answer nobody else would.</h1>
-      <p class="sub">Hundreds of right answers per prompt. The rarer yours, the better the catch.</p>
-      <button class="mode daily" id="daily-btn">
-        <span id="daily-icon"></span>
-        <span><span class="mt">Daily Encounter</span><span class="ms" id="daily-sub">Loading…</span></span>
-        <span class="go" aria-hidden="true">›</span>
-      </button>
-      <button class="mode" id="safari-btn">
-        <span id="safari-icon"></span>
-        <span><span class="mt">Safari Zone</span><span class="ms" id="safari-sub">Endless practice sets</span></span>
-        <span class="go" aria-hidden="true">›</span>
-      </button>
-      <div class="row-links"><button class="link" id="filters-btn">Safari filters</button></div>
+      <h1 class="vh">ditto.io</h1>
+      <div class="modes">
+        <button class="mode daily" id="daily-btn"><span class="mi" id="daily-icon"></span><span class="mt">Daily Encounter</span><span class="ms" id="daily-sub">Loading…</span></button>
+        <div class="mw">
+          <button class="mode safari" id="safari-btn"><span class="mi" id="safari-icon"></span><span class="mt">Safari Zone</span><span class="ms" id="safari-sub">Sets of 7</span></button>
+          <button class="mf" id="filters-btn" aria-label="Safari filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.5" cy="7" r="2.6"/><circle cx="8.2" cy="17" r="2.6"/></svg></button>
+        </div>
+      </div>
       <div class="mo-note"><span>Animations are off because this device asks for less motion.</span><button class="tg" data-mo="on">Turn on</button></div>
       <div class="legend" id="legend"></div>
-      <p class="legend-note">Only one answer per prompt earns the Master Ball.</p>
     </div>
   </section>
 
@@ -155,8 +149,9 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
   </div>
 </dialog>
 
-<script src="core.js?v=67bccf4b"></script>
-<script src="catch.js?v=d889ec28"></script>
+<script src="core.js?v=c68f8288"></script>
+<script src="catch.js?v=773b5697"></script>
+<script src="places.js?v=8e16691d"></script>
 <script>
 {
 // ---------------- run constants ----------------
@@ -281,7 +276,26 @@ function relink(texts, spare) {
   const extra = spare().filter(i => !list.includes(i));
   return list.map(i => i != null ? i : extra.shift());
 }
-function startDaily() {
+// Plays the entrance to a run, then asks its first prompt. The clock starts only after it. quiet: no entrance (a reload)
+let entering = null;
+async function enter(quiet) {
+  const mine = G, on = G.at < G.list.length, first = on ? PROMPTS[G.list[G.at]] : null;
+  if (!on) return finish();
+  if (quiet || reduced) return ask();
+  G.phase = 'enter'; busy = true;
+  const t0 = Date.now();
+  document.body.classList.add('entering');
+  setSky(total(G.results), true, G.mode);
+  entering = G.mode === 'daily' ? enterDaily(today().toLocaleDateString('en-US', { month: 'long', day: 'numeric' })) : enterSafari(first);
+  await entering.done;
+  entering = null; document.body.classList.remove('entering');
+  if (G !== mine) return;
+  busy = false;
+  if (view !== 'play') { G = null; return; } // left during it: the run is saved and starts from here next time
+  if (G.rec.askAt) G.rec.askAt += Date.now() - t0; // a prompt already on the clock doesn't lose this time
+  ask();
+}
+function startDaily(quiet) {
   const k = dkey(today());
   if (G && G.mode === 'daily' && G.date === k && G.phase !== 'done') { show('s-play'); return; }
   let rec = store.daily[k];
@@ -291,9 +305,9 @@ function startDaily() {
     rec = store.daily[k] = { texts: list.map(i => PROMPTS[i].t), results: (rec && rec.results) || [], done: false };
   }
   G = { mode: 'daily', date: k, rec, list: relink(rec.texts, () => dailyPrompts(dayNum(today()))), results: rec.results, at: rec.results.length, secs: DAILY_SECS };
-  save(); show('s-play'); G.at >= G.list.length ? finish() : ask();
+  save(); show('s-play'); enter(quiet);
 }
-function startSafari() {
+function startSafari(quiet) {
   if (G && G.mode === 'safari' && G.phase !== 'done') { show('s-play'); return; }
   let rec = store.practice.cur;
   if (!rec || !rec.texts) {
@@ -302,7 +316,7 @@ function startSafari() {
     rec = store.practice.cur = { texts: list.map(i => PROMPTS[i].t), results: [], secs: prefs.timer };
   }
   G = { mode: 'safari', rec, list: relink(rec.texts, safariSet), results: rec.results, at: rec.results.length, secs: rec.secs };
-  save(); show('s-play'); G.at >= G.list.length ? finish() : ask();
+  save(); show('s-play'); enter(quiet);
 }
 
 function renderPips(popAt) {
@@ -319,7 +333,8 @@ function ask() {
   const p = PROMPTS[G.list[G.at]];
   ids(p);
   G.phase = 'ask'; busy = false;
-  setSky(total(G.results), true);
+  setSky(total(G.results), true, G.mode);
+  if (G.mode === 'safari') { $('sky').style.setProperty('--walk', G.at); visitors(p); }
   $('card').classList.remove('glow');
   $('p-cat').textContent = CAT_LABEL[p.cat] || p.cat;
   $('p-text').innerHTML = nobr(p.t);
@@ -397,9 +412,9 @@ function resolve(id, timeout) {
 }
 
 // waits in the reveal; a tap on the card or Enter skips the rest of them
-let skipWait = null, playing = null; // playing: the catch on screen
+let skipWait = null, playing = null, trip = null; // trip: the move to a new place; playing: the catch on screen
 const wait = ms => G.hurry || reduced ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, ms); skipWait = () => { clearTimeout(t); r(); }; });
-function hurry() { if (G && G.phase === 'reveal' && busy && !G.hurry) { G.hurry = true; if (skipWait) skipWait(); if (playing) playing.skip(); } }
+function hurry() { if (G && G.phase === 'reveal' && busy && !G.hurry) { G.hurry = true; if (skipWait) skipWait(); if (playing) playing.skip(); if (trip) trip.skip(); } }
 async function reveal(r) {
   G.hurry = false; G.revealStart = performance.now(); $('kb').value = '';
   // phones keep the keyboard up (its Next key moves on); elsewhere the answer box lets go of focus
@@ -414,13 +429,21 @@ async function reveal(r) {
     '<div class="next" id="next-row" hidden><button class="btn go" id="next-btn">' + (last ? 'See results' : 'Next prompt') + '</button></div>';
   box.hidden = false; box.classList.remove('in');
   const bw = $('bw');
+  // enough points for the next place: the scenery changes behind the caught ball
+  const upcoming = PROMPTS[G.list[last ? G.at : G.at + 1]], rose = placeAt(total(G.results), G.mode) > placeAt(total(G.results) - r.pts, G.mode);
+  const caught = () => {
+    if (!rose) return 0;
+    trip = travel(total(G.results), G.mode, () => { if (mine.mode === 'safari' && G === mine) visitors(upcoming); });
+    trip.done.then(() => { trip = null; });
+    return TRIP_HOLD;
+  };
   if (r.tier >= 0 && !reduced && !G.hurry) {
     document.body.classList.add('catching'); bw.style.visibility = 'hidden'; // its ball is the one in the air
     playing = catchScene(ENT[BYNAME.get(r.k + '|' + r.n)], r.tier, () => {
       document.body.classList.remove('catching');
       const c = bw.getBoundingClientRect();
       return { x: c.left + c.width / 2, y: c.top + c.height / 2, size: c.width };
-    });
+    }, caught);
     await playing.done;
     playing = null; document.body.classList.remove('catching'); bw.style.visibility = '';
     if (G !== mine) return;
@@ -437,8 +460,8 @@ async function reveal(r) {
     if (r.tier >= 3 && !reduced) try { navigator.vibrate && navigator.vibrate(r.tier === 4 ? [30, 50, 30, 50, 90] : 40); } catch (e) {}
     const sc = $('score'); countTo(sc, total(G.results), 600);
     bloom(bw, r.tier);
-    const was = +document.body.dataset.sky || 0;
-    if (setSky(total(G.results), true) > was && !reduced) { const b = $('score-box'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl'); }
+    if (!trip) setSky(total(G.results), true, G.mode);
+    if (rose && !reduced) { const b = $('score-box'); b.classList.remove('lvl'); void b.offsetWidth; b.classList.add('lvl'); }
     const plus = document.createElement('span'); plus.className = 'plus'; plus.style.setProperty('--c', T.hex); plus.textContent = '+' + T.pts;
     $('score-box').appendChild(plus); setTimeout(() => plus.remove(), 1000);
   }
@@ -527,7 +550,7 @@ function showResults(run, fresh) {
       (r.n ? esc(r.n) + ' · ' + T.name : r.timeout ? 'Time ran out' : 'Skipped') + '</p></div><em>+' + r.pts + '</em></summary><div class="pd"></div></details>';
   }).join('');
   show('s-done');
-  setSky(score, true);
+  setSky(score, true, run.mode);
   const sc = $('d-score'); sc.dataset.v = fresh ? 0 : score; sc.textContent = fresh ? 0 : score;
   if (fresh) {
     // with a keyboard, Enter on the results goes straight to the next set (or copies the daily result)
@@ -591,12 +614,11 @@ function renderHome() {
   const btn = $('daily-btn');
   btn.classList.toggle('done', !!(rec && rec.done));
   $('daily-icon').innerHTML = ball(0);
-  const streak = st.cur > 1 ? ' · ' + st.cur + '-day streak' : '';
-  if (rec && rec.done) $('daily-sub').innerHTML = '<span class="minis">' + rec.results.map(r => ball(r.tier)).join('') + '</span>' + rec.score + ' pts' + esc(streak);
-  else $('daily-sub').textContent = (rec && rec.texts ? 'Pick up where you left off' : 'Today\'s set is ready') + streak;
+  if (rec && rec.done) $('daily-sub').innerHTML = '<span class="minis">' + rec.results.map(r => ball(r.tier)).join('') + '</span>' + rec.score + ' pts';
+  else $('daily-sub').textContent = rec && rec.texts ? 'Continue' : st.cur > 1 ? st.cur + '-day streak' : 'Ready';
   const cur = store.practice.cur;
   $('safari-icon').innerHTML = ball('safari');
-  $('safari-sub').textContent = cur && cur.texts ? 'Pick up where you left off' : store.practice.sets ? 'Best set: ' + store.practice.best + ' pts' : 'Endless practice sets';
+  $('safari-sub').textContent = cur && cur.texts ? 'Continue' : store.practice.sets ? 'Best ' + store.practice.best + ' pts' : 'Sets of 7';
   $('legend').innerHTML = TIERS.map((t, i) => '<div>' + ball(i) + '<b>' + t.pts + '</b>' + t.name + '</div>').join('');
 }
 setInterval(() => { if (DATA && view === 'home' && dkey(today()) !== homeDay) renderHome(); }, 30000);
@@ -687,10 +709,12 @@ $('home2-btn').addEventListener('click', goHome);
 $('guess-form').addEventListener('submit', submit);
 $('skip-btn').addEventListener('click', () => { if (G && G.phase === 'ask' && !busy) resolve(null, false); });
 $('card').addEventListener('pointerdown', () => { if (view === 'play') hurry(); });
+document.addEventListener('pointerdown', e => { if (entering && e.target.closest && e.target.closest('.en')) { e.preventDefault(); entering.skip(); } });
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.cs.big')) { e.preventDefault(); hurry(); } });
 // on phones, tapping Submit or Skip shouldn't pull focus off the answer box (the keyboard would drop and come back)
 for (const b of [$('guess-form').querySelector('button'), $('skip-btn')]) b.addEventListener('pointerdown', e => { if (coarse) e.preventDefault(); });
 document.addEventListener('keydown', e => {
+  if (entering && !e.repeat && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); return entering.skip(); }
   // a letter on a reveal goes to the hidden field, which moves on and carries it over
   if (view === 'play' && G && G.phase === 'reveal' && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing &&
       !e.target.closest('dialog, input, textarea') && G.at + 1 < G.list.length) return $('kb').focus({ preventScroll: true });
@@ -706,8 +730,8 @@ function snap() {
 let savedView = null;
 function restoreView() {
   const v = savedView; savedView = null;
-  if (v === 'daily') startDaily();
-  else if (v === 'safari') startSafari();
+  if (v === 'daily') startDaily(true);
+  else if (v === 'safari') startSafari(true);
   else if (v === 'done' && store.last) showResults(store.last);
   else if (v === 'stats') { renderStats(); show('s-stats'); }
 }

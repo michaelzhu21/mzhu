@@ -59,6 +59,7 @@ const pale = hex => 'rgb(' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt
 // ---------------- the throw ----------------
 // playCatch({ ent, tier, root, cx, ground, size, from: [x, y], big, land }) plays on root, in its own coordinates.
 //   big: the full-screen version, with the name, a longer wobble for rarer balls, and the points
+//   caught: called when the ball clicks shut; returns the least ms to hold it there
 //   land: gives the spot the ball flies to at the end ({ x, y, size }), or nothing to fade in place
 // Returns { done: a promise, skip() }. Only transforms and opacity move, so it stays smooth on phones.
 const WOBBLES = [1, 2, 2, 3, 3];
@@ -149,7 +150,8 @@ function playCatch(o) {
       if (o.tier >= 3) go(q('cs-tint'), [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: .75 }], 700);
       if (o.tier === 4) go(q('cs-rays'), [{ opacity: 0, transform: 'scale(.3) rotate(0)' }, { opacity: 1, transform: 'scale(1) rotate(14deg)', offset: .3 }, { opacity: .8, transform: 'scale(1.05) rotate(40deg)' }], 1500);
     }
-    await pause(big ? [620, 660, 740, 950, 1400][o.tier] : 340); if (over) return;
+    const stay = o.caught ? o.caught() : 0; // a catch that reaches a new place waits while the place changes behind it
+    await pause(Math.max(big ? [620, 660, 740, 950, 1400][o.tier] : 340, stay / k)); if (over) return;
     // the ball goes to its place on the card
     const to = o.land && o.land();
     for (const c of ['cs-won', 'cs-tint', 'cs-rays', 'cs-shade']) { const el = q(c); if (el) go(el, [{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], 180); }
@@ -164,9 +166,9 @@ function playCatch(o) {
   return { done, skip: end };
 }
 // Solo: the whole visible part of the screen (above a phone's keyboard)
-function catchScene(ent, tier, land) {
+function catchScene(ent, tier, land, caught) {
   const vv = window.visualViewport, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight, y = vv ? vv.offsetTop : 0;
   // it stands on the scenery's ground, with room under it for the points
   const foot = Math.max(76, H * .17), S = Math.round(Math.min((H - foot - 58) * .62, W * .62, 340)), ground = Math.round(y + H - foot);
-  return playCatch({ ent, tier, root: document.body, cx: Math.round(W / 2), ground, size: S, from: [W * .5 - Math.min(W * .62, 560), y + H + S * .3], big: true, land });
+  return playCatch({ ent, tier, root: document.body, cx: Math.round(W / 2), ground, size: S, from: [W * .5 - Math.min(W * .62, 560), y + H + S * .3], big: true, land, caught });
 }
