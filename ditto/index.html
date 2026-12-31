@@ -21,7 +21,7 @@
 <link rel="preload" href="fonts/outfit-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="site.css?v=4ba0d731">
+<link rel="stylesheet" href="site.css?v=731f4eaa">
 <link rel="preload" href="data.js?v=02259534" as="script">
 <script>
 // animations on, off, or up to the player (core.js explains), set before anything is drawn
@@ -50,9 +50,9 @@ addEventListener('unhandledrejection', e => { const r = e.reason; if (r instance
     <div class="home">
       <h1 class="vh">ditto.io</h1>
       <div class="modes">
-        <button class="mode daily" id="daily-btn"><span class="mi" id="daily-icon"></span><span class="mt">Daily Encounter</span><span class="ms" id="daily-sub">Loading…</span></button>
+        <button class="mode daily" id="daily-btn"><span id="daily-icon"></span><span><span class="mt">Daily Encounter</span><span class="ms" id="daily-sub">Loading…</span></span><span class="go" aria-hidden="true">›</span></button>
         <div class="mw">
-          <button class="mode safari" id="safari-btn"><span class="mi" id="safari-icon"></span><span class="mt">Safari Zone</span><span class="ms" id="safari-sub">Sets of 7</span></button>
+          <button class="mode safari" id="safari-btn"><span id="safari-icon"></span><span><span class="mt">Safari Zone</span><span class="ms" id="safari-sub">Sets of 7</span></span><span class="go" aria-hidden="true">›</span></button>
           <button class="mf" id="filters-btn" aria-label="Safari filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.5" cy="7" r="2.6"/><circle cx="8.2" cy="17" r="2.6"/></svg></button>
         </div>
       </div>
